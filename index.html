@@ -1,59 +1,66 @@
-<!DOCTYPE html>
+html_content = r'''<!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEADLY MINDS 1119 // @deadlymind1119 Command Room</title>
-  <meta name="description" content="Deadly Minds 1119 & Humanized Intelligence — Hoofdkanaal TikTok @deadlymind1119, command room look en dossier-intake." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070708" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>DEADLY MINDS 1119 // App Command Hub</title>
+  <meta name="description" content="Deadly Minds 1119 & Humanized Intelligence — Ultra-moderne smartphone app-hub met 100+ werkende modules, dossier-tracker, SHA-256 tool en TikTok @deadlymind1119." />
   <style>
     :root {
       --bg: #070708;
-      --surface: rgba(14, 15, 18, 0.9);
-      --surface-2: rgba(22, 24, 29, 0.95);
-      --border: rgba(238, 242, 247, 0.16);
+      --surface: #0f1115;
+      --surface-2: #161a22;
+      --surface-3: #1e2430;
+      --border: rgba(238, 242, 247, 0.12);
       --text: #eef2f7;
-      --muted: #9aa5b4;
+      --muted: #94a0b2;
       --red: #ff2a4d;
+      --red-dim: rgba(255, 42, 77, 0.14);
       --green: #00ff9d;
+      --green-dim: rgba(0, 255, 157, 0.12);
       --cyan: #00e5ff;
+      --cyan-dim: rgba(0, 229, 255, 0.12);
+      --amber: #fbbf24;
       --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --tab-h: 68px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
 
     body {
       background:
-        radial-gradient(circle at 18% 20%, rgba(255, 42, 77, 0.14), transparent 36%),
-        radial-gradient(circle at 85% 75%, rgba(0, 255, 157, 0.12), transparent 38%),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 64px),
+        radial-gradient(circle at 12% 8%, rgba(255, 42, 77, 0.14), transparent 36%),
+        radial-gradient(circle at 90% 90%, rgba(0, 255, 157, 0.10), transparent 38%),
         #070708;
       color: var(--text);
       font-family: var(--sans);
-      line-height: 1.6;
-      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--tab-h) + var(--safe-b) + 18px);
     }
 
     a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
 
-    header {
+    /* Top App Header */
+    .app-header {
       position: sticky;
       top: 0;
       z-index: 50;
-      backdrop-filter: blur(12px);
-      background: rgba(7, 7, 8, 0.88);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
-
-    .nav {
-      height: 70px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(7, 7, 8, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
@@ -62,232 +69,918 @@
       gap: 10px;
       font-family: var(--mono);
       font-weight: 800;
-      letter-spacing: 0.12em;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
     }
 
     .brand span { color: var(--red); }
 
-    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .header-badges { display: flex; align-items: center; gap: 8px; }
+    .live-dot {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 700;
+      padding: 5px 9px; border-radius: 999px;
+      background: var(--green-dim); border: 1px solid rgba(0,255,157,0.35); color: var(--green);
+    }
+    .live-dot::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+    }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 4px;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(16, 18, 24, 0.95), rgba(10, 11, 14, 0.95));
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .btn.red { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 22px rgba(255,42,77,0.28); }
-    .btn.cyan { border-color: rgba(0,229,255,0.5); color: var(--cyan); }
-
-    .hero {
-      padding: 46px 0 38px;
+      border-left: 3px solid var(--red);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 28px;
-      align-items: center;
+      grid-template-columns: 1fr;
+      gap: 14px;
     }
 
-    .banner-frame {
+    @media (min-width: 720px) {
+      .hero-card { grid-template-columns: 1.2fr 0.8fr; align-items: center; padding: 24px; }
+    }
+
+    .hero-img-wrap {
       position: relative;
-      border-radius: 8px;
+      border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #0b0c0e;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+      background: #0b0c10;
     }
 
-    .banner-frame img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
+    .hero-img-wrap img {
+      display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover;
     }
 
-    .banner-tag {
-      position: absolute;
-      left: 12px;
-      bottom: 12px;
-      padding: 5px 10px;
-      border-radius: 3px;
-      background: rgba(7,7,8,0.86);
-      border: 1px solid rgba(255,42,77,0.55);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+    .img-tag {
+      position: absolute; left: 10px; bottom: 10px;
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 700;
+      padding: 4px 8px; border-radius: 6px;
+      background: rgba(7,7,8,0.85); border: 1px solid rgba(255,42,77,0.5);
     }
 
     h1 {
-      font-size: clamp(2rem, 4.3vw, 3.3rem);
-      line-height: 1.04;
-      text-transform: uppercase;
-      font-weight: 900;
-      margin: 14px 0;
+      font-size: clamp(1.5rem, 5vw, 2.3rem);
+      line-height: 1.08; font-weight: 900; text-transform: uppercase; margin: 8px 0;
     }
-
     h1 .red { color: var(--red); }
 
-    .lead { color: var(--muted); font-size: 1.04rem; margin-bottom: 22px; }
-
-    .strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin: 18px 0 46px;
+    h2 {
+      font-family: var(--mono); font-size: 0.86rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--green); margin-bottom: 10px;
     }
 
-    .shot {
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 680px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
+      border-radius: 14px;
+      padding: 14px;
     }
+    .kpi .val { font-family: var(--mono); font-size: 1.45rem; font-weight: 800; color: var(--text); }
+    .kpi .lbl { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
 
-    .shot img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      font-family: var(--mono); font-size: 0.76rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer;
+      min-height: 44px;
     }
-
-    .shot-cap {
-      padding: 9px 11px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .shot-cap span { color: var(--green); }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
-      padding-bottom: 56px;
-    }
+    .btn:active { transform: scale(0.98); }
+    .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn.cyan { border-color: rgba(0,229,255,0.45); color: var(--cyan); background: var(--cyan-dim); }
+    .btn.green { border-color: rgba(0,255,157,0.45); color: var(--green); background: var(--green-dim); }
+    .btn.sm { padding: 7px 10px; min-height: 36px; font-size: 0.7rem; border-radius: 8px; }
+    .btn.full { width: 100%; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--red);
-      border-radius: 6px;
-      padding: 22px;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
 
-    .card.green { border-top-color: var(--green); }
-    .card h2 { font-family: var(--mono); font-size: 0.95rem; text-transform: uppercase; margin-bottom: 8px; }
-    .card p { color: var(--muted); font-size: 0.94rem; }
+    /* Inputs */
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block; font-family: var(--mono); font-size: 0.7rem;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.06em;
+    }
+    .input, select, textarea {
+      width: 100%;
+      background: #090b0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.92rem;
+      min-height: 44px;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
 
-    footer {
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+
+    /* Chips */
+    .chips {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 8px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted); cursor: pointer;
+    }
+    .chip.active {
+      background: var(--red-dim); border-color: var(--red); color: #fff; font-weight: 700;
+    }
+
+    /* 100+ Checklist items */
+    .mod-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .mod-item.done { border-color: rgba(0,255,157,0.45); background: rgba(0,255,157,0.05); }
+    .mod-check {
+      flex: 0 0 24px; width: 24px; height: 24px; border-radius: 7px;
+      border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; margin-top: 2px;
+    }
+    .mod-item.done .mod-check { border-color: var(--green); background: var(--green); color: #05140e; font-weight: 900; }
+    .mod-meta { font-family: var(--mono); font-size: 0.66rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.06em; }
+    .mod-title { font-weight: 700; font-size: 0.92rem; }
+    .mod-desc { color: var(--muted); font-size: 0.82rem; }
+
+    /* Progress bar */
+    .prog-wrap { background: #0a0c10; border: 1px solid var(--border); border-radius: 999px; height: 10px; overflow: hidden; margin: 8px 0 4px; }
+    .prog-bar { height: 100%; background: linear-gradient(90deg, var(--red), var(--cyan), var(--green)); width: 0%; transition: width 0.25s ease; }
+
+    /* Dossier list */
+    .dossier-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan); border-radius: 12px;
+      padding: 14px; margin-bottom: 10px;
+    }
+    .dossier-card.p1 { border-left-color: var(--red); }
+    .dossier-card.p2 { border-left-color: var(--amber); }
+    .dossier-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .badge {
+      font-family: var(--mono); font-size: 0.66rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); text-transform: uppercase;
+    }
+    .badge.p1 { color: var(--red); border-color: rgba(255,42,77,0.45); background: var(--red-dim); }
+    .badge.p2 { color: var(--amber); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.1); }
+    .badge.p3 { color: var(--green); border-color: rgba(0,255,157,0.45); background: var(--green-dim); }
+
+    /* Gallery */
+    .gallery {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (min-width: 720px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
+    .shot {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .shot img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+    .shot-cap { padding: 8px 10px; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .shot-cap span { color: var(--green); }
+
+    /* Code/output box */
+    .out-box {
+      background: #06080b; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: var(--mono); font-size: 0.78rem; color: var(--green);
+      word-break: break-all; margin-top: 8px; white-space: pre-wrap;
+    }
+
+    /* Bottom App Tab Bar */
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      height: calc(var(--tab-h) + var(--safe-b));
+      padding: 6px 8px var(--safe-b);
+      background: rgba(9, 10, 14, 0.94);
+      backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      padding: 26px 0;
-      text-align: center;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--muted);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
     }
 
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; }
-      .strip { grid-template-columns: repeat(2, 1fr); }
+    .tab {
+      background: transparent; border: none; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; color: var(--muted); cursor: pointer;
+      font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.04em;
     }
+    .tab .ico { font-size: 1.15rem; line-height: 1; }
+    .tab.active { color: #fff; background: var(--red-dim); }
+    .tab.active .ico { color: var(--red); }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--tab-h) + var(--safe-b) + 14px);
+      transform: translateX(-50%) translateY(20px);
+      background: #141923; border: 1px solid var(--green); color: var(--green);
+      font-family: var(--mono); font-size: 0.78rem; padding: 10px 16px; border-radius: 999px;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
-      <a class="brand" href="#">
-        <svg width="24" height="30" viewBox="0 0 100 124" fill="none" aria-hidden="true">
-          <path d="M50 4C24 4 8 24 8 54C8 86 24 120 50 120C76 120 92 86 92 54C92 24 76 4 50 4Z" fill="#0d1016" stroke="#eef1f5" stroke-width="4"/>
-          <ellipse cx="33" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
-          <ellipse cx="67" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
-          <polygon points="50,58 43,72 57,72" fill="#030406"/>
-          <circle cx="38" cy="92" r="3" fill="#ff2a4d"/>
-          <circle cx="50" cy="92" r="3" fill="#eef1f5"/>
-          <circle cx="62" cy="92" r="3" fill="#ff2a4d"/>
-        </svg>
-        DEADLY MINDS <span>1119</span>
-      </a>
-      <div class="nav-actions">
-        <a class="btn red" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener noreferrer">COMMAND // @deadlymind1119</a>
-        <a class="btn cyan" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener noreferrer">@mlvnbofficial</a>
-        <a class="btn" href="#intake">Intake &amp; Dossiers</a>
-      </div>
+  <header class="app-header">
+    <div class="brand">
+      <svg width="22" height="27" viewBox="0 0 100 124" fill="none" aria-hidden="true">
+        <path d="M50 4C24 4 8 24 8 54C8 86 24 120 50 120C76 120 92 86 92 54C92 24 76 4 50 4Z" fill="#0d1016" stroke="#eef1f5" stroke-width="4"/>
+        <ellipse cx="33" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
+        <ellipse cx="67" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
+        <polygon points="50,58 43,72 57,72" fill="#030406"/>
+        <circle cx="38" cy="92" r="3" fill="#ff2a4d"/>
+        <circle cx="50" cy="92" r="3" fill="#eef1f5"/>
+        <circle cx="62" cy="92" r="3" fill="#ff2a4d"/>
+      </svg>
+      DEADLY MINDS <span>1119</span>
+    </div>
+    <div class="header-badges">
+      <span class="live-dot">APP LIVE</span>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <div>
-        <div class="btn" style="padding:5px 10px;border-color:rgba(255,42,77,0.45);color:var(--red);">HOOFDKANAAL // @deadlymind1119</div>
-        <h1>EENHEID IN HET <span class="red">DONKER</span>.</h1>
-        <p class="lead">
-          Geen gezichten, wel structuur. Het commando draait onder <strong>@deadlymind1119</strong> als vaste
-          identiteit voor intake, dossierverificatie en directe opvolging, met <strong>@mlvnbofficial</strong> als
-          gekoppeld kanaal.
-        </p>
-        <div class="nav-actions">
-          <a class="btn red" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener noreferrer">Meld bij @deadlymind1119</a>
-          <a class="btn" href="#gallery">Teamfeeds</a>
+  <main class="container">
+    <!-- TAB 1: HUB -->
+    <section id="view-hub" class="view active">
+      <div class="hero-card">
+        <div>
+          <span class="badge p1">COMMAND // @deadlymind1119</span>
+          <h1>ONLINE <span class="red">AUTORITEIT</span> APP.</h1>
+          <p class="muted">
+            Smartphone-first command hub voor intake, dossierbeheer, 105 interactieve protocol-modules,
+            SHA-256 hashing en directe doorverwijzing naar <strong>@deadlymind1119</strong> en <strong>@mlvnbofficial</strong>.
+          </p>
+          <div class="btn-row">
+            <a class="btn red" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener noreferrer">@deadlymind1119</a>
+            <a class="btn cyan" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener noreferrer">@mlvnbofficial</a>
+          </div>
+        </div>
+        <div class="hero-img-wrap">
+          <img src="./assets/team-01.jpg" alt="Deadly Minds 1119 Command Room" />
+          <div class="img-tag">UNIT 01 // MASKED</div>
         </div>
       </div>
 
-      <div class="banner-frame">
-        <img src="./assets/team-01.jpg" alt="Gemaskerd team in de command room" />
-        <div class="banner-tag">COMMAND // @deadlymind1119</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val" id="kpiModules">105</div><div class="lbl">Werkende Items</div></div>
+        <div class="kpi"><div class="val" id="kpiDone">0</div><div class="lbl">Afgevinkt</div></div>
+        <div class="kpi"><div class="val" id="kpiDossiers">0</div><div class="lbl">Dossiers</div></div>
+        <div class="kpi"><div class="val" id="kpiP1">0</div><div class="lbl">P1 Prioriteit</div></div>
+      </div>
+
+      <div class="card">
+        <h2>// Snelle Acties</h2>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn red" data-go="dossiers">+ Nieuw Dossier</button>
+          <button class="btn green" data-go="modules">105 Modules</button>
+          <button class="btn cyan" data-go="tools">SHA-256 &amp; Tools</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>// Voortgang Checklist</h2>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.76rem;">
+          <span class="muted">Operationele gereedheid</span>
+          <span id="hubPct" style="color:var(--green);font-weight:700;">0%</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" id="hubBar"></div></div>
       </div>
     </section>
 
-    <section id="gallery" class="strip">
-      <div class="shot">
-        <img src="./assets/team-01.jpg" alt="Desk triage" />
-        <div class="shot-cap"><span>UNIT 01</span>TRIAGE</div>
+    <!-- TAB 2: DOSSIERS -->
+    <section id="view-dossiers" class="view">
+      <div class="card">
+        <h2>// Nieuw Dossier Aanmaken</h2>
+        <form id="dossierForm">
+          <div class="row-2">
+            <div class="field">
+              <label for="dHandle">Account / Handle</label>
+              <input class="input" id="dHandle" required placeholder="@gebruikersnaam" />
+            </div>
+            <div class="field">
+              <label for="dPlatform">Platform</label>
+              <select id="dPlatform">
+                <option>TikTok</option>
+                <option>Instagram</option>
+                <option>Snapchat</option>
+                <option>Discord</option>
+                <option>Roblox / Gaming</option>
+                <option>Telegram / WhatsApp</option>
+                <option>Overig</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="dPrio">Prioriteit</label>
+              <select id="dPrio">
+                <option value="P1">P1 — Direct</option>
+                <option value="P2" selected>P2 — Hoog</option>
+                <option value="P3">P3 — Standaard</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dUrl">Profiel / Link (optioneel)</label>
+              <input class="input" id="dUrl" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="field">
+            <label for="dNotes">Samenvatting &amp; Tijdlijn</label>
+            <textarea id="dNotes" placeholder="Wat is er gebeurd, datum/tijd, screenshots beschikbaar..."></textarea>
+          </div>
+          <div class="btn-row" style="margin-top:4px;">
+            <button class="btn red full" type="submit">Opslaan in Dossiers</button>
+          </div>
+        </form>
       </div>
-      <div class="shot">
-        <img src="./assets/team-02.jpg" alt="War room monitors" />
-        <div class="shot-cap"><span>UNIT 02</span>SERVERS</div>
-      </div>
-      <div class="shot">
-        <img src="./assets/team-03.jpg" alt="Dossier review" />
-        <div class="shot-cap"><span>UNIT 03</span>DOSSIERS</div>
-      </div>
-      <div class="shot">
-        <img src="./assets/team-04.jpg" alt="Tactical briefing" />
-        <div class="shot-cap"><span>UNIT 04</span>BRIEFING</div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 style="margin:0;">// Dossiers (<span id="dossierCount">0</span>)</h2>
+          <div style="display:flex;gap:6px;">
+            <button class="btn sm cyan" id="exportDossiersBtn" type="button">Export JSON</button>
+            <button class="btn sm" id="clearDossiersBtn" type="button">Wis Alles</button>
+          </div>
+        </div>
+        <div class="chips" id="dossierFilterChips">
+          <button class="chip active" data-df="ALL">Alles</button>
+          <button class="chip" data-df="P1">P1</button>
+          <button class="chip" data-df="P2">P2</button>
+          <button class="chip" data-df="P3">P3</button>
+          <button class="chip" data-df="NIEUW">Nieuw</button>
+          <button class="chip" data-df="ONDERZOEK">Onderzoek</button>
+          <button class="chip" data-df="GEVERIFIEERD">Geverifieerd</button>
+        </div>
+        <div id="dossierList"></div>
       </div>
     </section>
 
-    <section id="intake" class="grid-3">
-      <article class="card">
-        <h2>01 // Directe Intake</h2>
-        <p>Signalen en accounts komen eerst bij onze groep binnen met profiel-URL, tijdstip en onbewerkte screenshots.</p>
-      </article>
-      <article class="card green">
-        <h2>02 // Masker-Identiteit</h2>
-        <p>Elk lid werkt onder dezelfde zwarte hockeymasker-branding om focus, anonimiteit en herkenbaarheid te bewaren.</p>
-      </article>
-      <article class="card">
-        <h2>03 // Commando @deadlymind1119</h2>
-        <p>Hoofdlijn: <strong>https://www.tiktok.com/@deadlymind1119</strong> &middot; Gekoppeld: <strong>@mlvnbofficial</strong>.</p>
-      </article>
+    <!-- TAB 3: 105 MODULES -->
+    <section id="view-modules" class="view">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h2 style="margin:0;">// 105 Werkende Protocol-Items</h2>
+          <button class="btn sm" id="resetModulesBtn" type="button">Reset</button>
+        </div>
+        <input class="input" id="modSearch" type="search" placeholder="Zoek in 105 items (bijv. hash, grooming, tiktok)..." />
+        <div class="prog-wrap" style="margin-top:10px;"><div class="prog-bar" id="modBar"></div></div>
+        <div style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);margin-bottom:10px;" id="modStats">0 / 105 afgevinkt</div>
+        <div class="chips" id="modChips"></div>
+      </div>
+      <div id="modList"></div>
+    </section>
+
+    <!-- TAB 4: TOOLS -->
+    <section id="view-tools" class="view">
+      <div class="card">
+        <h2>// SHA-256 Hash Generator</h2>
+        <p class="muted" style="margin-bottom:8px;">Bereken direct lokaal een hash van tekst of een bewijsbestand.</p>
+        <div class="field">
+          <input class="input" id="hashInput" placeholder="Plak tekst, URL of bericht..." />
+        </div>
+        <div class="field">
+          <label for="hashFile">Of kies bestand</label>
+          <input class="input" id="hashFile" type="file" />
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn cyan" id="calcHashBtn" type="button">Bereken SHA-256</button>
+          <button class="btn" id="copyHashBtn" type="button">Kopieer</button>
+        </div>
+        <div class="out-box" id="hashOutput">Nog geen hash berekend.</div>
+      </div>
+
+      <div class="card">
+        <h2>// Dossier-ID &amp; Tijdstempel Generator</h2>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn green" id="genIdBtn" type="button">Genereer ID</button>
+          <button class="btn" id="copyIdBtn" type="button">Kopieer ID</button>
+        </div>
+        <div class="out-box" id="idOutput">Klik op Genereer ID</div>
+      </div>
+
+      <div class="card">
+        <h2>// Snelle DM- &amp; Intake-Template</h2>
+        <div class="field">
+          <label for="tplType">Kies template</label>
+          <select id="tplType">
+            <option value="intake">Standaard Intake-Samenvatting (@deadlymind1119)</option>
+            <option value="evidence">Bewijsverzoek (onbewerkte screenshots)</option>
+            <option value="status">Statusupdate (In Onderzoek)</option>
+          </select>
+        </div>
+        <div class="out-box" id="tplOutput"></div>
+        <div class="btn-row">
+          <button class="btn cyan" id="copyTplBtn" type="button">Kopieer Template</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>// Backup &amp; Herstel (Lokaal)</h2>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn green" id="backupBtn" type="button">Download Volledige Backup</button>
+          <label class="btn" style="cursor:pointer;">
+            Importeer JSON
+            <input type="file" id="importInput" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TEAM -->
+    <section id="view-team" class="view">
+      <div class="card">
+        <h2>// Command Room &amp; Masker-Identiteit</h2>
+        <p class="muted" style="margin-bottom:12px;">
+          Eén lijn, één masker, één herkenbare structuur. Upload de 4 beelden naar <code>./assets/team-01.jpg</code> t/m <code>team-04.jpg</code>.
+        </p>
+        <div class="gallery">
+          <div class="shot"><img src="./assets/team-01.jpg" alt="Unit 01 Triage" /><div class="shot-cap"><span>UNIT 01</span>TRIAGE</div></div>
+          <div class="shot"><img src="./assets/team-02.jpg" alt="Unit 02 Servers" /><div class="shot-cap"><span>UNIT 02</span>SERVERS</div></div>
+          <div class="shot"><img src="./assets/team-03.jpg" alt="Unit 03 Dossiers" /><div class="shot-cap"><span>UNIT 03</span>DOSSIERS</div></div>
+          <div class="shot"><img src="./assets/team-04.jpg" alt="Unit 04 Briefing" /><div class="shot-cap"><span>UNIT 04</span>BRIEFING</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>// Officiële Kanalen</h2>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn red full" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener noreferrer">HOOFDKANAAL // @deadlymind1119</a>
+          <a class="btn cyan full" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener noreferrer">GEKOPPELD // @mlvnbofficial</a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap">DEADLY MINDS 1119 &middot; COMMAND @DEADLYMIND1119 &middot; @MLVNBOFFICIAL</div>
-  </footer>
+  <nav class="tabbar" aria-label="App navigatie">
+    <button class="tab active" data-tab="hub"><span class="ico">⌂</span><span>Hub</span></button>
+    <button class="tab" data-tab="dossiers"><span class="ico">📁</span><span>Dossiers</span></button>
+    <button class="tab" data-tab="modules"><span class="ico">✓</span><span>105+</span></button>
+    <button class="tab" data-tab="tools"><span class="ico">⚙</span><span>Tools</span></button>
+    <button class="tab" data-tab="team"><span class="ico">🎭</span><span>Team</span></button>
+  </nav>
+
+  <div class="toast" id="toast">Gekopieerd</div>
+
+  <script>
+    const LS_DOSSIERS = "dm1119_dossiers_v1";
+    const LS_CHECKS = "dm1119_checks_v1";
+
+    const CATEGORIES = {
+      "Intake": [
+        "Noteer exacte gebruikersnaam / handle",
+        "Kopieer permanente profiel-URL",
+        "Leg datum en tijdzone (CET/UTC) vast",
+        "Vraag om onbewerkte screenshots",
+        "Check of screenrecord beschikbaar is",
+        "Label bronplatform (TikTok/Discord/etc.)",
+        "Ken uniek dossier-ID toe",
+        "Controleer op dubbele meldingen",
+        "Stel prioriteit P1/P2/P3 vast",
+        "Bevestig ontvangst via @deadlymind1119",
+        "Noteer taal en regio-aanwijzingen",
+        "Check eventuele alias-accounts",
+        "Log wie de melding aanleverde",
+        "Scheid feiten van aannames",
+        "Voeg korte tijdlijn toe"
+      ],
+      "Bewijs": [
+        "Bewaar originele onbewerkte kopie",
+        "Controleer zichtbaarheid van klok en datum",
+        "Zorg dat URL/handle in beeld blijft",
+        "Bereken SHA-256 hash van bestand",
+        "Sla hash op in dossiernotitie",
+        "Gebruik vaste bestandsnaamconventie",
+        "Controleer leesbaarheid van tekst",
+        "Voeg contextbericht vóór/na incident toe",
+        "Archiveer voice-memo's indien aanwezig",
+        "Exporteer chatgeschiedenis indien mogelijk",
+        "Maak backup op aparte locatie",
+        "Noteer bewerkingsgeschiedenis van bron",
+        "Check op gemanipuleerde screenshots",
+        "Verifieer profielfoto-consistentie",
+        "Sluit met integriteitscontrole"
+      ],
+      "Signalen": [
+        "Snelle vertrouwensopbouw / love-bombing",
+        "Druk tot geheimhouding ('tussen ons')",
+        "Verplaatsing naar versleutelde chat-app",
+        "Vragen om leeftijd, school of locatie",
+        "Ongevraagde cadeaus of geldbedragen",
+        "Grenzen testen met 'grapjes'",
+        "Emotionele chantage of schuldgevoel",
+        "Dreigen met delen van beelden (sextortion)",
+        "Plotselinge profielwissel of verwijdering",
+        "Herhaalde pogingen met nieuwe accounts",
+        "Onlogische achtergrondverhalen",
+        "Gebruik van meerdere aliassen",
+        "Aandringen op webcam of privélives",
+        "Isoleren van vrienden/ouders",
+        "Snel escaleren na eerste contact"
+      ],
+      "Platformen": [
+        "TikTok bio en gelinkte socials checken",
+        "TikTok comment-geschiedenis nalopen",
+        "Instagram highlights en tagged photos",
+        "Snapchat username vs display name",
+        "Discord user-ID (Developer Mode) loggen",
+        "Discord server-ID en kanaalnaam",
+        "Roblox profile-ID en friends list",
+        "Telegram username & phone visibility",
+        "WhatsApp zakelijk/normaal account check",
+        "Gaming lobby screenshots met gametags",
+        "Voice-room deelnemerslijst vastleggen",
+        "Linktrees en externe redirect-URL's",
+        "Check op gecoördineerde bot-accounts",
+        "Vergelijk bio-patronen over platforms",
+        "Log platform-specifieke report-ID's"
+      ],
+      "OPSEC": [
+        "2FA actief op GitHub-account",
+        "2FA actief op TikTok @deadlymind1119",
+        "2FA actief op TikTok @mlvnbofficial",
+        "Uniek wachtwoord per platform",
+        "Wachtwoordmanager geconfigureerd",
+        "Oude logins/sessies regelmatig uitloggen",
+        "Geen gevoelige metadata in publieke exports",
+        "Lokale dossiers periodiek backuppen",
+        "Gescheiden werk- en privébrowser",
+        "Update OS en browser regelmatig",
+        "Controleer op phishing-DM's",
+        "Verifieer impersonator-accounts",
+        "Beperk admin-rechten in teamkanalen",
+        "Gebruik herstelcodes offline",
+        "Log belangrijke accountwijzigingen"
+      ],
+      "Moderatie": [
+        "Pin officiële handle @deadlymind1119",
+        "Verwijs secundair naar @mlvnbofficial",
+        "Verwijder spam en scamlinks direct",
+        "Blokkeer copycat-accounts",
+        "Houd comments feitelijk en strak",
+        "Voorkom publieke doxxing in reacties",
+        "Archiveer belangrijke comment-threads",
+        "Check meldingen op nep-bewijs",
+        "Gebruik vaste antwoordtemplates",
+        "Zorg dat minderjarigen geblurd blijven",
+        "Markeer afgehandelde threads",
+        "Brief team bij piekmomenten",
+        "Controleer bio-links op correctheid",
+        "Update FAQ bij nieuwe vragen",
+        "Log terugkerende troll-netwerken"
+      ],
+      "Media": [
+        "Gebruik zwarte hockeymasker-branding",
+        "Hou huisstijl donker (#070708)",
+        "Accentkleuren rood/groen/cyaan consistent",
+        "Leesbare ondertitels voor smartphone",
+        "Houd hooks in de eerste 2 seconden",
+        "Zet @deadlymind1119 scherp in beeld",
+        "Korte, directe teksten zonder filler",
+        "Controleer audio-volume en pieken",
+        "Exporteer in 9:16 voor TikTok",
+        "Gebruik scherpe thumbnails",
+        "Verwijs naar deze Command Hub App",
+        "Check op spelfouten vóór posten",
+        "Sla master-projecten geordend op",
+        "Plan vaste upload-momenten",
+        "Evalueer bereik en reacties wekelijks"
+      ]
+    };
+
+    const MODULES = [];
+    let mid = 1;
+    for (const [cat, items] of Object.entries(CATEGORIES)) {
+      for (const title of items) {
+        MODULES.push({
+          id: String(mid).padStart(3, "0"),
+          cat,
+          title,
+          desc: `${cat}-protocol #${String(mid).padStart(3, "0")} voor Deadly Minds 1119.`
+        });
+        mid++;
+      }
+    }
+
+    let dossiers = JSON.parse(localStorage.getItem(LS_DOSSIERS) || "[]");
+    let checks = JSON.parse(localStorage.getItem(LS_CHECKS) || "{}");
+    let dossierFilter = "ALL";
+    let modCat = "ALL";
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function saveState() {
+      localStorage.setItem(LS_DOSSIERS, JSON.stringify(dossiers));
+      localStorage.setItem(LS_CHECKS, JSON.stringify(checks));
+      updateKPIs();
+    }
+
+    function updateKPIs() {
+      const done = Object.values(checks).filter(Boolean).length;
+      const pct = Math.round((done / MODULES.length) * 100);
+      document.getElementById("kpiModules").textContent = MODULES.length;
+      document.getElementById("kpiDone").textContent = done;
+      document.getElementById("kpiDossiers").textContent = dossiers.length;
+      document.getElementById("kpiP1").textContent = dossiers.filter(d => d.prio === "P1").length;
+      document.getElementById("hubPct").textContent = `${pct}%`;
+      document.getElementById("hubBar").style.width = `${pct}%`;
+      document.getElementById("modBar").style.width = `${pct}%`;
+      document.getElementById("modStats").textContent = `${done} / ${MODULES.length} afgevinkt (${pct}%)`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById(`view-${tab}`)?.classList.add("active");
+      document.querySelector(`.tab[data-tab="${tab}"]`)?.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll("[data-go]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.go));
+    });
+
+    // Dossiers
+    function renderDossiers() {
+      const list = document.getElementById("dossierList");
+      const filtered = dossiers.filter(d => {
+        if (dossierFilter === "ALL") return true;
+        return d.prio === dossierFilter || d.status === dossierFilter;
+      });
+      document.getElementById("dossierCount").textContent = dossiers.length;
+      if (!filtered.length) {
+        list.innerHTML = `<div class="muted" style="text-align:center;padding:18px;">Geen dossiers gevonden.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(d => `
+        <div class="dossier-card ${d.prio.toLowerCase()}">
+          <div class="dossier-head">
+            <strong style="font-family:var(--mono);font-size:0.86rem;">${d.id} · ${d.handle}</strong>
+            <span class="badge ${d.prio.toLowerCase()}">${d.prio}</span>
+          </div>
+          <div class="muted" style="font-size:0.8rem;margin-bottom:6px;">
+            ${d.platform} · ${d.created}${d.url ? ` · <a href="${d.url}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">Link</a>` : ""}
+          </div>
+          ${d.notes ? `<div style="font-size:0.88rem;margin-bottom:10px;">${d.notes}</div>` : ""}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select class="input" style="width:auto;min-height:36px;padding:6px 10px;font-size:0.74rem;" data-status="${d.id}">
+              ${["NIEUW","ONDERZOEK","GEVERIFIEERD","GESLOTEN"].map(s => `<option ${d.status===s?"selected":""}>${s}</option>`).join("")}
+            </select>
+            <button class="btn sm cyan" data-copy-dossier="${d.id}">Kopieer DM</button>
+            <button class="btn sm" data-del-dossier="${d.id}">Verwijder</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-status]").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const item = dossiers.find(x => x.id === sel.dataset.status);
+          if (item) { item.status = sel.value; saveState(); showToast("Status bijgewerkt"); }
+        });
+      });
+      list.querySelectorAll("[data-del-dossier]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          dossiers = dossiers.filter(x => x.id !== btn.dataset.delDossier);
+          saveState(); renderDossiers(); showToast("Dossier verwijderd");
+        });
+      });
+      list.querySelectorAll("[data-copy-dossier]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const d = dossiers.find(x => x.id === btn.dataset.copyDossier);
+          if (!d) return;
+          const txt = `[DEADLY MINDS 1119 // ${d.id}]\nHandle: ${d.handle}\nPlatform: ${d.platform}\nPrioriteit: ${d.prio}\nStatus: ${d.status}\nLink: ${d.url || "-"}\nDatum: ${d.created}\nNotities: ${d.notes || "-"}`;
+          navigator.clipboard?.writeText(txt);
+          showToast("Dossier gekopieerd");
+        });
+      });
+    }
+
+    document.getElementById("dossierForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const now = new Date();
+      const id = `DM-${now.toISOString().slice(2,10).replace(/-/g,"")}-${String(Math.floor(Math.random()*900+100))}`;
+      dossiers.unshift({
+        id,
+        handle: document.getElementById("dHandle").value.trim(),
+        platform: document.getElementById("dPlatform").value,
+        prio: document.getElementById("dPrio").value,
+        url: document.getElementById("dUrl").value.trim(),
+        notes: document.getElementById("dNotes").value.trim(),
+        status: "NIEUW",
+        created: now.toLocaleString("nl-NL")
+      });
+      e.target.reset();
+      saveState(); renderDossiers(); showToast(`Opgeslagen: ${id}`);
+    });
+
+    document.querySelectorAll("#dossierFilterChips .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#dossierFilterChips .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        dossierFilter = chip.dataset.df;
+        renderDossiers();
+      });
+    });
+
+    document.getElementById("exportDossiersBtn").addEventListener("click", () => {
+      downloadJSON(dossiers, "dm1119-dossiers.json");
+    });
+    document.getElementById("clearDossiersBtn").addEventListener("click", () => {
+      if (!confirm("Alle lokale dossiers wissen?")) return;
+      dossiers = []; saveState(); renderDossiers(); showToast("Alles gewist");
+    });
+
+    // 105+ Modules
+    function renderModChips() {
+      const wrap = document.getElementById("modChips");
+      const cats = ["ALL", ...Object.keys(CATEGORIES)];
+      wrap.innerHTML = cats.map(c => `<button class="chip ${c===modCat?"active":""}" data-mc="${c}">${c === "ALL" ? `Alles (${MODULES.length})` : c}</button>`).join("");
+      wrap.querySelectorAll(".chip").forEach(ch => {
+        ch.addEventListener("click", () => {
+          modCat = ch.dataset.mc;
+          renderModChips(); renderModules();
+        });
+      });
+    }
+
+    function renderModules() {
+      const q = document.getElementById("modSearch").value.trim().toLowerCase();
+      const filtered = MODULES.filter(m => {
+        if (modCat !== "ALL" && m.cat !== modCat) return false;
+        if (q && !`${m.id} ${m.cat} ${m.title}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const list = document.getElementById("modList");
+      list.innerHTML = filtered.map(m => {
+        const done = !!checks[m.id];
+        return `
+          <div class="mod-item ${done?"done":""}" data-mid="${m.id}">
+            <div class="mod-check">${done?"✓":""}</div>
+            <div>
+              <div class="mod-meta">#${m.id} · ${m.cat}</div>
+              <div class="mod-title">${m.title}</div>
+              <div class="mod-desc">${m.desc}</div>
+            </div>
+          </div>`;
+      }).join("");
+      list.querySelectorAll(".mod-item").forEach(el => {
+        el.addEventListener("click", () => {
+          const id = el.dataset.mid;
+          checks[id] = !checks[id];
+          saveState(); renderModules();
+        });
+      });
+    }
+
+    document.getElementById("modSearch").addEventListener("input", renderModules);
+    document.getElementById("resetModulesBtn").addEventListener("click", () => {
+      if (!confirm("Alle vinkjes resetten?")) return;
+      checks = {}; saveState(); renderModules(); showToast("Checklist gereset");
+    });
+
+    // Tools
+    async function sha256Buffer(buf) {
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    document.getElementById("calcHashBtn").addEventListener("click", async () => {
+      const file = document.getElementById("hashFile").files[0];
+      const text = document.getElementById("hashInput").value;
+      const out = document.getElementById("hashOutput");
+      try {
+        if (file) {
+          out.textContent = await sha256Buffer(await file.arrayBuffer());
+        } else {
+          out.textContent = await sha256Buffer(new TextEncoder().encode(text));
+        }
+        showToast("SHA-256 berekend");
+      } catch {
+        out.textContent = "Hash-fout (gebruik HTTPS of localhost).";
+      }
+    });
+
+    document.getElementById("copyHashBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("hashOutput").textContent);
+      showToast("Hash gekopieerd");
+    });
+
+    document.getElementById("genIdBtn").addEventListener("click", () => {
+      const now = new Date();
+      const id = `DM-1119-${now.toISOString().slice(0,10).replace(/-/g,"")}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+      document.getElementById("idOutput").textContent = `${id}  |  ${now.toISOString()}`;
+    });
+
+    document.getElementById("copyIdBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("idOutput").textContent);
+      showToast("ID gekopieerd");
+    });
+
+    const TPLS = {
+      intake: `[DEADLY MINDS 1119 // INTAKE]\nHoofdkanaal: @deadlymind1119\nAccount: @...\nPlatform: ...\nDatum/Tijd: ...\nScreenshots: ja/nee\nSamenvatting: ...`,
+      evidence: `Bedankt voor je melding bij Deadly Minds 1119 (@deadlymind1119).\nStuur bij voorkeur onbewerkte screenshots (inclusief datum, klok en profiel-handle) zodat wij het dossier compleet kunnen vastleggen.`,
+      status: `[STATUSUPDATE // DM-1119]\nJe melding is ontvangen en staat nu op status: IN ONDERZOEK.`
+    };
+    function updateTpl() {
+      document.getElementById("tplOutput").textContent = TPLS[document.getElementById("tplType").value];
+    }
+    document.getElementById("tplType").addEventListener("change", updateTpl);
+    document.getElementById("copyTplBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("tplOutput").textContent);
+      showToast("Template gekopieerd");
+    });
+
+    function downloadJSON(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      downloadJSON({ dossiers, checks, exportedAt: new Date().toISOString() }, "dm1119-backup.json");
+      showToast("Backup gedownload");
+    });
+
+    document.getElementById("importInput").addEventListener("change", async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (Array.isArray(data.dossiers)) dossiers = data.dossiers;
+        if (data.checks && typeof data.checks === "object") checks = data.checks;
+        saveState(); renderDossiers(); renderModules();
+        showToast("Backup hersteld");
+      } catch {
+        showToast("Ongeldig JSON-bestand");
+      }
+    });
+
+    // Init
+    updateKPIs();
+    renderDossiers();
+    renderModChips();
+    renderModules();
+    updateTpl();
+  </script>
 </body>
 </html>
+'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Generated index.html:", len(html_content), "bytes")
