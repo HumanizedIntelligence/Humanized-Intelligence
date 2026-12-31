@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050608" />
-  <title>DEADLY MINDS 1119 // Broadcast Command Hub v6.0</title>
+  <meta name="theme-color" content="#070908" />
+  <title>DEADLY MINDS 1119 // TAC-COM</title>
   <style>
     :root {
-      --bg: #050608;
-      --surface: #0d1015;
-      --surface-2: #141922;
-      --surface-3: #1b2230;
-      --border: rgba(238, 242, 247, 0.14);
-      --border-strong: rgba(255, 42, 77, 0.42);
-      --text: #eef2f7;
-      --muted: #9aa6b8;
-      --red: #ff2a4d;
-      --red-dim: rgba(255, 42, 77, 0.16);
-      --green: #00ff9d;
-      --green-dim: rgba(0, 255, 157, 0.13);
-      --cyan: #00e5ff;
-      --cyan-dim: rgba(0, 229, 255, 0.13);
-      --amber: #fbbf24;
-      --amber-dim: rgba(251, 191, 36, 0.15);
+      --bg: #070908;
+      --surface: #0e1210;
+      --surface-2: #141a17;
+      --surface-3: #1b231f;
+      --border: rgba(154, 174, 158, 0.16);
+      --border-strong: rgba(110, 148, 114, 0.38);
+      --text: #e3eae4;
+      --muted: #8a9b8e;
+      --olive: #6f8f72;
+      --olive-dim: rgba(111, 143, 114, 0.14);
+      --signal: #4ade80;
+      --signal-dim: rgba(74, 222, 128, 0.12);
+      --alert: #ef4444;
+      --alert-dim: rgba(239, 68, 68, 0.16);
+      --amber: #eab308;
+      --amber-dim: rgba(234, 179, 8, 0.14);
       --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      --tab-h: 68px;
+      --tab-h: 66px;
     }
 
     * {
@@ -44,330 +44,302 @@
 
     body {
       background:
-        repeating-linear-gradient(
-          to bottom,
-          rgba(255, 255, 255, 0.02) 0px,
-          rgba(255, 255, 255, 0.02) 1px,
-          transparent 1px,
-          transparent 3px
-        ),
-        radial-gradient(circle at 10% 6%, rgba(255, 42, 77, 0.18), transparent 36%),
-        radial-gradient(circle at 90% 92%, rgba(0, 229, 255, 0.11), transparent 40%),
+        linear-gradient(to right, rgba(111, 143, 114, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(111, 143, 114, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(111, 143, 114, 0.11), transparent 46%),
         var(--bg);
+      background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.5;
-      padding-bottom: calc(var(--tab-h) + 28px);
+      padding-bottom: calc(var(--tab-h) + 24px);
     }
 
     button, input, select, textarea { font: inherit; color: inherit; }
     a { color: inherit; text-decoration: none; }
 
-    /* Broadcast Header */
-    .app-header {
+    /* Top Command Bar */
+    .hdr {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 14px;
-      background: rgba(5, 6, 8, 0.95);
-      backdrop-filter: blur(12px);
+      padding: 11px 14px;
+      background: rgba(7, 9, 8, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .hdr-left { display: flex; align-items: center; gap: 9px; }
+    .beacon {
+      width: 8px; height: 8px; border-radius: 1px;
+      background: var(--signal); box-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
+    }
+    .beacon.alert { background: var(--alert); box-shadow: 0 0 10px rgba(239, 68, 68, 0.7); }
+    .callsign {
+      font-family: var(--mono); font-weight: 800; font-size: 0.86rem;
+      letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .callsign span { color: var(--olive); }
+    .hdr-right { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+
+    .tag {
+      font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 4px 8px; border-radius: 2px; text-transform: uppercase;
+      border: 1px solid var(--border-strong); background: var(--olive-dim); color: var(--signal);
+    }
+    .tag.locked { border-color: rgba(239, 68, 68, 0.45); background: var(--alert-dim); color: #fca5a5; }
+    .tag.warn { border-color: rgba(234, 179, 8, 0.45); background: var(--amber-dim); color: #fde047; }
+
+    /* Telemetry Strip */
+    .strip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      padding: 7px 14px;
+      background: #0b0e0c;
       border-bottom: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.69rem; letter-spacing: 0.06em; color: var(--muted);
     }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; }
-    .live-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--red); box-shadow: 0 0 12px var(--red);
-      animation: pulse 1.3s infinite;
-    }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-    .brand { font-family: var(--mono); font-weight: 900; letter-spacing: 0.12em; font-size: 0.88rem; }
-    .brand span { color: var(--red); }
-    .header-meta { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+    .strip strong { color: var(--text); font-weight: 700; }
 
-    .pill {
-      font-family: var(--mono); font-size: 0.68rem; font-weight: 800;
-      padding: 5px 10px; border-radius: 999px;
-      border: 1px solid rgba(0,255,157,0.35); background: var(--green-dim); color: var(--green);
-    }
-    .pill.locked { border-color: rgba(255,42,77,0.45); background: var(--red-dim); color: var(--red); }
-
-    /* Ticker */
-    .ticker {
-      overflow: hidden; white-space: nowrap;
-      border-bottom: 1px solid rgba(255,42,77,0.35);
-      background: linear-gradient(90deg, rgba(255,42,77,0.22), rgba(13,16,21,0.96));
-      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em;
-    }
-    .ticker-track { display: inline-block; padding: 6px 0; animation: marquee 28s linear infinite; }
-    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    .ticker-tag { background: var(--red); color: #fff; padding: 2px 7px; margin: 0 8px 0 16px; font-weight: 800; }
-
-    .container { max-width: 1040px; margin: 0 auto; padding: 14px 12px; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 14px 12px; }
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Hero */
-    .hero {
-      position: relative; border-radius: 16px; overflow: hidden;
-      border: 1px solid var(--border-strong); margin-bottom: 12px;
-      min-height: 390px; display: flex; flex-direction: column; justify-content: flex-end;
-      background: #090b0f;
+    /* Panels */
+    .panel {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
-    .hero img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; filter: contrast(1.12) brightness(0.66);
-    }
-    .hero-scrim {
-      position: relative; z-index: 2; padding: 22px 16px 16px;
-      background: linear-gradient(to top, rgba(5,6,8,0.97) 18%, rgba(5,6,8,0.6) 68%, transparent 100%);
-    }
-    .broadcast-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 8px; }
-    .onair { background: var(--red); color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 800; }
-    .ch { background: rgba(0,0,0,0.75); border: 1px solid var(--border); padding: 3px 8px; border-radius: 4px; color: var(--cyan); }
-    .ch.green { color: var(--green); }
+    .panel.tac { border-left: 3px solid var(--olive); }
+    .panel.crit { border-left: 3px solid var(--alert); }
 
-    h1 { font-size: clamp(1.6rem, 4.6vw, 2.4rem); text-transform: uppercase; line-height: 1.05; letter-spacing: 0.02em; }
-    h1 .red { color: var(--red); }
-    h2 { font-family: var(--mono); font-size: 0.85rem; text-transform: uppercase; color: var(--green); margin-bottom: 10px; letter-spacing: 0.08em; }
-    h3 { font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; letter-spacing: 0.06em; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-
-    /* TikTok Wall */
-    .tt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
-    @media (max-width: 640px) { .tt-grid { grid-template-columns: 1fr; } }
-    .tt-card {
-      background: linear-gradient(135deg, rgba(255,42,77,0.16), rgba(0,229,255,0.08));
-      border: 1px solid rgba(255,42,77,0.38); border-radius: 14px; padding: 14px;
-      display: flex; flex-direction: column; gap: 8px;
+    .panel-hdr {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 9px; margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .tt-kicker { font-family: var(--mono); font-size: 0.66rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.1em; }
-    .tt-handle { font-family: var(--mono); font-size: clamp(1.1rem, 3.2vw, 1.45rem); font-weight: 900; color: #fff; }
+    .panel-title {
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--signal);
+    }
+    .panel-code { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    h1 {
+      font-family: var(--mono); font-size: clamp(1.35rem, 3.8vw, 1.95rem);
+      font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.12;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    @media (max-width: 760px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
-
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
 
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
-    .input, select, textarea {
-      width: 100%; background: #090b0f; border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; min-height: 42px;
+    .stat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 13px;
     }
-    textarea { min-height: 86px; resize: vertical; }
+    .stat .num { font-family: var(--mono); font-size: 1.38rem; font-weight: 800; color: var(--text); }
+    .stat .lbl { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; }
 
+    /* Channels */
+    .chan {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px;
+      padding: 13px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .chan-role { font-family: var(--mono); font-size: 0.66rem; color: var(--olive); text-transform: uppercase; letter-spacing: 0.1em; }
+    .chan-id { font-family: var(--mono); font-size: 1.15rem; font-weight: 800; color: var(--text); }
+
+    /* Forms */
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block; font-family: var(--mono); font-size: 0.67rem;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;
+    }
+    .input, select, textarea {
+      width: 100%; background: #080a09; border: 1px solid var(--border);
+      border-radius: 3px; padding: 10px 12px; min-height: 42px;
+    }
+    .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--signal); }
+    textarea { min-height: 92px; resize: vertical; }
+
+    /* Buttons */
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-2); font-family: var(--mono); font-size: 0.74rem;
-      font-weight: 700; text-transform: uppercase; cursor: pointer; min-height: 42px;
+      padding: 10px 13px; border-radius: 3px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); font-family: var(--mono); font-size: 0.72rem;
+      font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer; min-height: 40px;
     }
-    .btn:hover { border-color: rgba(255,255,255,0.28); }
-    .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
-    .btn.green { background: var(--green-dim); border-color: rgba(0,255,157,0.45); color: var(--green); }
-    .btn.cyan { background: var(--cyan-dim); border-color: rgba(0,229,255,0.45); color: var(--cyan); }
-    .btn.amber { background: var(--amber-dim); border-color: rgba(251,191,36,0.45); color: var(--amber); }
-    .btn.sm { padding: 6px 10px; min-height: 34px; font-size: 0.7rem; }
+    .btn:hover { border-color: var(--signal); }
+    .btn.pri { background: var(--olive); border-color: var(--olive); color: #070908; }
+    .btn.crit { background: var(--alert-dim); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .btn.ok { background: var(--signal-dim); border-color: rgba(74, 222, 128, 0.45); color: var(--signal); }
+    .btn.sm { padding: 6px 9px; min-height: 32px; font-size: 0.68rem; }
 
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .kpi .val { font-family: var(--mono); font-size: 1.45rem; font-weight: 800; }
-    .kpi .lbl { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
-
+    /* Dossiers */
     .dossier {
       background: var(--surface-2); border: 1px solid var(--border);
-      border-left: 3px solid var(--cyan); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      border-left: 3px solid var(--olive); border-radius: 3px;
+      padding: 12px; margin-bottom: 9px;
     }
-    .dossier.p1 { border-left-color: var(--red); }
+    .dossier.p1 { border-left-color: var(--alert); }
     .dossier.p2 { border-left-color: var(--amber); }
-    .dossier-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .badge { font-family: var(--mono); font-size: 0.66rem; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); }
-    .badge.p1 { color: var(--red); border-color: rgba(255,42,77,0.45); background: var(--red-dim); }
-    .badge.p2 { color: var(--amber); border-color: rgba(251,191,36,0.45); background: var(--amber-dim); }
-    .badge.ok { color: var(--green); border-color: rgba(0,255,157,0.45); background: var(--green-dim); }
+    .dossier-hdr { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
 
-    .out-box {
-      background: #06080b; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-family: var(--mono); font-size: 0.76rem; color: var(--green);
-      word-break: break-word; margin-top: 8px; white-space: pre-wrap;
+    .mono-box {
+      background: #060807; border: 1px solid var(--border); border-radius: 3px;
+      padding: 10px 12px; font-family: var(--mono); font-size: 0.75rem;
+      color: var(--signal); white-space: pre-wrap; word-break: break-word; margin-top: 8px;
     }
 
-    .script-item {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px;
+    .sop label {
+      display: flex; align-items: flex-start; gap: 9px; padding: 8px 0;
+      border-bottom: 1px solid rgba(154, 174, 158, 0.08); font-size: 0.88rem; cursor: pointer;
     }
-    .checklist label {
-      display: flex; align-items: center; gap: 8px; padding: 7px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.9rem; cursor: pointer;
-    }
-    .checklist label:last-child { border-bottom: none; }
+    .sop label:last-child { border-bottom: none; }
+    .sop input { margin-top: 3px; accent-color: var(--signal); }
 
-    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .subtab {
-      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface-2); font-family: var(--mono); font-size: 0.72rem;
-      text-transform: uppercase; cursor: pointer; color: var(--muted);
-    }
-    .subtab.active { background: var(--cyan-dim); border-color: rgba(0,229,255,0.45); color: var(--cyan); }
-
-    .tabbar {
+    /* Bottom Navigation */
+    .nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-      height: var(--tab-h); background: rgba(6, 7, 10, 0.96);
-      backdrop-filter: blur(14px); border-top: 1px solid var(--border);
+      height: var(--tab-h); background: rgba(7, 9, 8, 0.97);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--border-strong);
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px;
     }
-    .tab {
-      background: transparent; border: none; border-radius: 10px; color: var(--muted);
-      font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+    .nav button {
+      background: transparent; border: 1px solid transparent; border-radius: 3px;
+      color: var(--muted); font-family: var(--mono); font-size: 0.67rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer;
     }
-    .tab.active { background: var(--red-dim); color: #fff; }
+    .nav button.active {
+      background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700;
+    }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(var(--tab-h) + 14px); transform: translateX(-50%);
-      background: #141923; border: 1px solid var(--green); color: var(--green);
-      font-family: var(--mono); font-size: 0.76rem; padding: 9px 15px; border-radius: 999px;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 80;
+      background: #0e1411; border: 1px solid var(--signal); color: var(--signal);
+      font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px;
+      opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 80;
     }
     .toast.show { opacity: 1; }
 
+    /* DevTools Lock */
     #dtOverlay {
       display: none; position: fixed; inset: 0; z-index: 9999;
-      background: #050608; color: var(--text);
-      align-items: center; justify-content: center; text-align: center; padding: 24px;
+      background: #050706; align-items: center; justify-content: center; text-align: center; padding: 24px;
     }
     #dtOverlay.active { display: flex; }
   </style>
 </head>
 <body>
   <div id="dtOverlay">
-    <div class="card" style="max-width:420px; border-left:3px solid var(--red);">
-      <h2 style="color:var(--red);">// INSPECTIE GEBLOKKEERD</h2>
-      <p class="muted" style="margin-bottom:12px;">Developer tools gedetecteerd. Sluit de inspectiebalk om verder te gaan.</p>
-      <button class="btn red" id="dtRetryBtn" type="button">Opnieuw Controleren</button>
+    <div class="panel crit" style="max-width:420px;">
+      <div class="panel-hdr">
+        <span class="panel-title" style="color:#fca5a5;">LOCK // INSPECTIE GEDETECTEERD</span>
+        <span class="panel-code">SEC-04</span>
+      </div>
+      <p class="muted" style="margin-bottom:12px;">Developer tools zijn geblokkeerd. Sluit het inspectievenster om de sessie te hervatten.</p>
+      <button class="btn crit" id="dtRetryBtn" type="button">Hercontroleer</button>
     </div>
   </div>
 
-  <header class="app-header">
-    <div class="brand-wrap">
-      <span class="live-dot"></span>
-      <div class="brand">DEADLY MINDS <span>1119</span></div>
+  <header class="hdr">
+    <div class="hdr-left">
+      <span class="beacon" id="beaconDot"></span>
+      <div class="callsign">DEADLY MINDS <span>1119</span> // TAC</div>
     </div>
-    <div class="header-meta">
-      <span id="liveClock">--:--:--</span>
-      <span class="pill locked" id="modePill">BEZOEKER</span>
+    <div class="hdr-right">
+      <span id="utcClock">00:00:00 UTC</span>
+      <span class="tag locked" id="modeTag">RESTRICTED</span>
     </div>
   </header>
 
-  <div class="ticker" aria-label="Broadcast ticker">
-    <div class="ticker-track">
-      <span class="ticker-tag">ON AIR</span> MELD NU ANONIEM — WIJ ONDERZOEKEN ELK SIGNAAL
-      <span class="ticker-tag">TIKTOK</span> @deadlymind1119 &amp; @mlvnbofficial
-      <span class="ticker-tag">HUB</span> humanizedintelligence.github.io/Humanized-Intelligence
-      <span class="ticker-tag">DISPATCH</span> VERIFICEER LINKS, SCREENSHOTS &amp; TIJDSTEMPELS
-      <span class="ticker-tag">ON AIR</span> MELD NU ANONIEM — WIJ ONDERZOEKEN ELK SIGNAAL
-      <span class="ticker-tag">TIKTOK</span> @deadlymind1119 &amp; @mlvnbofficial
-      <span class="ticker-tag">HUB</span> humanizedintelligence.github.io/Humanized-Intelligence
-    </div>
+  <div class="strip">
+    <div>UNIT: <strong>HUMANIZED INTELLIGENCE</strong></div>
+    <div>NET: <strong>@deadlymind1119</strong> / <strong>@mlvnbofficial</strong></div>
+    <div>STATUS: <strong id="netState">STANDBY</strong></div>
   </div>
 
-  <main class="container">
-    <!-- HUB -->
-    <section id="view-hub" class="view active">
-      <div class="hero">
-        <img id="introImg" src="./intro.jpeg" alt="DEADLY MINDS 1119 Broadcast Intro" />
-        <div class="hero-scrim" id="heroFallback" style="display:none; position:absolute; inset:0; z-index:3; justify-content:center; align-items:flex-start; background:rgba(5,6,8,0.88);">
-          <div class="broadcast-bar">
-            <span class="onair">IMAGE OFFLINE</span>
-            <span class="ch">UPLOAD LOCAL JPEG</span>
-          </div>
-          <label class="btn sm cyan" style="cursor:pointer; width:fit-content;">
-            Kies intro.jpeg
-            <input id="localImgPick" type="file" accept="image/*" hidden />
-          </label>
+  <main class="wrap">
+    <!-- SITREP / HUB -->
+    <section id="view-sitrep" class="view active">
+      <div class="panel tac">
+        <div class="panel-hdr">
+          <span class="panel-title">SITREP // COMMAND HUB</span>
+          <span class="panel-code">DOC-1119</span>
         </div>
-        <div class="hero-scrim">
-          <div class="broadcast-bar">
-            <span class="onair">LIVE BROADCAST</span>
-            <span class="ch">CH-1119 // INTAKE OPEN</span>
-            <span class="ch green" id="hubStateBadge">STANDBY</span>
-          </div>
-          <h1>MELD NU. <span class="red">WIJ ONDERZOEKEN.</span></h1>
-          <p class="muted" style="margin-top:6px; color:#dce3ee;">
-            Broadcast command hub voor <strong style="color:#fff;">DEADLY MINDS 1119</strong> — meldingen, scripts, bewijsprotocollen en afgeschermd admin-beheer.
-          </p>
-          <div class="btn-row">
-            <button class="btn red" data-go="intake">Melding Insturen</button>
-            <button class="btn cyan" data-go="studio">Broadcast Studio</button>
-            <button class="btn" data-go="admin">Admin Panel</button>
-          </div>
+        <h1>MELDINGEN INTAKE &amp; ONDERZOEK</h1>
+        <p class="muted" style="margin-top:6px;">
+          Operationeel meldpunt van Deadly Minds 1119. Alle ingediende signalen worden gelogd, geverifieerd en beoordeeld via het afgeschermde Admin Panel.
+        </p>
+        <div class="btn-row">
+          <button class="btn pri" data-go="intake">Nieuwe Melding</button>
+          <button class="btn" data-go="intel">SOP &amp; Verificatie</button>
+          <button class="btn crit" data-go="admin">Admin Panel</button>
         </div>
       </div>
 
-      <div class="tt-grid">
-        <div class="tt-card">
-          <span class="tt-kicker">TikTok Primary // Investigation Unit</span>
-          <div class="tt-handle">@deadlymind1119</div>
-          <div class="muted" style="font-size:0.8rem;">Live dossiers, waarschuwingen en community-meldingen.</div>
-          <div class="btn-row" style="margin-top:0;">
-            <a class="btn sm red" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener">Open op TikTok</a>
-            <button class="btn sm" type="button" data-copy-handle="@deadlymind1119">Kopieer</button>
-          </div>
-        </div>
-        <div class="tt-card">
-          <span class="tt-kicker">TikTok Broadcast // Dispatch &amp; Updates</span>
-          <div class="tt-handle">@mlvnbofficial</div>
-          <div class="muted" style="font-size:0.8rem;">Korte broadcasts, duiding en statusupdates.</div>
-          <div class="btn-row" style="margin-top:0;">
-            <a class="btn sm cyan" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener">Open op TikTok</a>
-            <button class="btn sm" type="button" data-copy-handle="@mlvnbofficial">Kopieer</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-4" style="margin-bottom:12px;">
-        <div class="kpi"><div class="val" id="kpiTotal">🔒</div><div class="lbl">Dossiers</div></div>
-        <div class="kpi"><div class="val" id="kpiP1">🔒</div><div class="lbl">P1 Direct</div></div>
-        <div class="kpi"><div class="val" id="kpiOpen">🔒</div><div class="lbl">Open / Actief</div></div>
-        <div class="kpi"><div class="val" id="kpiClosed">🔒</div><div class="lbl">Gesloten</div></div>
+      <div class="grid-4">
+        <div class="stat"><div class="num" id="kpiTotal">LOCK</div><div class="lbl">Totaal Dossiers</div></div>
+        <div class="stat"><div class="num" id="kpiP1">LOCK</div><div class="lbl">Prioriteit P1</div></div>
+        <div class="stat"><div class="num" id="kpiActive">LOCK</div><div class="lbl">In Behandeling</div></div>
+        <div class="stat"><div class="num" id="kpiClosed">LOCK</div><div class="lbl">Afgesloten</div></div>
       </div>
 
       <div class="grid-2">
-        <div class="card">
-          <h2>// Broadcast Protocol</h2>
-          <div class="checklist" id="protocolList">
-            <label><input type="checkbox" data-chk="1" /> Screenshot met volledige URL &amp; datum vastgelegd</label>
-            <label><input type="checkbox" data-chk="2" /> Account-ID / handle genoteerd (geen aannames)</label>
-            <label><input type="checkbox" data-chk="3" /> Geen eigen persoonsgegevens in publieke posts</label>
-            <label><input type="checkbox" data-chk="4" /> Melding ingediend via intake-formulier</label>
+        <div class="chan">
+          <span class="chan-role">Primary Broadcast Channel</span>
+          <div class="chan-id">@deadlymind1119</div>
+          <div class="muted" style="font-size:0.82rem;">Hoofdkanaal voor dossiers, waarschuwingen en meldingen.</div>
+          <div class="btn-row" style="margin-top:2px;">
+            <a class="btn sm pri" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener">TikTok Kanaal</a>
+            <button class="btn sm" type="button" data-copy="@deadlymind1119">Kopieer</button>
           </div>
         </div>
-        <div class="card">
-          <h2>// Snelle Broadcast Acties</h2>
-          <p class="muted" style="margin-bottom:10px;">Kopieer kant-en-klare promotieteksten met URL en handles.</p>
-          <div class="btn-row">
-            <button class="btn sm red" id="copyPromoShort" type="button">Kopieer TikTok Hook</button>
-            <button class="btn sm cyan" id="copyPromoThread" type="button">Kopieer Broadcast Caption</button>
-            <button class="btn sm green" id="copyHubUrl" type="button">Kopieer Hub URL</button>
+        <div class="chan">
+          <span class="chan-role">Secondary Dispatch Channel</span>
+          <div class="chan-id">@mlvnbofficial</div>
+          <div class="muted" style="font-size:0.82rem;">Broadcast-updates, statusberichten en back-up bereik.</div>
+          <div class="btn-row" style="margin-top:2px;">
+            <a class="btn sm" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener">TikTok Kanaal</a>
+            <button class="btn sm" type="button" data-copy="@mlvnbofficial">Kopieer</button>
           </div>
-          <div class="out-box" id="promoPreview">MELD NU bij @deadlymind1119 — wij onderzoeken elk signaal. Updates via @mlvnbofficial · humanizedintelligence.github.io/Humanized-Intelligence</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:12px;">
+        <div class="panel-hdr">
+          <span class="panel-title">TRANSMISSIE // REFERENTIE</span>
+          <span class="panel-code">URL-SYNC</span>
+        </div>
+        <div class="mono-box" id="hubRefBox">https://humanizedintelligence.github.io/Humanized-Intelligence</div>
+        <div class="btn-row">
+          <button class="btn sm ok" id="copyRefBtn" type="button">Kopieer Endpoint</button>
+          <button class="btn sm" id="copyDispatchBtn" type="button">Kopieer Dispatch-Regel</button>
         </div>
       </div>
     </section>
 
     <!-- INTAKE -->
     <section id="view-intake" class="view">
-      <div class="card">
-        <h2>// Melding Insturen</h2>
-        <p class="muted" style="margin-bottom:12px;">Bezoekers kunnen meldingen indienen; dossiers, statussen en export zijn afgeschermd in het Admin Panel.</p>
+      <div class="panel tac">
+        <div class="panel-hdr">
+          <span class="panel-title">INTAKE // MELDING INDIENEN</span>
+          <span class="panel-code">FORM-01</span>
+        </div>
+        <p class="muted" style="margin-bottom:12px;">
+          Lever uitsluitend verifieerbare gegevens aan. Dossierinzage en beheer zijn beperkt tot geautoriseerde toegang.
+        </p>
         <form id="intakeForm">
           <div class="row-2">
             <div class="field">
-              <label for="fHandle">Account / Handle</label>
-              <input class="input" id="fHandle" required placeholder="@gebruikersnaam" />
+              <label for="fHandle">Doel / Handle</label>
+              <input class="input" id="fHandle" required placeholder="@account" />
             </div>
             <div class="field">
               <label for="fPlatform">Platform</label>
@@ -379,178 +351,163 @@
           </div>
           <div class="row-2">
             <div class="field">
-              <label for="fCategory">Categorie</label>
-              <select id="fCategory">
-                <option>Oplichting / Phishing</option>
-                <option>Impersonatie / Nepaccount</option>
-                <option>Intimidatie / Dreiging</option>
-                <option>Ongewenst contact</option>
-                <option>Overig signaal</option>
+              <label for="fType">Classificatie</label>
+              <select id="fType">
+                <option>Impersonatie</option>
+                <option>Phishing / Fraude</option>
+                <option>Dreiging / Intimidatie</option>
+                <option>Ongewenst Contact</option>
+                <option>Overig Signaal</option>
               </select>
             </div>
             <div class="field">
               <label for="fPrio">Prioriteit</label>
               <select id="fPrio">
-                <option value="P1">P1 — Direct</option>
-                <option value="P2" selected>P2 — Hoog</option>
+                <option value="P1">P1 — Kritiek</option>
+                <option value="P2" selected>P2 — Verhoogd</option>
                 <option value="P3">P3 — Standaard</option>
               </select>
             </div>
           </div>
           <div class="row-2">
             <div class="field">
-              <label for="fUrl">Link (optioneel)</label>
+              <label for="fUrl">Bron-URL (optioneel)</label>
               <input class="input" id="fUrl" placeholder="https://..." />
             </div>
             <div class="field">
-              <label for="fEvidence">Bewijsreferentie (optioneel)</label>
-              <input class="input" id="fEvidence" placeholder="bijv. hash / screenshot-id" />
+              <label for="fHash">Bewijs-ID / Hash (optioneel)</label>
+              <input class="input" id="fHash" placeholder="SHA-256 of bestandsref" />
             </div>
           </div>
           <div class="field">
-            <label for="fNotes">Samenvatting</label>
-            <textarea id="fNotes" required placeholder="Feitelijke omschrijving van het incident, tijdstip en context..."></textarea>
+            <label for="fNotes">Feitelijke Samenvatting</label>
+            <textarea id="fNotes" required placeholder="Tijdstip, interactie, context en beschikbare bewijsstukken..."></textarea>
           </div>
-          <button class="btn red" type="submit" style="width:100%;">Versturen &amp; Dossier Aanmaken</button>
+          <button class="btn pri" type="submit" style="width:100%;">Registreer Melding</button>
         </form>
-        <div class="out-box" id="receiptBox" style="display:none;"></div>
+        <div class="mono-box" id="receiptBox" style="display:none;"></div>
       </div>
     </section>
 
-    <!-- BROADCAST STUDIO -->
-    <section id="view-studio" class="view">
-      <div class="card">
-        <h2>// Broadcast Studio &amp; Script Generator</h2>
-        <div class="subtabs" id="studioTabs">
-          <button class="subtab active" data-st="scripts">Scripts (10x)</button>
-          <button class="subtab" data-st="teleprompter">Teleprompter</button>
-          <button class="subtab" data-st="hashtags">TikTok Tags</button>
-        </div>
-
-        <div id="st-scripts">
-          <div class="row-2">
-            <div class="field">
-              <label for="scTopic">Onderwerp / Hook</label>
-              <input class="input" id="scTopic" value="Nepaccounts &amp; misleidende DM's" />
-            </div>
-            <div class="field">
-              <label for="scTone">Stijl</label>
-              <select id="scTone">
-                <option value="dispatch">News Dispatch (Strak)</option>
-                <option value="alert">Urgent Alert (Cort)</option>
-                <option value="documentary">Documentaire (Diep)</option>
-              </select>
-            </div>
+    <!-- SOP & VERIFICATION -->
+    <section id="view-intel" class="view">
+      <div class="grid-2">
+        <div class="panel tac">
+          <div class="panel-hdr">
+            <span class="panel-title">SOP // BEWIJSSTANDAARD</span>
+            <span class="panel-code">CHK-1119</span>
           </div>
-          <button class="btn cyan" id="genScriptsBtn" type="button">Genereer 6 Broadcast Scripts</button>
-          <div id="scriptsOut" style="margin-top:12px;"></div>
+          <div class="sop" id="sopList">
+            <label><input type="checkbox" data-sop="1" /><span>Volledige profiel-URL en handle vastgelegd zonder bijsnijden.</span></label>
+            <label><input type="checkbox" data-sop="2" /><span>Datum, tijdzone en berichtvolgorde aantoonbaar intact.</span></label>
+            <label><input type="checkbox" data-sop="3" /><span>Geen eigen privégegevens of onbevestigde claims opgenomen.</span></label>
+            <label><input type="checkbox" data-sop="4" /><span>Dossiernummer gekoppeld aan interne intake-registratie.</span></label>
+          </div>
         </div>
 
-        <div id="st-teleprompter" style="display:none;">
+        <div class="panel">
+          <div class="panel-hdr">
+            <span class="panel-title">CRYPTO // SHA-256 CHECKSUM</span>
+            <span class="panel-code">LOCAL</span>
+          </div>
           <div class="field">
-            <label for="tpText">Prompter Tekst</label>
-            <textarea id="tpText">LIVE BROADCAST — DEADLY MINDS 1119.
-Heb je een verdacht account of signaal gezien? Dien nu een melding in via humanizedintelligence.github.io/Humanized-Intelligence.
-Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnbofficial op TikTok.</textarea>
+            <label for="sumInput">Tekst of referentie</label>
+            <input class="input" id="sumInput" placeholder="Voer tekst of bestandsnaam in..." />
           </div>
-          <div class="btn-row">
-            <button class="btn green" id="tpStartBtn" type="button">Start Scroll</button>
-            <button class="btn" id="tpStopBtn" type="button">Stop</button>
-            <button class="btn cyan" id="tpCopyBtn" type="button">Kopieer</button>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn ok" id="calcSumBtn" type="button">Bereken Hash</button>
+            <button class="btn" id="copySumBtn" type="button">Kopieer</button>
           </div>
-          <div class="out-box" id="tpStage" style="max-height:180px; overflow:auto; font-size:1rem; line-height:1.7;"></div>
-        </div>
-
-        <div id="st-hashtags" style="display:none;">
-          <div class="out-box" id="tagBox">#deadlymind1119 #mlvnbofficial #humanizedintelligence #broadcast #onderzoek #melding #cyberveiligheid #nl #tiktoknl #dispatch</div>
-          <div class="btn-row">
-            <button class="btn sm cyan" id="copyTagsBtn" type="button">Kopieer Tags</button>
-          </div>
+          <div class="mono-box" id="sumOut">Geen checksum berekend.</div>
         </div>
       </div>
     </section>
 
     <!-- ADMIN PANEL -->
     <section id="view-admin" class="view">
-      <div id="adminLock" class="card" style="text-align:center;">
-        <h2 style="color:var(--red);">// ADMIN PANEL VERGRENDELD</h2>
-        <p class="muted" style="margin-bottom:12px;">Voer de toegangscode in om het Admin Panel te openen.</p>
-        <form id="unlockForm" style="max-width:280px; margin:0 auto;">
-          <input class="input" id="codeInput" type="password" autocomplete="off" required placeholder="Toegangscode..." style="margin-bottom:10px; text-align:center;" />
-          <button class="btn red" type="submit" style="width:100%;">Ontgrendel Admin Panel</button>
+      <div id="adminLock" class="panel crit" style="text-align:center;">
+        <div class="panel-hdr" style="justify-content:center;">
+          <span class="panel-title" style="color:#fca5a5;">AUTH // ADMIN PANEL VERGRENDELD</span>
+        </div>
+        <p class="muted" style="margin-bottom:12px;">Geautoriseerde toegangscode vereist voor dossierbeheer.</p>
+        <form id="unlockForm" style="max-width:290px; margin:0 auto;">
+          <input class="input" id="codeInput" type="password" autocomplete="off" required placeholder="Toegangscode" style="margin-bottom:10px; text-align:center;" />
+          <button class="btn crit" type="submit" style="width:100%;">Ontgrendel</button>
         </form>
-        <div id="codeErr" style="color:var(--red); font-family:var(--mono); font-size:0.76rem; margin-top:8px;"></div>
+        <div id="codeErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-top:8px;"></div>
       </div>
 
       <div id="adminPanel" style="display:none;">
-        <div class="card" style="border-left:3px solid var(--green); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <h2 style="margin:0;">// ADMIN PANEL ACTIEF</h2>
-            <div class="muted" style="font-size:0.8rem;">Filteren, statusbeheer, DM-sjablonen, JSON backup/restore en broadcast-stand.</div>
+        <div class="panel tac">
+          <div class="panel-hdr">
+            <span class="panel-title">ADMIN PANEL // ACTIEVE SESSIE</span>
+            <span class="panel-code">LVL-ADMIN</span>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn sm amber" id="toggleLiveBtn" type="button">Wissel ON-AIR</button>
-            <button class="btn sm cyan" id="exportBtn" type="button">Export JSON</button>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel Status</button>
+            <button class="btn sm" id="exportBtn" type="button">Export JSON</button>
             <label class="btn sm" style="cursor:pointer;">
               Import JSON
               <input id="importFile" type="file" accept="application/json" hidden />
             </label>
-            <button class="btn sm" id="clearAllBtn" type="button">Wis Alles</button>
-            <button class="btn sm green" id="lockBtn" type="button">Vergrendel</button>
+            <button class="btn sm crit" id="clearBtn" type="button">Wis Alles</button>
+            <button class="btn sm" id="lockBtn" type="button">Vergrendel</button>
           </div>
         </div>
 
-        <div class="card">
+        <div class="panel">
+          <div class="panel-hdr">
+            <span class="panel-title">DOSSIERS (<span id="dossierCount">0</span>)</span>
+            <span class="panel-code">REGISTRY</span>
+          </div>
           <div class="row-2">
             <div class="field">
-              <label for="admSearch">Zoek in dossiers</label>
-              <input class="input" id="admSearch" placeholder="DM-ID, @handle, tekst..." />
+              <label for="admSearch">Zoeken</label>
+              <input class="input" id="admSearch" placeholder="DM-ID, @handle, trefwoord..." />
             </div>
             <div class="field">
-              <label for="admFilter">Filter status / prio</label>
+              <label for="admFilter">Filter</label>
               <select id="admFilter">
                 <option value="ALL">Alles</option>
-                <option value="P1">Alleen P1</option>
-                <option value="NIEUW">Alleen NIEUW</option>
-                <option value="ONDERZOEK">Alleen ONDERZOEK</option>
-                <option value="GESLOTEN">Alleen GESLOTEN</option>
+                <option value="P1">P1 — Kritiek</option>
+                <option value="NIEUW">NIEUW</option>
+                <option value="ONDERZOEK">ONDERZOEK</option>
+                <option value="GESLOTEN">GESLOTEN</option>
               </select>
             </div>
           </div>
-          <h2>// Dossiers (<span id="dossierCount">0</span>)</h2>
           <div id="dossierList"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <nav class="tabbar">
-    <button class="tab active" data-tab="hub"><span>⌂</span><span>Hub</span></button>
-    <button class="tab" data-tab="intake"><span>📩</span><span>Intake</span></button>
-    <button class="tab" data-tab="studio"><span>🎙</span><span>Studio</span></button>
-    <button class="tab" data-tab="admin"><span>🔒</span><span>Admin</span></button>
+  <nav class="nav">
+    <button class="active" data-tab="sitrep"><span>SITREP</span></button>
+    <button data-tab="intake"><span>INTAKE</span></button>
+    <button data-tab="intel"><span>SOP</span></button>
+    <button data-tab="admin"><span>ADMIN</span></button>
   </nav>
 
   <div class="toast" id="toast">OK</div>
 
   <script>
-    const LS_DOSSIERS = "dm1119_site_dossiers_v2";
-    const LS_CHECKLIST = "dm1119_site_chk_v1";
-    const LS_ONAIR = "dm1119_site_onair_v1";
-    const SS_ADMIN = "dm1119_site_admin_v1";
+    const LS_DOSSIERS = "dm1119_tac_dossiers_v1";
+    const LS_SOP = "dm1119_tac_sop_v1";
+    const LS_NET = "dm1119_tac_net_v1";
+    const SS_ADMIN = "dm1119_tac_admin_v1";
     const ADMIN_HASH = "e62b54fd4e9b644a38d025852f8c2da1df0fc14380ba6e5884a70c510a291401";
-    const HUB_URL = "https://humanizedintelligence.github.io/Humanized-Intelligence";
+    const ENDPOINT = "https://humanizedintelligence.github.io/Humanized-Intelligence";
 
     let unlocked = sessionStorage.getItem(SS_ADMIN) === "1";
-    let onAir = localStorage.getItem(LS_ONAIR) !== "0";
-    let tpTimer = null;
+    let netActive = localStorage.getItem(LS_NET) === "1";
 
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove("show"), 2000);
+      window._t = setTimeout(() => el.classList.remove("show"), 1900);
     }
 
     function esc(s = "") {
@@ -577,155 +534,68 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
       localStorage.setItem(LS_DOSSIERS, JSON.stringify(list));
     }
 
-    // Live clock
-    function tickClock() {
-      document.getElementById("liveClock").textContent = new Date().toLocaleTimeString("nl-NL");
-      document.getElementById("hubStateBadge").textContent = onAir ? "ON AIR" : "STANDBY";
+    function updateNetUI() {
+      document.getElementById("netState").textContent = netActive ? "ACTIVE" : "STANDBY";
+      document.getElementById("beaconDot").classList.toggle("alert", netActive);
     }
-    setInterval(tickClock, 1000);
-    tickClock();
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById("utcClock").textContent = now.toISOString().slice(11, 19) + " UTC";
+    }, 1000);
+    updateNetUI();
 
-    // Navigation
     function setTab(name) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
       document.getElementById("view-" + name)?.classList.add("active");
-      document.querySelector(`.tab[data-tab="${name}"]`)?.classList.add("active");
+      document.querySelector(`.nav button[data-tab="${name}"]`)?.classList.add("active");
       render();
     }
-    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.go)));
 
-    // Subtabs in Studio
-    document.querySelectorAll("#studioTabs .subtab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#studioTabs .subtab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        ["scripts", "teleprompter", "hashtags"].forEach(id => {
-          document.getElementById("st-" + id).style.display = btn.dataset.st === id ? "block" : "none";
-        });
-      });
-    });
-
-    // Copy handles & promo
-    document.querySelectorAll("[data-copy-handle]").forEach(b => {
+    document.querySelectorAll("[data-copy]").forEach(b => {
       b.addEventListener("click", () => {
-        navigator.clipboard?.writeText(b.dataset.copyHandle);
-        toast("Gekopieerd: " + b.dataset.copyHandle);
+        navigator.clipboard?.writeText(b.dataset.copy);
+        toast("Gekopieerd: " + b.dataset.copy);
       });
     });
-    document.getElementById("copyPromoShort").addEventListener("click", () => {
-      const txt = `MELD NU bij @deadlymind1119 — wij onderzoeken elk signaal. ${HUB_URL}`;
-      document.getElementById("promoPreview").textContent = txt;
-      navigator.clipboard?.writeText(txt);
-      toast("Hook gekopieerd");
+
+    document.getElementById("copyRefBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(ENDPOINT);
+      toast("Endpoint gekopieerd");
     });
-    document.getElementById("copyPromoThread").addEventListener("click", () => {
-      const txt = `BROADCAST // DEADLY MINDS 1119\nMeldingen: ${HUB_URL}\nPrimary: @deadlymind1119 · Updates: @mlvnbofficial`;
-      document.getElementById("promoPreview").textContent = txt;
-      navigator.clipboard?.writeText(txt);
-      toast("Caption gekopieerd");
-    });
-    document.getElementById("copyHubUrl").addEventListener("click", () => {
-      navigator.clipboard?.writeText(HUB_URL);
-      toast("Hub URL gekopieerd");
-    });
-    document.getElementById("copyTagsBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(document.getElementById("tagBox").textContent);
-      toast("Tags gekopieerd");
+    document.getElementById("copyDispatchBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(`TAC-1119 // Meld via ${ENDPOINT} — @deadlymind1119 / @mlvnbofficial`);
+      toast("Dispatch gekopieerd");
     });
 
-    // Protocol checklist
+    // SOP persistence
     (() => {
       let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(LS_CHECKLIST) || "{}"); } catch {}
-      document.querySelectorAll("#protocolList input[type=checkbox]").forEach(cb => {
-        cb.checked = Boolean(saved[cb.dataset.chk]);
+      try { saved = JSON.parse(localStorage.getItem(LS_SOP) || "{}"); } catch {}
+      document.querySelectorAll("#sopList input[type=checkbox]").forEach(cb => {
+        cb.checked = Boolean(saved[cb.dataset.sop]);
         cb.addEventListener("change", () => {
-          saved[cb.dataset.chk] = cb.checked;
-          localStorage.setItem(LS_CHECKLIST, JSON.stringify(saved));
-          toast("Protocol bijgewerkt");
+          saved[cb.dataset.sop] = cb.checked;
+          localStorage.setItem(LS_SOP, JSON.stringify(saved));
+          toast("SOP opgeslagen");
         });
       });
     })();
 
-    // Intro image fallback + upload
-    (() => {
-      const img = document.getElementById("introImg");
-      const fb = document.getElementById("heroFallback");
-      const picker = document.getElementById("localImgPick");
-      img.addEventListener("error", () => {
-        img.style.display = "none";
-        fb.style.display = "flex";
-        fb.style.flexDirection = "column";
-        fb.style.gap = "8px";
-      });
-      picker?.addEventListener("change", () => {
-        const file = picker.files?.[0];
-        if (!file) return;
-        img.src = URL.createObjectURL(file);
-        img.style.display = "block";
-        fb.style.display = "none";
-      });
-    })();
-
-    // Studio scripts generator
-    function generateScripts() {
-      const topic = document.getElementById("scTopic").value.trim() || "verdachte signalen";
-      const tone = document.getElementById("scTone").value;
-      const templates = [
-        `[0-3s] STOP SCROLL. Nieuwe intake geopend rond ${topic}.`,
-        `[3-12s] Stuur je melding via ${HUB_URL} — wij onderzoeken elk dossier.`,
-        `[12-20s] Geen geruchten, alleen feiten. Volg @deadlymind1119 & @mlvnbofficial.`,
-        `[HOOK] Zie je ${topic}? Leg bewijs vast en dien direct in.`,
-        `[DISPATCH] Dossier-status en updates verschijnen via @mlvnbofficial.`,
-        `[OUTRO] DEADLY MINDS 1119 — meld nu, wij onderzoeken.`
-      ];
-      const prefix = tone === "alert" ? "ALERT // " : tone === "documentary" ? "FILE // " : "LIVE // ";
-      document.getElementById("scriptsOut").innerHTML = templates.map((t, i) => `
-        <div class="script-item">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong>SCRIPT #${i + 1}</strong>
-            <button class="btn sm cyan" type="button" data-copy-script="${esc(prefix + t)}">Kopieer</button>
-          </div>
-          <div class="muted" style="color:var(--text); margin-top:6px;">${esc(prefix + t)}</div>
-        </div>
-      `).join("");
-      document.querySelectorAll("[data-copy-script]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          navigator.clipboard?.writeText(btn.dataset.copyScript);
-          toast("Script gekopieerd");
-        });
-      });
-    }
-    document.getElementById("genScriptsBtn").addEventListener("click", generateScripts);
-    generateScripts();
-
-    // Teleprompter
-    const tpStage = document.getElementById("tpStage");
-    const tpText = document.getElementById("tpText");
-    function syncPrompter() { tpStage.textContent = tpText.value; }
-    tpText.addEventListener("input", syncPrompter);
-    syncPrompter();
-
-    document.getElementById("tpStartBtn").addEventListener("click", () => {
-      clearInterval(tpTimer);
-      tpTimer = setInterval(() => {
-        tpStage.scrollTop += 1;
-        if (tpStage.scrollTop + tpStage.clientHeight >= tpStage.scrollHeight) tpStage.scrollTop = 0;
-      }, 45);
-      toast("Teleprompter gestart");
+    // SHA-256 tool
+    document.getElementById("calcSumBtn").addEventListener("click", async () => {
+      const val = document.getElementById("sumInput").value;
+      document.getElementById("sumOut").textContent = await sha256(val);
+      toast("Checksum berekend");
     });
-    document.getElementById("tpStopBtn").addEventListener("click", () => {
-      clearInterval(tpTimer);
-      toast("Teleprompter gepauzeerd");
-    });
-    document.getElementById("tpCopyBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(tpText.value);
-      toast("Prompter gekopieerd");
+    document.getElementById("copySumBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("sumOut").textContent);
+      toast("Checksum gekopieerd");
     });
 
-    // Intake submit
+    // Intake
     document.getElementById("intakeForm").addEventListener("submit", e => {
       e.preventDefault();
       const list = loadDossiers();
@@ -734,10 +604,10 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
         id: ref,
         handle: document.getElementById("fHandle").value.trim(),
         platform: document.getElementById("fPlatform").value,
-        category: document.getElementById("fCategory").value,
+        type: document.getElementById("fType").value,
         prio: document.getElementById("fPrio").value,
         url: document.getElementById("fUrl").value.trim(),
-        evidence: document.getElementById("fEvidence").value.trim(),
+        hash: document.getElementById("fHash").value.trim(),
         notes: document.getElementById("fNotes").value.trim(),
         status: "NIEUW",
         created: new Date().toLocaleString("nl-NL")
@@ -746,8 +616,8 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
       e.target.reset();
       const box = document.getElementById("receiptBox");
       box.style.display = "block";
-      box.textContent = "Melding opgeslagen. Referentie: " + ref;
-      toast("Melding verstuurd");
+      box.textContent = "REGISTRATIE VOLTOOID // REF: " + ref;
+      toast("Dossier geregistreerd");
       render();
     });
 
@@ -765,7 +635,7 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
         toast("Admin Panel ontgrendeld");
         render();
       } else {
-        err.textContent = "Ongeldige code.";
+        err.textContent = "TOEGANG GEWEIGERD";
       }
     });
 
@@ -776,11 +646,11 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
       render();
     });
 
-    document.getElementById("toggleLiveBtn").addEventListener("click", () => {
-      onAir = !onAir;
-      localStorage.setItem(LS_ONAIR, onAir ? "1" : "0");
-      tickClock();
-      toast(onAir ? "Broadcast: ON AIR" : "Broadcast: STANDBY");
+    document.getElementById("toggleNetBtn").addEventListener("click", () => {
+      netActive = !netActive;
+      localStorage.setItem(LS_NET, netActive ? "1" : "0");
+      updateNetUI();
+      toast("Netstatus: " + (netActive ? "ACTIVE" : "STANDBY"));
     });
 
     document.getElementById("exportBtn").addEventListener("click", () => {
@@ -788,34 +658,34 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
       const blob = new Blob([JSON.stringify(loadDossiers(), null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "dossiers-dm1119.json";
+      a.download = "dm1119-dossiers.json";
       a.click();
       URL.revokeObjectURL(a.href);
     });
 
     document.getElementById("importFile").addEventListener("change", e => {
       if (!unlocked) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result || "[]"));
-          if (!Array.isArray(parsed)) throw new Error("Invalid");
-          saveDossiers(parsed);
+          const data = JSON.parse(String(r.result || "[]"));
+          if (!Array.isArray(data)) throw new Error();
+          saveDossiers(data);
           toast("JSON geïmporteerd");
           render();
         } catch {
           toast("Ongeldig JSON-bestand");
         }
       };
-      reader.readAsText(file);
+      r.readAsText(f);
     });
 
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      if (!unlocked || !confirm("Alle dossiers wissen?")) return;
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!unlocked || !confirm("Alle dossiers permanent wissen?")) return;
       saveDossiers([]);
-      toast("Alles gewist");
+      toast("Register gewist");
       render();
     });
 
@@ -823,18 +693,18 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
     document.getElementById("admFilter").addEventListener("change", render);
 
     function render() {
-      const pill = document.getElementById("modePill");
-      pill.textContent = unlocked ? "ADMIN" : "BEZOEKER";
-      pill.classList.toggle("locked", !unlocked);
+      const tag = document.getElementById("modeTag");
+      tag.textContent = unlocked ? "ADMIN" : "RESTRICTED";
+      tag.classList.toggle("locked", !unlocked);
 
       document.getElementById("adminLock").style.display = unlocked ? "none" : "block";
       document.getElementById("adminPanel").style.display = unlocked ? "block" : "none";
 
       const list = loadDossiers();
-      document.getElementById("kpiTotal").textContent = unlocked ? list.length : "🔒";
-      document.getElementById("kpiP1").textContent = unlocked ? list.filter(x => x.prio === "P1").length : "🔒";
-      document.getElementById("kpiOpen").textContent = unlocked ? list.filter(x => x.status !== "GESLOTEN").length : "🔒";
-      document.getElementById("kpiClosed").textContent = unlocked ? list.filter(x => x.status === "GESLOTEN").length : "🔒";
+      document.getElementById("kpiTotal").textContent = unlocked ? list.length : "LOCK";
+      document.getElementById("kpiP1").textContent = unlocked ? list.filter(x => x.prio === "P1").length : "LOCK";
+      document.getElementById("kpiActive").textContent = unlocked ? list.filter(x => x.status !== "GESLOTEN").length : "LOCK";
+      document.getElementById("kpiClosed").textContent = unlocked ? list.filter(x => x.status === "GESLOTEN").length : "LOCK";
 
       if (!unlocked) {
         document.getElementById("dossierList").innerHTML = "";
@@ -844,41 +714,34 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
       const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
       const f = document.getElementById("admFilter").value;
       const filtered = list.filter(d => {
-        const matchFilter =
-          f === "ALL" ||
-          (f === "P1" && d.prio === "P1") ||
-          d.status === f;
-        const matchQ =
-          !q ||
-          [d.id, d.handle, d.platform, d.category, d.notes].some(v => String(v || "").toLowerCase().includes(q));
-        return matchFilter && matchQ;
+        const okF = f === "ALL" || (f === "P1" && d.prio === "P1") || d.status === f;
+        const okQ = !q || [d.id, d.handle, d.platform, d.type, d.notes].some(v => String(v || "").toLowerCase().includes(q));
+        return okF && okQ;
       });
 
       document.getElementById("dossierCount").textContent = filtered.length;
       const wrap = document.getElementById("dossierList");
       if (!filtered.length) {
-        wrap.innerHTML = `<p class="muted">Geen dossiers gevonden.</p>`;
+        wrap.innerHTML = `<p class="muted">Geen dossiers in register.</p>`;
         return;
       }
 
       wrap.innerHTML = filtered.map(d => `
         <div class="dossier ${esc((d.prio || "P2").toLowerCase())}">
-          <div class="dossier-top">
-            <strong>${esc(d.id)} · ${esc(d.handle)}</strong>
-            <span class="badge ${d.prio === "P1" ? "p1" : d.status === "GESLOTEN" ? "ok" : "p2"}">${esc(d.prio)} · ${esc(d.status)}</span>
+          <div class="dossier-hdr">
+            <strong style="font-family:var(--mono); font-size:0.84rem;">${esc(d.id)} // ${esc(d.handle)}</strong>
+            <span class="tag ${d.prio === "P1" ? "locked" : d.status === "GESLOTEN" ? "" : "warn"}">${esc(d.prio)} · ${esc(d.status)}</span>
           </div>
-          <div class="muted" style="font-size:0.8rem; margin-bottom:6px;">
-            ${esc(d.platform)} · ${esc(d.category || "Signaal")} · ${esc(d.created)}
-            ${d.evidence ? ` · Bewijs: ${esc(d.evidence)}` : ""}
+          <div class="muted" style="font-size:0.78rem; margin-bottom:6px;">
+            ${esc(d.platform)} · ${esc(d.type || "Signaal")} · ${esc(d.created)}${d.hash ? ` · REF ${esc(d.hash)}` : ""}
           </div>
-          <div style="font-size:0.9rem; margin-bottom:8px;">${esc(d.notes)}</div>
+          <div style="font-size:0.88rem; margin-bottom:8px;">${esc(d.notes)}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <select class="input" style="width:auto; min-height:34px; padding:4px 8px; font-size:0.75rem;" data-id="${esc(d.id)}">
+            <select class="input" style="width:auto; min-height:32px; padding:3px 8px; font-size:0.73rem;" data-id="${esc(d.id)}">
               ${["NIEUW","ONDERZOEK","GESLOTEN"].map(s => `<option ${d.status===s?"selected":""}>${s}</option>`).join("")}
             </select>
-            <button class="btn sm cyan" data-copy="${esc(d.id)}">Kopieer</button>
-            <button class="btn sm green" data-dm="${esc(d.id)}">Kopieer DM</button>
-            <button class="btn sm" data-del="${esc(d.id)}">Wis</button>
+            <button class="btn sm ok" data-copy="${esc(d.id)}">Kopieer</button>
+            <button class="btn sm crit" data-del="${esc(d.id)}">Wis</button>
           </div>
         </div>
       `).join("");
@@ -900,26 +763,17 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
         });
       });
 
-      wrap.querySelectorAll("button[data-dm]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const hit = loadDossiers().find(x => x.id === btn.dataset.dm);
-          if (!hit) return;
-          navigator.clipboard?.writeText(`Update dossier ${hit.id} (${hit.handle}): status is nu ${hit.status}. — @deadlymind1119`);
-          toast("DM-sjabloon gekopieerd");
-        });
-      });
-
       wrap.querySelectorAll("button[data-del]").forEach(btn => {
         btn.addEventListener("click", () => {
           const items = loadDossiers().filter(x => x.id !== btn.dataset.del);
           saveDossiers(items);
-          toast("Dossier gewist");
+          toast("Dossier verwijderd");
           render();
         });
       });
     }
 
-    // Locks
+    // Client-side guards
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("copy", e => {
       if (!["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) e.preventDefault();
@@ -928,7 +782,6 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
       if (!["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) e.preventDefault();
     });
     document.addEventListener("dragstart", e => e.preventDefault());
-
     document.addEventListener("keydown", e => {
       const k = e.key.toLowerCase();
       if (
@@ -944,10 +797,9 @@ Wij onderzoeken elk dossier stap voor stap. Volg @deadlymind1119 en @mlvnboffici
 
     const dtOverlay = document.getElementById("dtOverlay");
     function checkDevTools() {
-      const threshold = 160;
       const open =
-        (window.outerWidth - window.innerWidth > threshold) ||
-        (window.outerHeight - window.innerHeight > threshold);
+        (window.outerWidth - window.innerWidth > 160) ||
+        (window.outerHeight - window.innerHeight > 160);
       dtOverlay.classList.toggle("active", open);
     }
     window.addEventListener("resize", checkDevTools);
