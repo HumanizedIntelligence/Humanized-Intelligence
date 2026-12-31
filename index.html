@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEADLY MINDS 1119 // Humanized Intelligence (25-Page Hub)</title>
-  <meta name="description" content="Deadly Minds 1119 & Humanized Intelligence — 25-pagina dossier, protocollen, forensische checklists, TikTok @mlvnbofficial en meldpunten." />
+  <title>DEADLY MINDS 1119 // Online Autoriteit &amp; Command Hub</title>
+  <meta name="description" content="Deadly Minds 1119 & Humanized Intelligence — Centrale 25-pagina hub voor tips, intake, dossierbeheer en directe opvolging door ons team." />
   <style>
     :root {
       --bg: #030406;
@@ -18,7 +18,6 @@
       --green: #00ff9d;
       --green-dim: rgba(0, 255, 157, 0.1);
       --cyan: #00e5ff;
-      --amber: #fbbf24;
       --mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
@@ -40,7 +39,6 @@
 
     a { color: inherit; text-decoration: none; }
 
-    /* Top HUD Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -70,12 +68,7 @@
 
     .brand span { color: var(--red); }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .chip-btn {
       font-family: var(--mono);
@@ -94,10 +87,8 @@
     .chip-btn:hover { border-color: var(--cyan); color: var(--cyan); }
     .chip-btn.tiktok { border-color: rgba(0, 229, 255, 0.45); color: var(--cyan); }
     .chip-btn.red { background: var(--red); border-color: var(--red); color: #fff; }
-
     .menu-toggle { display: none; }
 
-    /* Layout */
     .shell {
       display: grid;
       grid-template-columns: 290px 1fr;
@@ -164,11 +155,7 @@
 
     .nav-num { color: var(--green); min-width: 26px; }
 
-    main {
-      padding: 32px clamp(18px, 4vw, 48px) 64px;
-      max-width: 1120px;
-      width: 100%;
-    }
+    main { padding: 32px clamp(18px, 4vw, 48px) 64px; max-width: 1120px; width: 100%; }
 
     .page-meta {
       display: flex;
@@ -259,16 +246,7 @@
       margin-bottom: 10px;
     }
 
-    .panel h3 {
-      font-size: 1.05rem;
-      margin-bottom: 8px;
-    }
-
-    .panel p, .panel li {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
+    .panel p, .panel li { color: var(--muted); font-size: 0.95rem; }
     .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
@@ -357,7 +335,7 @@
     <div class="topbar-actions">
       <button class="chip-btn menu-toggle" id="menuBtn" type="button">25 Pagina's</button>
       <a class="chip-btn tiktok" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener noreferrer">TikTok @mlvnbofficial</a>
-      <button class="chip-btn red" id="jumpReportBtn" type="button">Meldpunten</button>
+      <button class="chip-btn red" id="jumpReportBtn" type="button">Meld bij ons</button>
     </div>
   </header>
 
@@ -374,31 +352,31 @@
     const TIKTOK_URL = "https://www.tiktok.com/@mlvnbofficial";
 
     const PAGES = [
-      { id: "01", slug: "command-hub", group: "Kern & Identiteit", badge: "HUB", title: "Deadly Minds 1119 — Command Hub", lead: "Centraal 25-pagina dossier voor online bescherming, bewustwording en veilige overdracht aan opsporing.", bullets: ["Hockeymasker-identiteit gekoppeld aan Humanized Intelligence.", "Geen eigenrichting: bewijs bewaren en melden bij officiële instanties.", "Directe kanaalkoppeling naar TikTok @mlvnbofficial."], table: [["Metric", "Waarde"], ["Pagina's", "25 (SPA Hash Router)"], ["Kanaal", "@mlvnbofficial"], ["Status", "Actief"]] },
-      { id: "02", slug: "manifest", group: "Kern & Identiteit", badge: "MANIFEST", title: "Manifest & Nultolerantie", lead: "Waarom digitale waakzaamheid strak, feitelijk en juridisch houdbaar moet blijven.", bullets: ["Bescherming van minderjarigen staat boven sensatie.", "Transparante bronvermelding en tijdstempels.", "Publieke voorlichting zonder doxxing of heksenjachten."] },
-      { id: "03", slug: "humanized-intelligence", group: "Kern & Identiteit", badge: "STICHTING", title: "Stichting Humanized Intelligence", lead: "Brug tussen burgerinitiatief, digitale ethiek en controleerbare publieke communicatie.", bullets: ["Statuten, openbare verantwoording en moderatiebeleid.", "Duidelijke scheiding tussen campagnes en opsporingswerk.", "Samenwerking met opvoeders, scholen en hulpverleners."] },
-      { id: "04", slug: "tiktok-feed", group: "Kanalen & Media", badge: "TIKTOK", title: "TikTok Hub — @mlvnbofficial", lead: "Korte briefings, waarschuwingen en uitlegvideo's op het officiële kanaal.", bullets: ["Gebruik @mlvnbofficial voor preventie, patronen en updates.", "Plaats geen ruwe persoonsgegevens of niet-geverifieerde claims.", "Verwijs kijkers altijd naar officiële meldpunten."], cta: true },
-      { id: "05", slug: "grooming-signalen", group: "Herkenning", badge: "SIGNALEN", title: "Grooming-signalen Herkennen", lead: "Vroege gedragsindicatoren bij online benadering van jongeren.", bullets: ["Overmatige complimenten, cadeaus of snelle vertrouwensopbouw.", "Aandringen op geheimhouding ('dit blijft tussen ons').", "Overstap van openbare games/chats naar versleutelde apps."] },
-      { id: "06", slug: "sextortion", group: "Herkenning", badge: "DREIGING", title: "Sextortion & Chantage", lead: "Hoe afpersing met beelden werkt en hoe je direct escalatie voorkomt.", bullets: ["Niet betalen: betalingen stoppen de dreiging zelden.", "Profiel-URL, handle en tijdstip vastleggen vóór blokkeren.", "Direct contact opnemen met politie of vertrouwenspersoon."] },
-      { id: "07", slug: "gaming-chats", group: "Platformen", badge: "GAMING", title: "Gaming, Voice & Lobbies", lead: "Risico's in multiplayer-chats, Roblox/Discord-servers en voice-kamers.", bullets: ["Privékanalen en externe links in bio's beperken.", "Geen leeftijd of schoolnaam in gebruikersnamen.", "Logbestanden en chat-ID's bewaren bij misbruik."] },
-      { id: "08", slug: "social-dm", group: "Platformen", badge: "SOCIALS", title: "DM's, Nepprofielen & Bots", lead: "Herkennen van gecoördineerde nepacounts en catfishing-netwerken.", bullets: ["Reverse-check op profielfoto's en recente accountaanmaak.", "Onnatuurlijke scripts of plotselinge onderwerpverschuiving.", "Melden via platform én landelijke instanties."] },
-      { id: "09", slug: "bewijs-protocol", group: "Forensisch", badge: "BEWIJS", title: "Bewijsveilig Vastleggen", lead: "Stappen om digitale sporen leesbaar te houden voor onderzoekers.", bullets: ["Volledige schermafbeeldingen inclusief datum, klok en URL.", "Geen bewerkte crops als enige kopie bewaren.", "Export van chat/metadata waar het platform dit toestaat."] },
-      { id: "10", slug: "chain-of-custody", group: "Forensisch", badge: "HASHING", title: "Hashes, Mapstructuur & Logboek", lead: "Ordelijke archivering van meldingen zonder bestandsverlies.", bullets: ["Vast dossiernummer per incident met UTC/CET-tijdstempel.", "SHA-256 checksums bijhouden voor integriteitscontrole.", "Alleen delen via beveiligde kanalen met bevoegde instanties."] },
-      { id: "11", slug: "geen-eigenrichting", group: "Juridisch", badge: "WETGEVING", title: "Waarom Geen Eigenrichting?", lead: "Juridische en operationele risico's van onofficiële lokacties.", bullets: ["Verstoring van lopende politieonderzoeken en strafvervolging.", "Risico op smaad, laster, AVG-schending en fysiek geweld.", "Alleen erkende opsporing heeft opsporingsbevoegdheden."] },
-      { id: "12", slug: "avg-privacy", group: "Juridisch", badge: "PRIVACY", title: "Privacy, AVG & Blur-Regels", lead: "Blurren van gezichten, nummers en adressen in publieke content.", bullets: ["Geen ongevraagde publicatie van minderjarigen of omstanders.", "Gebruik bubbel-blur en metadata-stripping voor video's.", "Scheid publieke awareness strikt van bewijsmateriaal."] },
-      { id: "13", slug: "ouders-gids", group: "Preventie", badge: "OUDERS", title: "Draaiboek voor Ouders & Voogden", lead: "Rustige, niet-veroordelende gesprekken na een incident.", bullets: ["Eerst veiligheid en steun bieden, niet direct telefoon afpakken.", "Samen bewijs opslaan en wachtwoorden/privacy nalopen.", "Professionele nazorg inschakelen."] },
-      { id: "14", slug: "jongeren-hulp", group: "Preventie", badge: "JONGEREN", title: "Eerste Hulp voor Jongeren", lead: "Je hebt geen schuld als iemand over je grens gaat.", bullets: ["Stop het contact en zoek direct een volwassene die je vertrouwt.", "Bewaar bewijs als dat veilig kan; vraag hulp bij een docent.", "Gebruik anonieme hulplijnen bij twijfel of angst."] },
-      { id: "15", slug: "scholen-kit", group: "Preventie", badge: "ONDERWIJS", title: "Protocol voor Scholen & Coaches", lead: "Afspraken rond digitale weerbaarheid en meldroutes.", bullets: ["Duidelijke vertrouwenspersoon en escalatieladder.", "Workshops over nepprofielen en groepsdruk.", "Samenwerking met wijkagent en jeugdzorg."] },
-      { id: "16", slug: "meldpunten-nl", group: "Escalatie", badge: "MELDEN", title: "Officiële Meldpunten (Nederland)", lead: "Directe routes voor aangifte, spoed en anonieme tips.", bullets: ["Spoed: 112 | Politie geen spoed: 0900-8844.", "Meldpunt Kinderporno / Offlimits voor URL's en materiaal.", "Meld Misdaad Anoniem: 0800-7000."] },
-      { id: "17", slug: "internationaal", group: "Escalatie", badge: "GLOBAL", title: "Internationale Meldlijnen", lead: "Escalatie wanneer platforms of daders grensoverschrijdend opereren.", bullets: ["INHOPE-aangesloten meldpunten en NCMEC-routes.", "Platform-specifieke safety portals voor snelle takedowns.", "Noteer landcode, tijdzone en platform-ID."] },
-      { id: "18", slug: "content-richtlijnen", group: "Kanalen & Media", badge: "MEDIA", title: "Video- & Scriptrichtlijnen", lead: "Standaarden voor reels, voice-overs en archief-overlays.", bullets: ["Heldere waarschuwing vooraf bij gevoelige thema's.", "Geen verheerlijking van geweld of intimidatie.", "Bronnen en call-to-action naar meldpunten in beeld."] },
-      { id: "19", slug: "moderatie", group: "Kanalen & Media", badge: "COMMUNITY", title: "Reactie- & Commentmoderatie", lead: "Omgaan met trolls, desinformatie en copycat-accounts.", bullets: ["Verwijder doxxing en oproepen tot geweld direct.", "Pin de officiële meldlinks onderaan elke video.", "Log herhaald misbruik en blokkeer impersonators."] },
-      { id: "20", slug: "pers-verklaring", group: "Governance", badge: "PERS", title: "Pers- & Samenwerkingskader", lead: "Hoe journalisten, onderzoekers en stichtingen contact opnemen.", bullets: ["Feitelijke briefings met scope en bronvermelding.", "Geen lekken van lopende casussen.", "Duidelijke contact- en rectificatieprocedure."] },
-      { id: "21", slug: "tech-stack", group: "Governance", badge: "GITHUB", title: "GitHub Pages & Repo-Architectuur", lead: "Statische hosting op HumanizedIntelligence/Humanized-Intelligence.", bullets: ["Enkele index.html zonder externe runtime-afhankelijkheden.", "Relatieve paden en .nojekyll voor schone deploys.", "Versiebeheer via main-branch commits."] },
-      { id: "22", slug: "veiligheid-opsec", group: "Forensisch", badge: "OPSEC", title: "Basis Digitale Hygiëne (OPSEC)", lead: "Accountbeveiliging voor beheerders en vrijwilligers.", bullets: ["Hardware- of app-2FA op GitHub, e-mail en TikTok.", "Gescheiden werkprofielen en geen hergebruik van wachtwoorden.", "Regelmatige sessie- en apparaatcontroles."] },
-      { id: "23", slug: "faq", group: "Naslag", badge: "FAQ", title: "Veelgestelde Vragen (FAQ)", lead: "Korte antwoorden op de meest voorkomende vragen.", bullets: ["Kan deze site zelf aangiftes verwerken? Nee, alleen doorverwijzen.", "Is @mlvnbofficial officieel gekoppeld? Ja, via de header en strips.", "Werkt navigatie offline na laden? Ja, alle 25 pagina's zitten lokaal."] },
-      { id: "24", slug: "glossary", group: "Naslag", badge: "TERMEN", title: "Begrippenlijst", lead: "Kernbegrippen rond digitale veiligheid en opsporing.", bullets: ["CSAM / grooming / sextortion / hash / chain of custody.", "OSINT-verificatie versus strafrechtelijk bewijs.", "Takedown en notice-and-action."] },
-      { id: "25", slug: "contact-index", group: "Naslag", badge: "INDEX", title: "Volledige 25-Pagina Index & Contact", lead: "Snel overzicht van alle secties en directe links.", bullets: ["Gebruik de zoekbalk links om direct te filteren.", "TikTok: https://www.tiktok.com/@mlvnbofficial", "Altijd prioriteit voor 112 bij direct gevaar."], table: [["#", "Pagina", "Groep"], ...Array.from({ length: 25 }, (_, i) => [String(i + 1).padStart(2, "0"), "", ""])] }
+      { id: "01", slug: "command-hub", group: "Kern & Identiteit", badge: "HUB", title: "Deadly Minds 1119 — Command Hub", lead: "Centraal 25-pagina platform waar meldingen, signalen en dossiers direct binnenkomen bij ons team als online autoriteit.", bullets: ["Wij ontvangen, beoordelen en structureren alle binnengekomen signalen intern.", "Hockeymasker-identiteit gekoppeld aan Humanized Intelligence.", "Directe kanaalkoppeling naar TikTok @mlvnbofficial."], table: [["Metric", "Waarde"], ["Pagina's", "25 (SPA Hash Router)"], ["Kanaal", "@mlvnbofficial"], ["Status", "Actief"]] },
+      { id: "02", slug: "manifest", group: "Kern & Identiteit", badge: "MANIFEST", title: "Manifest & Nultolerantie", lead: "Wij zijn de online autoriteit: scherp, georganiseerd en zonder tolerantie voor online roofdieren.", bullets: ["Directe controle over onze eigen dossiers en prioritering.", "Duidelijke verificatie voordat een melding intern wordt geëscaleerd.", "Eén centrale lijn tussen ons team en de community."] },
+      { id: "03", slug: "humanized-intelligence", group: "Kern & Identiteit", badge: "TEAM", title: "Humanized Intelligence // Eenheid", lead: "De organisatie achter Deadly Minds 1119: structuur, analyse en uitvoering in eigen beheer.", bullets: ["Vaste rolverdeling: intake, verificatie, archivering en communicatie.", "Heldere interne richtlijnen voor elke nieuwe zaak.", "Directe terugkoppeling via onze eigen kanalen."] },
+      { id: "04", slug: "tiktok-feed", group: "Kanalen & Media", badge: "TIKTOK", title: "TikTok Hub — @mlvnbofficial", lead: "Het officiële kanaal voor updates, waarschuwingen en contact met ons team.", bullets: ["Stuur tips en signalen gericht naar @mlvnbofficial.", "Volg nieuwe dossiers, updates en aankondigingen.", "Controleer altijd of je met het echte @mlvnbofficial-account spreekt."] },
+      { id: "05", slug: "grooming-signalen", group: "Herkenning", badge: "SIGNALEN", title: "Grooming-signalen Herkennen", lead: "Patronen die wij direct markeren en vastleggen zodra een melding binnenkomt.", bullets: ["Snelle vertrouwensopbouw, complimenten of cadeaus.", "Druk tot geheimhouding ('dit blijft tussen ons').", "Verplaatsing van openbare chats naar versleutelde apps."] },
+      { id: "06", slug: "sextortion", group: "Herkenning", badge: "DREIGING", title: "Sextortion & Chantage", lead: "Hoe wij afpersing met beelden herkennen, loggen en direct als prioriteit oppakken.", bullets: ["Niet betalen: verzamel eerst alle chatlogs en handles.", "Leg profiel-URL, gebruikersnaam en tijdstip vast voor ons team.", "Stuur het complete pakket door via de interne intake."] },
+      { id: "07", slug: "gaming-chats", group: "Platformen", badge: "GAMING", title: "Gaming, Voice & Lobbies", lead: "Monitoring en intake van incidenten in multiplayer-games, voice-rooms en Discord-servers.", bullets: ["Bewaar server-ID's, gebruikersnamen en schermopnames.", "Noteer tijdstip en spelplatform bij elk incident.", "Zet de complete context door naar onze eenheid."] },
+      { id: "08", slug: "social-dm", group: "Platformen", badge: "SOCIALS", title: "DM's, Nepprofielen & Bots", lead: "Herkennen en koppelen van nepacounts, catfishing-patronen en verdachte DM-reeksen.", bullets: ["Check profielfoto's en aanmaakdatum van het account.", "Noteer meerdere aliassen of gelinkte accounts.", "Bundel alles in één overzichtelijke melding aan ons."] },
+      { id: "09", slug: "bewijs-protocol", group: "Dossier", badge: "BEWIJS", title: "Bewijs Aanleveren bij Ons Team", lead: "Hoe je bewijsmateriaal scherp en volledig bij onze groep aanlevert.", bullets: ["Volledige schermafbeeldingen inclusief datum, klok en URL.", "Bewaar de onbewerkte originele bestanden.", "Voeg een korte tijdlijn toe: wie, waar, wanneer en wat."] },
+      { id: "10", slug: "chain-of-custody", group: "Dossier", badge: "HASHING", title: "Dossiernummering & Logboek", lead: "Onze interne archivering zodat geen enkele melding of screenshot verloren gaat.", bullets: ["Vast dossiernummer per binnengekomen zaak.", "Tijdstempels en bestandsnamen volgens vaste structuur.", "Interne statuslabels: NIEUW, IN ONDERZOEK, GEVERIFIEERD, GESLOTEN."] },
+      { id: "11", slug: "interne-triage", group: "Operatie", badge: "TRIAGE", title: "Interne Triage & Prioriteit", lead: "Hoe onze groep binnengekomen meldingen sorteert en direct prioriteit geeft.", bullets: ["P1 (Direct): actuele dreiging of lopend contact.", "P2 (Hoog): herhaald patroon of meerdere meldingen.", "P3 (Standaard): archivering en patroonherkenning."] },
+      { id: "12", slug: "avg-privacy", group: "Operatie", badge: "PRIVACY", title: "Interne Privacy & Blur-Regels", lead: "Wat we intern opslaan en hoe we onschuldige derden en slachtoffers beschermen.", bullets: ["Gezichten en gegevens van minderjarigen blijven altijd geblurd.", "Scheid ruwe dossiers strikt van publieke content.", "Publiceer geen onbevestigde geruchten."] },
+      { id: "13", slug: "ouders-gids", group: "Ondersteuning", badge: "OUDERS", title: "Gids voor Ouders & Voogden", lead: "Stappen om een situatie direct veilig vast te leggen en met ons te delen.", bullets: ["Zorg eerst voor rust en veiligheid voor het kind.", "Sla berichten en profielen op voordat je accounts blokkeert.", "Neem contact op via ons kanaal met het overzicht."] },
+      { id: "14", slug: "jongeren-hulp", group: "Ondersteuning", badge: "JONGEREN", title: "Steun voor Jongeren", lead: "Zit iemand over je grens? Je staat er niet alleen voor.", bullets: ["Stop het gesprek en bewaar zo mogelijk screenshots.", "Vraag hulp aan iemand die je vertrouwt.", "Stuur een duidelijke melding zodat het signaal direct opgepakt wordt."] },
+      { id: "15", slug: "community-netwerk", group: "Operatie", badge: "NETWERK", title: "Netwerk & Vrijwilligers", lead: "Samenwerking binnen onze eigen community van watchers en analisten.", bullets: ["Signalen worden centraal gebundeld om dubbel werk te voorkomen.", "Alleen geverifieerde leden krijgen toegang tot het interne dossier.", "Vaste communicatielijn via de kern van het team."] },
+      { id: "16", slug: "meld-bij-ons", group: "Intake", badge: "INTAKE", title: "Direct Melden bij Onze Groep", lead: "Heb je een verdacht account, chatlog of tip? Stuur het direct naar Deadly Minds 1119.", bullets: ["Kanaal 1: DM op TikTok @mlvnbofficial.", "Kanaal 2: Vermeld altijd gebruikersnaam, platform en tijdstip.", "Voeg bij voorkeur onbewerkte screenshots of schermopnames toe."] },
+      { id: "17", slug: "internationaal", group: "Intake", badge: "GLOBAL", title: "Grensoverschrijdende Zaken", lead: "Hoe we meldingen verwerken van buitenlandse accounts of internationale platforms.", bullets: ["Noteer landcode, taal en tijdzone van het account.", "Bewaar permanente profiel-ID's naast de weergavenaam.", "Label het dossier intern met platform en regio."] },
+      { id: "18", slug: "content-richtlijnen", group: "Kanalen & Media", badge: "MEDIA", title: "Video- & Scriptrichtlijnen", lead: "Onze eigen stijl voor reels, voice-overs en dossier-overlays.", bullets: ["Donkere, directe huisstijl met hockeymasker-identiteit.", "Heldere opbouw: context, bewijslijn, conclusie.", "Verwijzing naar @mlvnbofficial en deze Command Hub."] },
+      { id: "19", slug: "moderatie", group: "Kanalen & Media", badge: "COMMUNITY", title: "Reactie- & Commentmoderatie", lead: "Strakke controle over onze comments en directe afhandeling van trolls.", bullets: ["Blokkeer spam, copycats en nepaccounts die zich als ons voordoen.", "Pin altijd de link naar deze Command Hub onder video's.", "Houd discussies scherp en on-topic."] },
+      { id: "20", slug: "samenwerking", group: "Governance", badge: "PARTNERS", title: "Samenwerking & Pers", lead: "Hoe geïnteresseerden, creators en partners met onze groep schakelen.", bullets: ["Eén vast aanspreekpunt via @mlvnbofficial.", "Feitelijke updates op basis van onze interne dossiers.", "Afstemming voordat nieuwe campagnes live gaan."] },
+      { id: "21", slug: "tech-stack", group: "Governance", badge: "GITHUB", title: "GitHub Pages & Repo-Architectuur", lead: "Statische hosting op HumanizedIntelligence/Humanized-Intelligence.", bullets: ["Enkele index.html zonder externe runtime-afhankelijkheden.", "Snelle updates direct via main-branch commits.", "Volledig aanpasbare 25-pagina structuur."] },
+      { id: "22", slug: "veiligheid-opsec", group: "Dossier", badge: "OPSEC", title: "Basis Digitale Hygiëne (OPSEC)", lead: "Beveiliging van onze eigen accounts, dossiers en apparaten.", bullets: ["2FA verplicht op GitHub, e-mail en TikTok.", "Gescheiden werkaccounts en unieke wachtwoorden.", "Regelmatige controle van actieve logins en sessies."] },
+      { id: "23", slug: "faq", group: "Naslag", badge: "FAQ", title: "Veelgestelde Vragen (FAQ)", lead: "Korte antwoorden over hoe onze groep werkt.", bullets: ["Waar komen meldingen binnen? Direct bij ons team via de intake.", "Is @mlvnbofficial ons officiële kanaal? Ja.", "Werkt de navigatie offline na laden? Ja, alle 25 pagina's zitten lokaal."] },
+      { id: "24", slug: "glossary", group: "Naslag", badge: "TERMEN", title: "Begrippenlijst", lead: "Kernbegrippen die ons team gebruikt in dossiers.", bullets: ["Intake, triage, dossiernummer en verificatie.", "Grooming, sextortion, catfish en chatlog.", "Hash, tijdstempel en statuslabel."] },
+      { id: "25", slug: "contact-index", group: "Naslag", badge: "INDEX", title: "Volledige 25-Pagina Index & Contact", lead: "Compleet overzicht van alle secties en het directe kanaal van onze groep.", bullets: ["Gebruik de zoekbalk links om direct te filteren.", "TikTok: https://www.tiktok.com/@mlvnbofficial", "Directe intake: pagina 16 (Meld bij Ons)."], table: [] }
     ];
 
     PAGES[24].table = [
@@ -474,7 +452,7 @@
             <h1>${p.title}</h1>
             <p class="lead">${p.lead}</p>
             <div class="btn-row">
-              <a class="btn primary" href="#/page-16">Meldpunten NL</a>
+              <a class="btn primary" href="#/page-16">Meld bij ons team</a>
               <a class="btn cyan" href="${TIKTOK_URL}" target="_blank" rel="noopener noreferrer">TikTok @mlvnbofficial</a>
             </div>
           </div>
@@ -498,11 +476,11 @@
             <ul>${p.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
           </div>
           <div class="panel">
-            <h2>// OFFICIËLE ESCALATIE</h2>
+            <h2>// INTAKE &amp; OVERDRACHT AAN ONS</h2>
             <ul>
-              <li><strong>Politie:</strong> 112 (spoed) / 0900-8844 (geen spoed)</li>
-              <li><strong>Meldpunt Kinderporno / Offlimits:</strong> meldpunt-kinderporno.nl</li>
-              <li><strong>Meld Misdaad Anoniem:</strong> 0800-7000</li>
+              <li><strong>Centrale hub:</strong> Deadly Minds 1119 // Humanized Intelligence</li>
+              <li><strong>Direct kanaal:</strong> DM via TikTok @mlvnbofficial</li>
+              <li><strong>Aanlevering:</strong> Handle, platform, datum/tijd en onbewerkte screenshots</li>
             </ul>
           </div>
         </div>
