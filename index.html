@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEADLY MINDS 1119 // Online Autoriteit &amp; Command Hub</title>
-  <meta name="description" content="Deadly Minds 1119 & Humanized Intelligence — Centrale 25-pagina hub voor tips, intake, dossierbeheer en directe opvolging door ons team." />
+  <title>DEADLY MINDS 1119 // @deadlymind1119 Command Room</title>
+  <meta name="description" content="Deadly Minds 1119 & Humanized Intelligence — Hoofdkanaal TikTok @deadlymind1119, command room look en dossier-intake." />
   <style>
     :root {
-      --bg: #030406;
-      --surface: #0a0d12;
-      --surface-2: #111620;
-      --border: #1e2636;
+      --bg: #070708;
+      --surface: rgba(14, 15, 18, 0.9);
+      --surface-2: rgba(22, 24, 29, 0.95);
+      --border: rgba(238, 242, 247, 0.16);
       --text: #eef2f7;
-      --muted: #8492a8;
+      --muted: #9aa5b4;
       --red: #ff2a4d;
-      --red-dim: rgba(255, 42, 77, 0.14);
       --green: #00ff9d;
-      --green-dim: rgba(0, 255, 157, 0.1);
       --cyan: #00e5ff;
-      --mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
@@ -26,32 +24,36 @@
     html { scroll-behavior: smooth; }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 42, 77, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 75%, rgba(0, 255, 157, 0.12), transparent 38%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 64px),
+        #070708;
       color: var(--text);
       font-family: var(--sans);
-      line-height: 1.65;
-      background-image:
-        linear-gradient(rgba(255, 42, 77, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 157, 0.025) 1px, transparent 1px);
-      background-size: 40px 40px;
+      line-height: 1.6;
       min-height: 100vh;
     }
 
     a { color: inherit; text-decoration: none; }
 
-    .topbar {
+    header {
       position: sticky;
       top: 0;
-      z-index: 60;
-      height: 68px;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 7, 8, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+
+    .nav {
+      height: 70px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 0 18px;
-      background: rgba(3, 4, 6, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      gap: 14px;
     }
 
     .brand {
@@ -60,470 +62,232 @@
       gap: 10px;
       font-family: var(--mono);
       font-weight: 800;
-      font-size: 0.92rem;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      white-space: nowrap;
     }
 
     .brand span { color: var(--red); }
 
-    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-    .chip-btn {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      padding: 8px 12px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .chip-btn:hover { border-color: var(--cyan); color: var(--cyan); }
-    .chip-btn.tiktok { border-color: rgba(0, 229, 255, 0.45); color: var(--cyan); }
-    .chip-btn.red { background: var(--red); border-color: var(--red); color: #fff; }
-    .menu-toggle { display: none; }
-
-    .shell {
-      display: grid;
-      grid-template-columns: 290px 1fr;
-      min-height: calc(100vh - 68px);
-    }
-
-    aside {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 16px 12px;
-      position: sticky;
-      top: 68px;
-      height: calc(100vh - 68px);
-      overflow-y: auto;
-    }
-
-    .search-box {
-      width: 100%;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      padding: 10px 12px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      margin-bottom: 12px;
-    }
-
-    .search-box:focus { outline: none; border-color: var(--red); }
-
-    .nav-group-label {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      padding: 10px 8px 4px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 4px;
-      font-family: var(--mono);
-      font-size: 0.77rem;
-      color: var(--muted);
-      background: transparent;
-      border: 1px solid transparent;
-      cursor: pointer;
-      margin-bottom: 2px;
-    }
-
-    .nav-item:hover { background: var(--surface-2); color: var(--text); }
-    .nav-item.active {
-      background: var(--red-dim);
-      border-color: rgba(255, 42, 77, 0.45);
-      color: #fff;
-      font-weight: 700;
-    }
-
-    .nav-num { color: var(--green); min-width: 26px; }
-
-    main { padding: 32px clamp(18px, 4vw, 48px) 64px; max-width: 1120px; width: 100%; }
-
-    .page-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 10px;
-      border-radius: 4px;
-      background: var(--red-dim);
-      border: 1px solid rgba(255, 42, 77, 0.4);
-      color: var(--red);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
-    }
-
-    .pill.green {
-      background: var(--green-dim);
-      border-color: rgba(0, 255, 157, 0.35);
-      color: var(--green);
-    }
-
-    .hero-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--red);
-      border-radius: 8px;
-      padding: 28px;
-      display: grid;
-      grid-template-columns: 1.4fr 0.6fr;
-      gap: 24px;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-
-    h1 {
-      font-size: clamp(1.7rem, 3.6vw, 2.7rem);
-      line-height: 1.1;
-      text-transform: uppercase;
-      letter-spacing: -0.01em;
-      margin-bottom: 12px;
-    }
-
-    .lead { color: var(--muted); font-size: 1.02rem; margin-bottom: 18px; }
-
-    .mask-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 18px;
-      text-align: center;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
-      margin-bottom: 22px;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 22px;
-    }
-
-    .panel h2 {
-      font-family: var(--mono);
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--green);
-      margin-bottom: 10px;
-    }
-
-    .panel p, .panel li { color: var(--muted); font-size: 0.95rem; }
-    .panel ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 11px 16px;
+      gap: 8px;
+      padding: 10px 16px;
       border-radius: 4px;
       font-family: var(--mono);
       font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       cursor: pointer;
     }
 
-    .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
-    .btn.cyan { border-color: var(--cyan); color: var(--cyan); }
-    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn.red { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 22px rgba(255,42,77,0.28); }
+    .btn.cyan { border-color: rgba(0,229,255,0.5); color: var(--cyan); }
 
-    .pager {
-      display: flex;
-      justify-content: space-between;
+    .hero {
+      padding: 46px 0 38px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
       align-items: center;
-      gap: 12px;
-      margin-top: 28px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
     }
 
-    .tiktok-strip {
-      margin-top: 24px;
-      background: var(--surface-2);
-      border: 1px solid rgba(0, 229, 255, 0.35);
+    .banner-frame {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b0c0e;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    }
+
+    .banner-frame img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .banner-tag {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      padding: 5px 10px;
+      border-radius: 3px;
+      background: rgba(7,7,8,0.86);
+      border: 1px solid rgba(255,42,77,0.55);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.3vw, 3.3rem);
+      line-height: 1.04;
+      text-transform: uppercase;
+      font-weight: 900;
+      margin: 14px 0;
+    }
+
+    h1 .red { color: var(--red); }
+
+    .lead { color: var(--muted); font-size: 1.04rem; margin-bottom: 22px; }
+
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0 46px;
+    }
+
+    .shot {
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 16px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      overflow: hidden;
     }
 
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.8rem; }
-    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
-    th { background: var(--surface-2); color: var(--cyan); }
-    td { color: var(--muted); }
+    .shot img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .shot-cap {
+      padding: 9px 11px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .shot-cap span { color: var(--green); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      padding-bottom: 56px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--red);
+      border-radius: 6px;
+      padding: 22px;
+    }
+
+    .card.green { border-top-color: var(--green); }
+    .card h2 { font-family: var(--mono); font-size: 0.95rem; text-transform: uppercase; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
     @media (max-width: 900px) {
-      .shell { grid-template-columns: 1fr; }
-      aside {
-        position: fixed;
-        left: -100%;
-        top: 68px;
-        width: 290px;
-        z-index: 70;
-        transition: left 0.2s ease;
-      }
-      aside.open { left: 0; }
-      .menu-toggle { display: inline-flex; }
-      .hero-card { grid-template-columns: 1fr; }
+      .hero { grid-template-columns: 1fr; }
+      .strip { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <svg width="24" height="30" viewBox="0 0 100 124" fill="none" aria-hidden="true">
-        <path d="M50 4C24 4 8 24 8 54C8 86 24 120 50 120C76 120 92 86 92 54C92 24 76 4 50 4Z" fill="#0d1016" stroke="#eef1f5" stroke-width="4"/>
-        <ellipse cx="33" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
-        <ellipse cx="67" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
-        <polygon points="50,58 43,72 57,72" fill="#030406"/>
-        <circle cx="38" cy="92" r="3" fill="#ff2a4d"/>
-        <circle cx="50" cy="92" r="3" fill="#eef1f5"/>
-        <circle cx="62" cy="92" r="3" fill="#ff2a4d"/>
-      </svg>
-      DEADLY MINDS <span>1119</span>
-    </div>
-
-    <div class="topbar-actions">
-      <button class="chip-btn menu-toggle" id="menuBtn" type="button">25 Pagina's</button>
-      <a class="chip-btn tiktok" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener noreferrer">TikTok @mlvnbofficial</a>
-      <button class="chip-btn red" id="jumpReportBtn" type="button">Meld bij ons</button>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <svg width="24" height="30" viewBox="0 0 100 124" fill="none" aria-hidden="true">
+          <path d="M50 4C24 4 8 24 8 54C8 86 24 120 50 120C76 120 92 86 92 54C92 24 76 4 50 4Z" fill="#0d1016" stroke="#eef1f5" stroke-width="4"/>
+          <ellipse cx="33" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
+          <ellipse cx="67" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
+          <polygon points="50,58 43,72 57,72" fill="#030406"/>
+          <circle cx="38" cy="92" r="3" fill="#ff2a4d"/>
+          <circle cx="50" cy="92" r="3" fill="#eef1f5"/>
+          <circle cx="62" cy="92" r="3" fill="#ff2a4d"/>
+        </svg>
+        DEADLY MINDS <span>1119</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn red" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener noreferrer">COMMAND // @deadlymind1119</a>
+        <a class="btn cyan" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener noreferrer">@mlvnbofficial</a>
+        <a class="btn" href="#intake">Intake &amp; Dossiers</a>
+      </div>
     </div>
   </header>
 
-  <div class="shell">
-    <aside id="sidebar">
-      <input class="search-box" id="pageSearch" type="search" placeholder="Zoek in 25 pagina's..." aria-label="Zoek pagina" />
-      <div id="navList"></div>
-    </aside>
-
-    <main id="app"></main>
-  </div>
-
-  <script>
-    const TIKTOK_URL = "https://www.tiktok.com/@mlvnbofficial";
-
-    const PAGES = [
-      { id: "01", slug: "command-hub", group: "Kern & Identiteit", badge: "HUB", title: "Deadly Minds 1119 — Command Hub", lead: "Centraal 25-pagina platform waar meldingen, signalen en dossiers direct binnenkomen bij ons team als online autoriteit.", bullets: ["Wij ontvangen, beoordelen en structureren alle binnengekomen signalen intern.", "Hockeymasker-identiteit gekoppeld aan Humanized Intelligence.", "Directe kanaalkoppeling naar TikTok @mlvnbofficial."], table: [["Metric", "Waarde"], ["Pagina's", "25 (SPA Hash Router)"], ["Kanaal", "@mlvnbofficial"], ["Status", "Actief"]] },
-      { id: "02", slug: "manifest", group: "Kern & Identiteit", badge: "MANIFEST", title: "Manifest & Nultolerantie", lead: "Wij zijn de online autoriteit: scherp, georganiseerd en zonder tolerantie voor online roofdieren.", bullets: ["Directe controle over onze eigen dossiers en prioritering.", "Duidelijke verificatie voordat een melding intern wordt geëscaleerd.", "Eén centrale lijn tussen ons team en de community."] },
-      { id: "03", slug: "humanized-intelligence", group: "Kern & Identiteit", badge: "TEAM", title: "Humanized Intelligence // Eenheid", lead: "De organisatie achter Deadly Minds 1119: structuur, analyse en uitvoering in eigen beheer.", bullets: ["Vaste rolverdeling: intake, verificatie, archivering en communicatie.", "Heldere interne richtlijnen voor elke nieuwe zaak.", "Directe terugkoppeling via onze eigen kanalen."] },
-      { id: "04", slug: "tiktok-feed", group: "Kanalen & Media", badge: "TIKTOK", title: "TikTok Hub — @mlvnbofficial", lead: "Het officiële kanaal voor updates, waarschuwingen en contact met ons team.", bullets: ["Stuur tips en signalen gericht naar @mlvnbofficial.", "Volg nieuwe dossiers, updates en aankondigingen.", "Controleer altijd of je met het echte @mlvnbofficial-account spreekt."] },
-      { id: "05", slug: "grooming-signalen", group: "Herkenning", badge: "SIGNALEN", title: "Grooming-signalen Herkennen", lead: "Patronen die wij direct markeren en vastleggen zodra een melding binnenkomt.", bullets: ["Snelle vertrouwensopbouw, complimenten of cadeaus.", "Druk tot geheimhouding ('dit blijft tussen ons').", "Verplaatsing van openbare chats naar versleutelde apps."] },
-      { id: "06", slug: "sextortion", group: "Herkenning", badge: "DREIGING", title: "Sextortion & Chantage", lead: "Hoe wij afpersing met beelden herkennen, loggen en direct als prioriteit oppakken.", bullets: ["Niet betalen: verzamel eerst alle chatlogs en handles.", "Leg profiel-URL, gebruikersnaam en tijdstip vast voor ons team.", "Stuur het complete pakket door via de interne intake."] },
-      { id: "07", slug: "gaming-chats", group: "Platformen", badge: "GAMING", title: "Gaming, Voice & Lobbies", lead: "Monitoring en intake van incidenten in multiplayer-games, voice-rooms en Discord-servers.", bullets: ["Bewaar server-ID's, gebruikersnamen en schermopnames.", "Noteer tijdstip en spelplatform bij elk incident.", "Zet de complete context door naar onze eenheid."] },
-      { id: "08", slug: "social-dm", group: "Platformen", badge: "SOCIALS", title: "DM's, Nepprofielen & Bots", lead: "Herkennen en koppelen van nepacounts, catfishing-patronen en verdachte DM-reeksen.", bullets: ["Check profielfoto's en aanmaakdatum van het account.", "Noteer meerdere aliassen of gelinkte accounts.", "Bundel alles in één overzichtelijke melding aan ons."] },
-      { id: "09", slug: "bewijs-protocol", group: "Dossier", badge: "BEWIJS", title: "Bewijs Aanleveren bij Ons Team", lead: "Hoe je bewijsmateriaal scherp en volledig bij onze groep aanlevert.", bullets: ["Volledige schermafbeeldingen inclusief datum, klok en URL.", "Bewaar de onbewerkte originele bestanden.", "Voeg een korte tijdlijn toe: wie, waar, wanneer en wat."] },
-      { id: "10", slug: "chain-of-custody", group: "Dossier", badge: "HASHING", title: "Dossiernummering & Logboek", lead: "Onze interne archivering zodat geen enkele melding of screenshot verloren gaat.", bullets: ["Vast dossiernummer per binnengekomen zaak.", "Tijdstempels en bestandsnamen volgens vaste structuur.", "Interne statuslabels: NIEUW, IN ONDERZOEK, GEVERIFIEERD, GESLOTEN."] },
-      { id: "11", slug: "interne-triage", group: "Operatie", badge: "TRIAGE", title: "Interne Triage & Prioriteit", lead: "Hoe onze groep binnengekomen meldingen sorteert en direct prioriteit geeft.", bullets: ["P1 (Direct): actuele dreiging of lopend contact.", "P2 (Hoog): herhaald patroon of meerdere meldingen.", "P3 (Standaard): archivering en patroonherkenning."] },
-      { id: "12", slug: "avg-privacy", group: "Operatie", badge: "PRIVACY", title: "Interne Privacy & Blur-Regels", lead: "Wat we intern opslaan en hoe we onschuldige derden en slachtoffers beschermen.", bullets: ["Gezichten en gegevens van minderjarigen blijven altijd geblurd.", "Scheid ruwe dossiers strikt van publieke content.", "Publiceer geen onbevestigde geruchten."] },
-      { id: "13", slug: "ouders-gids", group: "Ondersteuning", badge: "OUDERS", title: "Gids voor Ouders & Voogden", lead: "Stappen om een situatie direct veilig vast te leggen en met ons te delen.", bullets: ["Zorg eerst voor rust en veiligheid voor het kind.", "Sla berichten en profielen op voordat je accounts blokkeert.", "Neem contact op via ons kanaal met het overzicht."] },
-      { id: "14", slug: "jongeren-hulp", group: "Ondersteuning", badge: "JONGEREN", title: "Steun voor Jongeren", lead: "Zit iemand over je grens? Je staat er niet alleen voor.", bullets: ["Stop het gesprek en bewaar zo mogelijk screenshots.", "Vraag hulp aan iemand die je vertrouwt.", "Stuur een duidelijke melding zodat het signaal direct opgepakt wordt."] },
-      { id: "15", slug: "community-netwerk", group: "Operatie", badge: "NETWERK", title: "Netwerk & Vrijwilligers", lead: "Samenwerking binnen onze eigen community van watchers en analisten.", bullets: ["Signalen worden centraal gebundeld om dubbel werk te voorkomen.", "Alleen geverifieerde leden krijgen toegang tot het interne dossier.", "Vaste communicatielijn via de kern van het team."] },
-      { id: "16", slug: "meld-bij-ons", group: "Intake", badge: "INTAKE", title: "Direct Melden bij Onze Groep", lead: "Heb je een verdacht account, chatlog of tip? Stuur het direct naar Deadly Minds 1119.", bullets: ["Kanaal 1: DM op TikTok @mlvnbofficial.", "Kanaal 2: Vermeld altijd gebruikersnaam, platform en tijdstip.", "Voeg bij voorkeur onbewerkte screenshots of schermopnames toe."] },
-      { id: "17", slug: "internationaal", group: "Intake", badge: "GLOBAL", title: "Grensoverschrijdende Zaken", lead: "Hoe we meldingen verwerken van buitenlandse accounts of internationale platforms.", bullets: ["Noteer landcode, taal en tijdzone van het account.", "Bewaar permanente profiel-ID's naast de weergavenaam.", "Label het dossier intern met platform en regio."] },
-      { id: "18", slug: "content-richtlijnen", group: "Kanalen & Media", badge: "MEDIA", title: "Video- & Scriptrichtlijnen", lead: "Onze eigen stijl voor reels, voice-overs en dossier-overlays.", bullets: ["Donkere, directe huisstijl met hockeymasker-identiteit.", "Heldere opbouw: context, bewijslijn, conclusie.", "Verwijzing naar @mlvnbofficial en deze Command Hub."] },
-      { id: "19", slug: "moderatie", group: "Kanalen & Media", badge: "COMMUNITY", title: "Reactie- & Commentmoderatie", lead: "Strakke controle over onze comments en directe afhandeling van trolls.", bullets: ["Blokkeer spam, copycats en nepaccounts die zich als ons voordoen.", "Pin altijd de link naar deze Command Hub onder video's.", "Houd discussies scherp en on-topic."] },
-      { id: "20", slug: "samenwerking", group: "Governance", badge: "PARTNERS", title: "Samenwerking & Pers", lead: "Hoe geïnteresseerden, creators en partners met onze groep schakelen.", bullets: ["Eén vast aanspreekpunt via @mlvnbofficial.", "Feitelijke updates op basis van onze interne dossiers.", "Afstemming voordat nieuwe campagnes live gaan."] },
-      { id: "21", slug: "tech-stack", group: "Governance", badge: "GITHUB", title: "GitHub Pages & Repo-Architectuur", lead: "Statische hosting op HumanizedIntelligence/Humanized-Intelligence.", bullets: ["Enkele index.html zonder externe runtime-afhankelijkheden.", "Snelle updates direct via main-branch commits.", "Volledig aanpasbare 25-pagina structuur."] },
-      { id: "22", slug: "veiligheid-opsec", group: "Dossier", badge: "OPSEC", title: "Basis Digitale Hygiëne (OPSEC)", lead: "Beveiliging van onze eigen accounts, dossiers en apparaten.", bullets: ["2FA verplicht op GitHub, e-mail en TikTok.", "Gescheiden werkaccounts en unieke wachtwoorden.", "Regelmatige controle van actieve logins en sessies."] },
-      { id: "23", slug: "faq", group: "Naslag", badge: "FAQ", title: "Veelgestelde Vragen (FAQ)", lead: "Korte antwoorden over hoe onze groep werkt.", bullets: ["Waar komen meldingen binnen? Direct bij ons team via de intake.", "Is @mlvnbofficial ons officiële kanaal? Ja.", "Werkt de navigatie offline na laden? Ja, alle 25 pagina's zitten lokaal."] },
-      { id: "24", slug: "glossary", group: "Naslag", badge: "TERMEN", title: "Begrippenlijst", lead: "Kernbegrippen die ons team gebruikt in dossiers.", bullets: ["Intake, triage, dossiernummer en verificatie.", "Grooming, sextortion, catfish en chatlog.", "Hash, tijdstempel en statuslabel."] },
-      { id: "25", slug: "contact-index", group: "Naslag", badge: "INDEX", title: "Volledige 25-Pagina Index & Contact", lead: "Compleet overzicht van alle secties en het directe kanaal van onze groep.", bullets: ["Gebruik de zoekbalk links om direct te filteren.", "TikTok: https://www.tiktok.com/@mlvnbofficial", "Directe intake: pagina 16 (Meld bij Ons)."], table: [] }
-    ];
-
-    PAGES[24].table = [
-      ["#", "Titel", "Groep"],
-      ...PAGES.slice(0, 24).map(p => [p.id, p.title, p.group])
-    ];
-
-    const appEl = document.getElementById("app");
-    const navListEl = document.getElementById("navList");
-    const searchEl = document.getElementById("pageSearch");
-    const sidebarEl = document.getElementById("sidebar");
-
-    function getCurrentIndex() {
-      const hash = (location.hash || "#/page-01").replace(/^#\/?/, "");
-      const m = hash.match(/^page-(\d{1,2})$/i);
-      if (m) {
-        const idx = parseInt(m[1], 10) - 1;
-        if (idx >= 0 && idx < PAGES.length) return idx;
-      }
-      const bySlug = PAGES.findIndex(p => p.slug === hash);
-      return bySlug >= 0 ? bySlug : 0;
-    }
-
-    function renderNav(filter = "") {
-      const q = filter.trim().toLowerCase();
-      const curIdx = getCurrentIndex();
-      const groups = new Map();
-      PAGES.forEach((p, idx) => {
-        if (q && !`${p.id} ${p.title} ${p.group} ${p.lead}`.toLowerCase().includes(q)) return;
-        if (!groups.has(p.group)) groups.set(p.group, []);
-        groups.get(p.group).push({ p, idx });
-      });
-
-      navListEl.innerHTML = "";
-      for (const [group, items] of groups.entries()) {
-        const lbl = document.createElement("div");
-        lbl.className = "nav-group-label";
-        lbl.textContent = group;
-        navListEl.appendChild(lbl);
-
-        for (const { p, idx } of items) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `nav-item ${idx === curIdx ? "active" : ""}`;
-          btn.innerHTML = `<span class="nav-num">${p.id}</span><span>${p.title.split("—")[0].trim()}</span>`;
-          btn.addEventListener("click", () => {
-            location.hash = `#/page-${p.id}`;
-            sidebarEl.classList.remove("open");
-          });
-          navListEl.appendChild(btn);
-        }
-      }
-    }
-
-    function renderPage() {
-      const idx = getCurrentIndex();
-      const p = PAGES[idx];
-      const prev = idx > 0 ? PAGES[idx - 1] : null;
-      const next = idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
-
-      const tableHtml = p.table
-        ? `<div class="panel" style="margin-bottom:22px;"><h2>// OVERZICHT</h2><div class="table-wrap"><table><thead><tr>${p.table[0].map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${p.table.slice(1).map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`
-        : "";
-
-      appEl.innerHTML = `
-        <div class="page-meta">
-          <span class="pill">${p.badge} // PAGINA ${p.id} VAN ${PAGES.length}</span>
-          <span class="pill green">${p.group}</span>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="btn" style="padding:5px 10px;border-color:rgba(255,42,77,0.45);color:var(--red);">HOOFDKANAAL // @deadlymind1119</div>
+        <h1>EENHEID IN HET <span class="red">DONKER</span>.</h1>
+        <p class="lead">
+          Geen gezichten, wel structuur. Het commando draait onder <strong>@deadlymind1119</strong> als vaste
+          identiteit voor intake, dossierverificatie en directe opvolging, met <strong>@mlvnbofficial</strong> als
+          gekoppeld kanaal.
+        </p>
+        <div class="nav-actions">
+          <a class="btn red" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener noreferrer">Meld bij @deadlymind1119</a>
+          <a class="btn" href="#gallery">Teamfeeds</a>
         </div>
+      </div>
 
-        <section class="hero-card">
-          <div>
-            <h1>${p.title}</h1>
-            <p class="lead">${p.lead}</p>
-            <div class="btn-row">
-              <a class="btn primary" href="#/page-16">Meld bij ons team</a>
-              <a class="btn cyan" href="${TIKTOK_URL}" target="_blank" rel="noopener noreferrer">TikTok @mlvnbofficial</a>
-            </div>
-          </div>
-          <div class="mask-box">
-            <svg width="110" height="136" viewBox="0 0 100 124" fill="none" aria-hidden="true">
-              <path d="M50 4C24 4 8 24 8 54C8 86 24 120 50 120C76 120 92 86 92 54C92 24 76 4 50 4Z" fill="#0d1016" stroke="#eef1f5" stroke-width="4"/>
-              <ellipse cx="33" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
-              <ellipse cx="67" cy="48" rx="10" ry="7" fill="#030406" stroke="#ff2a4d" stroke-width="2.5"/>
-              <polygon points="50,58 43,72 57,72" fill="#030406"/>
-              <circle cx="38" cy="92" r="3" fill="#ff2a4d"/>
-              <circle cx="50" cy="92" r="3" fill="#eef1f5"/>
-              <circle cx="62" cy="92" r="3" fill="#ff2a4d"/>
-            </svg>
-            <div>DM-1119 // PAGE ${p.id}</div>
-          </div>
-        </section>
+      <div class="banner-frame">
+        <img src="./assets/team-01.jpg" alt="Gemaskerd team in de command room" />
+        <div class="banner-tag">COMMAND // @deadlymind1119</div>
+      </div>
+    </section>
 
-        <div class="grid-2">
-          <div class="panel">
-            <h2>// KERNLIJNEN</h2>
-            <ul>${p.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
-          </div>
-          <div class="panel">
-            <h2>// INTAKE &amp; OVERDRACHT AAN ONS</h2>
-            <ul>
-              <li><strong>Centrale hub:</strong> Deadly Minds 1119 // Humanized Intelligence</li>
-              <li><strong>Direct kanaal:</strong> DM via TikTok @mlvnbofficial</li>
-              <li><strong>Aanlevering:</strong> Handle, platform, datum/tijd en onbewerkte screenshots</li>
-            </ul>
-          </div>
-        </div>
+    <section id="gallery" class="strip">
+      <div class="shot">
+        <img src="./assets/team-01.jpg" alt="Desk triage" />
+        <div class="shot-cap"><span>UNIT 01</span>TRIAGE</div>
+      </div>
+      <div class="shot">
+        <img src="./assets/team-02.jpg" alt="War room monitors" />
+        <div class="shot-cap"><span>UNIT 02</span>SERVERS</div>
+      </div>
+      <div class="shot">
+        <img src="./assets/team-03.jpg" alt="Dossier review" />
+        <div class="shot-cap"><span>UNIT 03</span>DOSSIERS</div>
+      </div>
+      <div class="shot">
+        <img src="./assets/team-04.jpg" alt="Tactical briefing" />
+        <div class="shot-cap"><span>UNIT 04</span>BRIEFING</div>
+      </div>
+    </section>
 
-        ${tableHtml}
+    <section id="intake" class="grid-3">
+      <article class="card">
+        <h2>01 // Directe Intake</h2>
+        <p>Signalen en accounts komen eerst bij onze groep binnen met profiel-URL, tijdstip en onbewerkte screenshots.</p>
+      </article>
+      <article class="card green">
+        <h2>02 // Masker-Identiteit</h2>
+        <p>Elk lid werkt onder dezelfde zwarte hockeymasker-branding om focus, anonimiteit en herkenbaarheid te bewaren.</p>
+      </article>
+      <article class="card">
+        <h2>03 // Commando @deadlymind1119</h2>
+        <p>Hoofdlijn: <strong>https://www.tiktok.com/@deadlymind1119</strong> &middot; Gekoppeld: <strong>@mlvnbofficial</strong>.</p>
+      </article>
+    </section>
+  </main>
 
-        <div class="tiktok-strip">
-          <div>
-            <strong style="font-family:var(--mono);color:var(--cyan);">OFFICIËLE TIKTOK: @mlvnbofficial</strong>
-            <div style="color:var(--muted);font-size:0.9rem;">${TIKTOK_URL}</div>
-          </div>
-          <a class="btn cyan" href="${TIKTOK_URL}" target="_blank" rel="noopener noreferrer">Open TikTok</a>
-        </div>
-
-        <nav class="pager" aria-label="Paginanavigatie">
-          <button class="btn" id="prevBtn" ${prev ? "" : "disabled"}>&larr; ${prev ? `${prev.id} ${prev.badge}` : "Begin"}</button>
-          <span style="font-family:var(--mono);font-size:0.78rem;color:var(--muted);">${idx + 1} / ${PAGES.length}</span>
-          <button class="btn primary" id="nextBtn" ${next ? "" : "disabled"}>${next ? `${next.id} ${next.badge}` : "Einde"} &rarr;</button>
-        </nav>
-      `;
-
-      document.getElementById("prevBtn")?.addEventListener("click", () => {
-        if (prev) location.hash = `#/page-${prev.id}`;
-      });
-      document.getElementById("nextBtn")?.addEventListener("click", () => {
-        if (next) location.hash = `#/page-${next.id}`;
-      });
-
-      renderNav(searchEl.value);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    document.getElementById("menuBtn").addEventListener("click", () => {
-      sidebarEl.classList.toggle("open");
-    });
-    document.getElementById("jumpReportBtn").addEventListener("click", () => {
-      location.hash = "#/page-16";
-    });
-    searchEl.addEventListener("input", () => renderNav(searchEl.value));
-    window.addEventListener("hashchange", renderPage);
-
-    if (!location.hash) location.hash = "#/page-01";
-    renderPage();
-  </script>
+  <footer>
+    <div class="wrap">DEADLY MINDS 1119 &middot; COMMAND @DEADLYMIND1119 &middot; @MLVNBOFFICIAL</div>
+  </footer>
 </body>
 </html>
