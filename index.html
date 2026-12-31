@@ -111,7 +111,7 @@
       overflow: hidden;
       border: 1px solid rgba(255,42,77,0.42);
       margin-bottom: 12px;
-      min-height: 360px;
+      min-height: 380px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -265,10 +265,19 @@
       <div class="hero">
         <img
           id="introImg"
-          src="Gemini_Generated_Image_ab2e73cf2f5dfc15.jpeg"
+          src="./intro.jpg"
           alt="DEADLY MINDS 1119 Broadcast Intro"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='intro.jpg';}else{this.style.display='none';}"
         />
+        <div class="hero-scrim" id="heroFallback" style="display:none;">
+          <div class="broadcast-bar">
+            <span class="onair">IMAGE OFFLINE</span>
+            <span class="ch">UPLOAD LOCAL JPEG</span>
+          </div>
+          <label class="btn sm cyan" style="cursor:pointer; width:fit-content;">
+            Kies intro.jpg
+            <input id="localImgPick" type="file" accept="image/*" hidden />
+          </label>
+        </div>
         <div class="hero-scrim">
           <div class="broadcast-bar">
             <span class="onair">LIVE BROADCAST</span>
@@ -452,6 +461,28 @@
         toast("Gekopieerd: " + b.dataset.copyHandle);
       });
     });
+
+    // Intro foto fallback + lokale upload
+    (() => {
+      const img = document.getElementById("introImg");
+      const fb = document.getElementById("heroFallback");
+      const picker = document.getElementById("localImgPick");
+
+      img.addEventListener("error", () => {
+        img.style.display = "none";
+        fb.style.display = "flex";
+        fb.style.flexDirection = "column";
+        fb.style.gap = "8px";
+      });
+
+      picker?.addEventListener("change", () => {
+        const file = picker.files?.[0];
+        if (!file) return;
+        img.src = URL.createObjectURL(file);
+        img.style.display = "block";
+        fb.style.display = "none";
+      });
+    })();
 
     document.getElementById("intakeForm").addEventListener("submit", e => {
       e.preventDefault();
