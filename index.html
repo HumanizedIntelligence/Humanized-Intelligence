@@ -348,7 +348,6 @@
       <div class="callsign">DEADLY MINDS <span>1119</span> // TAC</div>
     </div>
     <div class="hdr-right">
-      <button class="btn sm" id="toggleHudBtn" type="button" title="3D HUD aan/uit">3D HUD</button>
       <span id="utcClock">00:00:00 UTC</span>
       <span class="tag locked" id="modeTag">ANON</span>
     </div>
@@ -382,11 +381,11 @@
       <div class="panel">
         <div class="panel-hdr"><span>BRIEFING // DIRECTE VIDEO</span><span>FEED-01</span></div>
         <p class="muted">
-          Standaard ingesloten briefing-video (zet je lokale <code>briefing.mp4</code> naast <code>index.html</code> of pas <code>VIDEO_SRC</code> in het script aan).
+          Ingesloten briefing-video (<code>C:\Users\MB\Downloads\3130182-uhd_3840_2160_30fps.mp4</code> — voor GitHub Pages/browser best naast <code>index.html</code> plaatsen of via lokale server openen).
         </p>
         <div class="video-frame" id="briefingFrame">
           <video id="briefingVideo" controls playsinline preload="metadata" poster="">
-            <source src="./briefing.mp4" type="video/mp4" />
+            <source src="file:///C:/Users/MB/Downloads/3130182-uhd_3840_2160_30fps.mp4" type="video/mp4" />
             Je browser ondersteunt geen HTML5-video.
           </video>
         </div>
@@ -539,12 +538,11 @@
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
     const VERIFY_PIN_URL = `${SUPABASE_URL}/functions/v1/verify-pin`;
     const ADMIN_DOSSIERS_URL = `${SUPABASE_URL}/functions/v1/admin-dossiers`;
-    const VIDEO_SRC = "./briefing.mp4";
+    const VIDEO_SRC = "file:///C:/Users/MB/Downloads/3130182-uhd_3840_2160_30fps.mp4";
 
     const SS_FAILS = "dm1119_pin_fails_v1";
     const SS_LOCK_UNTIL = "dm1119_pin_lock_until_v1";
     const SS_LOG = "dm1119_admin_action_log_v1";
-    const SS_HUD = "dm1119_hud_enabled_v1";
     const SS_NET = "dm1119_net_active_v1";
     const SS_UC = "dm1119_uc_active_v1";
 
@@ -556,7 +554,6 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let sessionAdminCode = "";
     let isAdmin = false;
-    let hudEnabled = sessionStorage.getItem(SS_HUD) !== "0";
     let pinBuffer = "";
     let cachedDossiers = [];
     let netActive = sessionStorage.getItem(SS_NET) === "1";
@@ -611,13 +608,9 @@
       return data;
     }
 
-    let hudRaf = null;
-    let hudRenderer = null;
     const hudCanvas = document.getElementById("hudCanvas");
-    const toggleHudBtn = document.getElementById("toggleHudBtn");
 
     async function initHud3D() {
-      if (hudRenderer || !hudEnabled) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       try {
         const THREE = await import("https://esm.sh/three@0.169.0");
@@ -625,9 +618,9 @@
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
         camera.position.z = 5.2;
 
-        hudRenderer = new THREE.WebGLRenderer({ canvas: hudCanvas, alpha: true, antialias: true });
-        hudRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        hudRenderer.setSize(window.innerWidth, window.innerHeight);
+        const renderer = new THREE.WebGLRenderer({ canvas: hudCanvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
 
         const group = new THREE.Group();
         const geo = new THREE.IcosahedronGeometry(1.75, 2);
@@ -644,42 +637,22 @@
         scene.add(group);
 
         window.addEventListener("resize", () => {
-          if (!hudRenderer) return;
           camera.aspect = window.innerWidth / window.innerHeight;
           camera.updateProjectionMatrix();
-          hudRenderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
         const animate = () => {
-          if (!hudEnabled) { hudRaf = null; return; }
           group.rotation.y += 0.0022;
           group.rotation.x += 0.0006;
-          hudRenderer.render(scene, camera);
-          hudRaf = requestAnimationFrame(animate);
+          renderer.render(scene, camera);
+          requestAnimationFrame(animate);
         };
         animate();
       } catch {
         hudCanvas.classList.add("hidden");
       }
     }
-
-    function syncHudUI() {
-      hudCanvas.classList.toggle("hidden", !hudEnabled);
-      toggleHudBtn.classList.toggle("ok", hudEnabled);
-      if (hudEnabled) {
-        initHud3D();
-      } else if (hudRaf) {
-        cancelAnimationFrame(hudRaf);
-        hudRaf = null;
-      }
-    }
-
-    toggleHudBtn.addEventListener("click", () => {
-      hudEnabled = !hudEnabled;
-      sessionStorage.setItem(SS_HUD, hudEnabled ? "1" : "0");
-      syncHudUI();
-      toast("3D HUD: " + (hudEnabled ? "AAN" : "UIT"));
-    });
 
     function getActionLogs() {
       try { return JSON.parse(sessionStorage.getItem(SS_LOG) || "[]"); } catch { return []; }
@@ -1247,7 +1220,7 @@
 
     renderPinDisplay();
     syncAdminUI();
-    syncHudUI();
+    initHud3D();
   </script>
 </body>
 </html>
