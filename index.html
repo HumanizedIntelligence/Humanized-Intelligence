@@ -552,13 +552,13 @@
       <div class="panel">
         <div class="panel-hdr"><span>5. BEVEILIGDE BESTANDSUPLOADS</span><span>SEC-UPLOAD</span></div>
         <p class="muted" style="margin-bottom:8px;">
-          Elke bijlage doorloopt verdedigingslagen vóór opname in het dossier. Let op: browser-checks zijn een eerste filter; voor volledige malware-bescherming moet een server-side scan (bijv. Edge Function + ClamAV/antivirus API) actief zijn.
+          Elke bijlage doorloopt verdedigingslagen vóór opname in het dossier. Browser-checks zijn een eerste filter; server-side verifieert de Edge Function <code>scan-evidence</code> de SHA-256-integriteit (<code>PENDING_AV</code> / <code>SHA256-VERIFY-ONLY</code>), maar er is nog geen actieve externe antivirus-engine gekoppeld.
         </p>
         <ul class="info-list">
           <li><strong>Bestandstypecontrole (allowlist + magic bytes):</strong> toegestaan zijn uitsluitend afbeeldingen (JPG, PNG, WEBP, GIF), video's (MP4, WEBM, MOV), PDF en platte data (TXT, CSV, JSON). Bestandsheaders (magic bytes) worden gecontroleerd om hernoemde payloads te blokkeren.</li>
           <li><strong>Geblokkeerde risicobestanden:</strong> uitvoerbare bestanden, scripts en archieven (zoals <code>.exe</code>, <code>.msi</code>, <code>.bat</code>, <code>.cmd</code>, <code>.ps1</code>, <code>.vbs</code>, <code>.js</code>, <code>.jar</code>, <code>.apk</code>, <code>.scr</code>, <code>.zip</code>, <code>.rar</code>, <code>.7z</code>) worden geweigerd.</li>
           <li><strong>Uploadlimieten:</strong> maximaal <strong>5 bestanden</strong> per melding, maximaal <strong>25 MB per bestand</strong> en maximaal <strong>75 MB totaal</strong> per dossier (lege bestanden van 0 bytes worden geweigerd).</li>
-          <li><strong>Malwarecontrole &amp; quarantaine:</strong> bestanden krijgen een <strong>SHA-256</strong>-vingerafdruk en worden opgeslagen in een private bucket (<code>evidence</code>). Een optionele scan-webhook (<code>MALWARE_SCAN_URL</code>) kan uploads in quarantaine zetten bij een hit.</li>
+          <li><strong>Server-side integriteit &amp; quarantaine:</strong> bestanden krijgen een <strong>SHA-256</strong>-vingerafdruk en worden opgeslagen in een private bucket (<code>evidence</code>). De Edge Function <code>scan-evidence</code> controleert grootte en SHA-256 en verplaatst afwijkende uploads naar <code>quarantine</code>; een externe AV-scan is nog niet actief.</li>
         </ul>
       </div>
 
@@ -764,7 +764,7 @@
             </label>
             <input class="input" id="fFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.pdf,.txt,.csv,.json,image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,text/csv,application/json" />
             <p class="muted" style="font-size:0.74rem; margin-top:4px;">
-              Geen uitvoerbare bestanden of archieven (.exe, .zip, .rar, .js, .ps1). Magic-bytes en grootte worden gecontroleerd.
+              Geen uitvoerbare bestanden of archieven (.exe, .zip, .rar, .js, .ps1). Magic-bytes, grootte en server-side SHA-256 worden gecontroleerd.
             </p>
             <div class="file-chips" id="fileChips"></div>
           </div>
@@ -928,7 +928,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
     const VERIFY_PIN_URL = `${SUPABASE_URL}/functions/v1/verify-pin`;
     const ADMIN_DOSSIERS_URL = `${SUPABASE_URL}/functions/v1/admin-dossiers`;
-    const MALWARE_SCAN_URL = "";
+    const MALWARE_SCAN_URL = `${SUPABASE_URL}/functions/v1/scan-evidence`;
     const VIDEO_SRC = "./briefing.mp4";
 
     const SS_FAILS = "dm1119_auth_fails_v1";
@@ -1638,20 +1638,29 @@
       return { ok: errors.length === 0, errors, ext };
     }
 
-    async function runMalwareScanHook(file, sha256) {
+    async function runMalwareScanHook(path, file, sha256) {
       if (!MALWARE_SCAN_URL) {
         return { status: "LOCAL_ONLY", clean: true, detail: "Geen server-AV endpoint geconfigureerd" };
       }
       const res = await fetch(MALWARE_SCAN_URL, {
         method: "POST",
         headers: fnHeaders(),
-        body: JSON.stringify({ name: file.name, size: file.size, type: file.type, sha256 })
+        body: JSON.stringify({ path, name: file.name, size: file.size, type: file.type, sha256 })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.clean === false) {
-        return { status: "FLAGGED", clean: false, detail: data.reason || "Malware-scan afgekeurd" };
+        return {
+          status: data.status || "QUARANTINED",
+          clean: false,
+          detail: data.reason || data.error || "Server-side controle afgekeurd"
+        };
       }
-      return { status: "CLEAN", clean: true, detail: data.engine || "AV-OK" };
+      return {
+        status: data.status || "PENDING_AV",
+        clean: true,
+        detail: data.engine || "SHA256-VERIFY-ONLY",
+        scanned_at: data.scanned_at || new Date().toISOString()
+      };
     }
 
     const fFiles = document.getElementById("fFiles");
@@ -1675,7 +1684,7 @@
           return `<div class="file-chip err">${esc(f.name)} · GEBLOKKEERD: ${esc(check.errors.join(", "))}</div>`;
         }
         const h = await sha256Hex(f);
-        const scanMode = MALWARE_SCAN_URL ? "AV-ready" : "local-check";
+        const scanMode = MALWARE_SCAN_URL ? "SHA256-VERIFY-ONLY" : "local-check";
         return `<div class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(2)} MB) · ${esc(scanMode)} · ${h.slice(0, 16)}…</div>`;
       }));
 
@@ -1701,9 +1710,7 @@
           const check = await inspectFileSecurity(f);
           if (!check.ok) throw new Error(`Bestand geweigerd (${f.name}): ${check.errors.join(", ")}`);
           const sha256 = await sha256Hex(f);
-          const scan = await runMalwareScanHook(f, sha256);
-          if (!scan.clean) throw new Error(`Malware-scan geblokkeerd (${f.name}): ${scan.detail}`);
-          validated.push({ file: f, sha256, scan });
+          validated.push({ file: f, sha256 });
         }
 
         const userId = authSession?.user?.id || null;
@@ -1712,7 +1719,7 @@
         const attachments = [];
 
         for (const item of validated) {
-          const { file: f, sha256, scan } = item;
+          const { file: f, sha256 } = item;
           const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
           const path = userId
             ? `${userId}/${id}/${Date.now()}_${safeName}`
@@ -1722,13 +1729,22 @@
             contentType: f.type || "application/octet-stream"
           });
           if (upErr) throw new Error(`Upload mislukt (${f.name}): ${upErr.message}`);
+
+          const scan = await runMalwareScanHook(path, f, sha256);
+          if (!scan.clean) {
+            await supabase.storage.from("evidence").remove([path]).catch(() => {});
+            throw new Error(`Bestand in quarantaine/geblokkeerd (${f.name}): ${scan.detail}`);
+          }
+
           attachments.push({
             name: f.name,
             size: f.size,
             type: f.type || "application/octet-stream",
             path,
             sha256,
-            scan_status: scan.status
+            scan_status: scan.status,
+            scan_engine: scan.detail,
+            scanned_at: scan.scanned_at
           });
         }
 
@@ -1772,7 +1788,7 @@
         const { error: insErr } = await supabase.from("dossiers").insert(dossier);
         if (insErr) throw new Error(insErr.message);
 
-        const hashLines = attachments.map(a => `  - ${a.name} [${a.scan_status}]: ${a.sha256}`).join("\n");
+        const hashLines = attachments.map(a => `  - ${a.name} [${a.scan_status} / ${a.scan_engine || "n/a"}]: ${a.sha256}`).join("\n");
         const receipt = document.getElementById("receiptBox");
         receipt.style.display = "block";
         receipt.textContent = [
@@ -2030,3 +2046,4 @@
   </script>
 </body>
 </html>
+```[cite: 5, 6, 7]
