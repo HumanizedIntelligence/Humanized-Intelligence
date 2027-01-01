@@ -178,13 +178,20 @@
       text-transform: uppercase; color: var(--signal);
     }
 
+    .sub-hdr {
+      font-family: var(--mono); font-size: 0.71rem; font-weight: 700; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--olive);
+      margin: 14px 0 8px; padding-top: 10px; border-top: 1px dashed var(--border);
+    }
+
     h1 { font-family: var(--mono); font-size: clamp(1.3rem, 3.6vw, 1.85rem); font-weight: 800; text-transform: uppercase; }
     .muted { color: var(--muted); font-size: 0.88rem; }
 
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2, .row-3 { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
 
     .stat { background: rgba(14, 18, 16, 0.78); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 4px; padding: 13px; }
@@ -201,8 +208,16 @@
     .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--signal); }
     textarea { min-height: 92px; resize: vertical; }
 
-    .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .file-chip { font-family: var(--mono); font-size: 0.68rem; color: var(--signal); background: var(--signal-dim); border: 1px solid var(--border-strong); border-radius: 2px; padding: 3px 7px; }
+    .check-group { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 12px; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      background: rgba(8, 10, 9, 0.72); border: 1px solid var(--border); border-radius: 3px;
+      padding: 8px 10px; font-size: 0.82rem; color: var(--muted); cursor: pointer;
+    }
+    .check-item input { margin-top: 3px; accent-color: var(--signal); }
+
+    .file-chips { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .file-chip { font-family: var(--mono); font-size: 0.68rem; color: var(--signal); background: var(--signal-dim); border: 1px solid var(--border-strong); border-radius: 2px; padding: 5px 8px; word-break: break-all; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
@@ -271,7 +286,7 @@
     .log-err { color: #fca5a5; font-weight: 700; }
     .log-warn { color: #fde047; font-weight: 700; }
 
-    .mono-box { background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; font-family: var(--mono); font-size: 0.74rem; color: var(--signal); white-space: pre-wrap; margin-top: 8px; }
+    .mono-box { background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; font-family: var(--mono); font-size: 0.74rem; color: var(--signal); white-space: pre-wrap; margin-top: 8px; word-break: break-word; }
 
     .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 120; background: rgba(5,7,6,0.9); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 18px; overscroll-behavior: contain; }
     .modal-backdrop.open { display: flex; }
@@ -436,36 +451,115 @@
 
     <section id="view-intake" class="view">
       <div class="panel">
-        <div class="panel-hdr"><span>INTAKE // MELDING INDIENEN</span><span>FORM-02</span></div>
+        <div class="panel-hdr"><span>INTAKE // UITGEBREIDE MELDING</span><span>FORM-02B</span></div>
         <form id="intakeForm">
-          <div class="row-2">
-            <div class="field"><label for="fHandle">Doel / Handle</label><input class="input" id="fHandle" required placeholder="@account" /></div>
+          <div class="sub-hdr" style="margin-top:0; padding-top:0; border-top:none;">1. Doel &amp; Identiteit</div>
+          <div class="row-3">
+            <div class="field"><label for="fHandle">Primaire Handle / Doel</label><input class="input" id="fHandle" required placeholder="@account" /></div>
+            <div class="field"><label for="fAliases">Eerdere / Alternatieve Handles</label><input class="input" id="fAliases" placeholder="@oud1, @backup" /></div>
+            <div class="field"><label for="fAccountId">Account / Channel / User ID</label><input class="input" id="fAccountId" placeholder="bijv. 71234567890" /></div>
+          </div>
+          <div class="row-3">
             <div class="field">
               <label for="fPlatform">Platform</label>
               <select id="fPlatform">
                 <option>TikTok</option><option>Instagram</option><option>Snapchat</option>
-                <option>Discord</option><option>Telegram</option><option>YouTube</option><option>Overig</option>
+                <option>Discord</option><option>Telegram</option><option>YouTube</option><option>X / Twitter</option><option>Overig</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fCategory">Categorie</label>
+              <select id="fCategory">
+                <option value="Signaal">Signaal</option>
+                <option value="Desinformatie">Desinformatie</option>
+                <option value="Impersonatie">Impersonatie / Nepaccount</option>
+                <option value="Intimidatie / Dreiging">Intimidatie / Dreiging</option>
+                <option value="Fraude / Scam">Fraude / Scam</option>
+                <option value="Netwerk / Coördinatie">Netwerk / Coördinatie</option>
+                <option value="Overig">Overig</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fPrio">Prioriteit</label>
+              <select id="fPrio">
+                <option value="P1">P1 — Kritiek (directe actie)</option>
+                <option value="P2" selected>P2 — Verhoogd</option>
+                <option value="P3">P3 — Standaard</option>
               </select>
             </div>
           </div>
-          <div class="row-2">
-            <div class="field"><label for="fCategory">Categorie</label><input class="input" id="fCategory" value="Signaal" /></div>
+
+          <div class="sub-hdr">2. Tijd, Locatie &amp; Patroon</div>
+          <div class="row-3">
+            <div class="field"><label for="fIncidentAt">Tijdstip Voorval (lokaal)</label><input class="input" id="fIncidentAt" type="datetime-local" /></div>
+            <div class="field"><label for="fRegion">Regio / Land / Stad</label><input class="input" id="fRegion" placeholder="bijv. NL / Maastricht" /></div>
+            <div class="field"><label for="fLang">Taal / Dialect</label><input class="input" id="fLang" placeholder="bijv. NL, EN, DE" /></div>
+          </div>
+          <div class="row-3">
             <div class="field">
-              <label for="fPrio">Prioriteit</label>
-              <select id="fPrio"><option value="P1">P1 — Kritiek</option><option value="P2" selected>P2 — Verhoogd</option><option value="P3">P3 — Standaard</option></select>
+              <label for="fFrequency">Herhaalbaarheid</label>
+              <select id="fFrequency">
+                <option value="Eenmalig">Eenmalig</option>
+                <option value="Periodiek" selected>Periodiek</option>
+                <option value="Continu / Live">Continu / Live</option>
+                <option value="Onbekend">Onbekend</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fImpact">Inschatting Impact</label>
+              <select id="fImpact">
+                <option value="Laag">Laag</option>
+                <option value="Middel" selected>Middel</option>
+                <option value="Hoog">Hoog</option>
+                <option value="Kritiek">Kritiek</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fSourceType">Bron-type</label>
+              <select id="fSourceType">
+                <option value="Anonieme melding">Anonieme melding</option>
+                <option value="Open source (OSINT)">Open source (OSINT)</option>
+                <option value="Directe waarneming">Directe waarneming</option>
+                <option value="Doorgestuurd">Doorgestuurd</option>
+              </select>
             </div>
           </div>
-          <div class="row-2">
-            <div class="field"><label for="fUrl">Bron-URL (optioneel)</label><input class="input" id="fUrl" placeholder="https://..." /></div>
-            <div class="field"><label for="fEvidenceRef">Bewijsreferentie (optioneel)</label><input class="input" id="fEvidenceRef" placeholder="bijv. datum / case-id" /></div>
+
+          <div class="sub-hdr">3. Bronnen, Koppelingen &amp; Bewijsmateriaal</div>
+          <div class="row-3">
+            <div class="field"><label for="fUrl">Primaire Bron-URL</label><input class="input" id="fUrl" placeholder="https://..." /></div>
+            <div class="field"><label for="fEvidenceRef">Bewijsreferentie / Case-ID</label><input class="input" id="fEvidenceRef" placeholder="bijv. opname-04 / datum" /></div>
+            <div class="field"><label for="fRelatedId">Gekoppeld Dossier (DM-...)</label><input class="input" id="fRelatedId" placeholder="optioneel" /></div>
           </div>
           <div class="field">
-            <label for="fFiles">Foto’s / Video’s / Bestanden (max. 5, max. 25 MB/stuk)</label>
+            <label for="fExtraUrls">Extra URLs / Mirrors / Archive-links (1 per regel)</label>
+            <textarea id="fExtraUrls" style="min-height:66px;" placeholder="https://...&#10;https://..."></textarea>
+          </div>
+          <div class="field">
+            <label for="fFiles">Foto’s / Video’s / Bestanden (max. 5, max. 25 MB/stuk — SHA-256 wordt automatisch berekend)</label>
             <input class="input" id="fFiles" type="file" multiple accept="image/*,video/*,.pdf,.txt,.csv,.json" />
             <div class="file-chips" id="fileChips"></div>
           </div>
-          <div class="field"><label for="fNotes">Samenvatting</label><textarea id="fNotes" required placeholder="Feitelijke omschrijving..."></textarea></div>
-          <button class="btn pri" type="submit" style="width:100%;">Verstuur naar Command</button>
+
+          <div class="sub-hdr">4. Feitelijke Analyse</div>
+          <div class="field"><label for="fNotes">Samenvatting &amp; Waarnemingen</label><textarea id="fNotes" required placeholder="Feitelijke omschrijving zonder aannames..."></textarea></div>
+          <div class="row-2">
+            <div class="field"><label for="fIndicators">Indicatoren / Keywords / Hashes</label><input class="input" id="fIndicators" placeholder="woorden, tags, wallet, domein" /></div>
+            <div class="field"><label for="fNextStep">Voorgestelde Vervolgstap</label><input class="input" id="fNextStep" placeholder="bijv. archiveren, monitoren, escaleren" /></div>
+          </div>
+
+          <div class="check-group">
+            <label class="check-item">
+              <input type="checkbox" id="chkFactual" required />
+              <span>Feitelijke scheiding: observaties zijn gescheiden van eigen aannames of speculatie.</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkOriginals" required />
+              <span>Integriteit: bijlagen zijn onbewerkt (geen her-compressie of screenshot-cropping waar origineel aanwezig is).</span>
+            </label>
+          </div>
+
+          <button class="btn pri" type="submit" style="width:100%;">Verstuur Uitgebreid Dossier naar Command</button>
         </form>
         <div class="mono-box" id="receiptBox" style="display:none;"></div>
       </div>
@@ -931,9 +1025,21 @@
 
     const fFiles = document.getElementById("fFiles");
     const fileChips = document.getElementById("fileChips");
-    fFiles.addEventListener("change", () => {
+    fFiles.addEventListener("change", async () => {
       const files = [...(fFiles.files || [])];
-      fileChips.innerHTML = files.map(f => `<span class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(1)} MB)</span>`).join("");
+      if (!files.length) {
+        fileChips.innerHTML = "";
+        return;
+      }
+      fileChips.innerHTML = files.map(f => `<div class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(1)} MB) · SHA-256 berekenen...</div>`).join("");
+      const rows = await Promise.all(files.map(async (f) => {
+        if (f.size > MAX_FILE_BYTES) {
+          return `<div class="file-chip" style="color:#fca5a5; border-color:rgba(239,68,68,0.5);">${esc(f.name)} · TE GROOT (&gt;25 MB)</div>`;
+        }
+        const h = await sha256Hex(f);
+        return `<div class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(1)} MB) · ${h.slice(0, 16)}…</div>`;
+      }));
+      fileChips.innerHTML = rows.join("");
     });
 
     document.getElementById("intakeForm").addEventListener("submit", async (e) => {
@@ -966,31 +1072,69 @@
           attachments.push({ name: f.name, size: f.size, type: f.type || "application/octet-stream", path, sha256 });
         }
 
+        const extraUrls = (document.getElementById("fExtraUrls").value || "")
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        const metaBlock = [
+          `[METADATA]`,
+          `Aliases: ${document.getElementById("fAliases").value.trim() || "-"}`,
+          `Account/User ID: ${document.getElementById("fAccountId").value.trim() || "-"}`,
+          `Voorval: ${document.getElementById("fIncidentAt").value || "-"}`,
+          `Regio/Taal: ${document.getElementById("fRegion").value.trim() || "-"} / ${document.getElementById("fLang").value.trim() || "-"}`,
+          `Frequentie/Impact: ${document.getElementById("fFrequency").value} / ${document.getElementById("fImpact").value}`,
+          `Bron-type: ${document.getElementById("fSourceType").value}`,
+          `Gekoppeld ID: ${document.getElementById("fRelatedId").value.trim() || "-"}`,
+          `Indicatoren: ${document.getElementById("fIndicators").value.trim() || "-"}`,
+          `Vervolgstap: ${document.getElementById("fNextStep").value.trim() || "-"}`,
+          `Extra URLs: ${extraUrls.length ? extraUrls.join(" | ") : "-"}`
+        ].join("\n");
+
+        const baseNotes = document.getElementById("fNotes").value.trim();
+        const combinedNotes = `${baseNotes}\n\n${metaBlock}`;
+
         const dossier = {
           id,
           created_at: now,
           handle: document.getElementById("fHandle").value.trim(),
           platform: document.getElementById("fPlatform").value,
-          category: document.getElementById("fCategory").value.trim() || "Signaal",
+          category: document.getElementById("fCategory").value,
           prio: document.getElementById("fPrio").value,
           url: document.getElementById("fUrl").value.trim(),
           evidence_ref: document.getElementById("fEvidenceRef").value.trim(),
-          notes: document.getElementById("fNotes").value.trim(),
+          notes: combinedNotes,
           status: "NIEUW",
           admin_notes: "",
           attachments,
-          audit_log: [{ at: now, by: "INTAKE", action: "CREATED", status: "NIEUW", detail: `${attachments.length} bijlage(n)` }]
+          audit_log: [{
+            at: now,
+            by: "INTAKE-V2",
+            action: "CREATED",
+            status: "NIEUW",
+            detail: `${attachments.length} bijlage(n), ${extraUrls.length} extra URL(s), impact ${document.getElementById("fImpact").value}`
+          }]
         };
 
         const { error: insErr } = await supabase.from("dossiers").insert(dossier);
         if (insErr) throw new Error(insErr.message);
 
+        const hashLines = attachments.map(a => `  - ${a.name}: ${a.sha256}`).join("\n");
         const receipt = document.getElementById("receiptBox");
         receipt.style.display = "block";
-        receipt.textContent = `ONTVANGEN // ${id}\nTIJD: ${now}\nBIJLAGEN: ${attachments.length}\nSTATUS: NIEUW`;
+        receipt.textContent = [
+          `ONTVANGEN // ${id}`,
+          `TIJD: ${now}`,
+          `DOEL: ${dossier.handle} (${dossier.platform})`,
+          `PRIO / IMPACT: ${dossier.prio} / ${document.getElementById("fImpact").value}`,
+          `EXTRA URLS: ${extraUrls.length}`,
+          `BIJLAGEN: ${attachments.length}`,
+          hashLines
+        ].filter(Boolean).join("\n");
+
         e.target.reset();
         fileChips.innerHTML = "";
-        toast("Dossier opgeslagen: " + id);
+        toast("Uitgebreid dossier opgeslagen: " + id);
         if (isAdmin && sessionAdminCode) await loadDossiers();
       } catch (err) {
         toast(err.message || "Fout bij opslaan");
