@@ -103,6 +103,64 @@
       outline-offset: 2px;
     }
 
+    /* ? Tooltips (hover + focus + klik/tap voor mobiel) */
+    .tip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      vertical-align: baseline;
+    }
+    .tip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      border: 1px solid var(--border-strong);
+      background: var(--olive-dim);
+      color: var(--signal);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      flex: 0 0 auto;
+    }
+    .tip-btn:hover, .tip-btn[aria-expanded="true"] {
+      border-color: var(--signal);
+      background: var(--signal-dim);
+    }
+    .tip-bubble {
+      display: none;
+      position: fixed;
+      z-index: 160;
+      max-width: min(320px, calc(100vw - 24px));
+      padding: 9px 11px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: #0a0e0c;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 400;
+      line-height: 1.45;
+      text-transform: none;
+      letter-spacing: normal;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+    }
+    .tip-bubble.open { display: block; }
+    .tip-bubble strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--signal);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+    }
+
     .hdr {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -189,12 +247,8 @@
     .muted { color: var(--muted); font-size: 0.88rem; }
 
     .info-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .info-list li {
-      position: relative; padding-left: 16px; font-size: 0.88rem; color: var(--text);
-    }
-    .info-list li::before {
-      content: "▪"; position: absolute; left: 0; color: var(--signal);
-    }
+    .info-list li { position: relative; padding-left: 16px; font-size: 0.88rem; color: var(--text); }
+    .info-list li::before { content: "▪"; position: absolute; left: 0; color: var(--signal); }
     .step-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
     .step-card {
       background: rgba(20, 26, 23, 0.78); border: 1px solid var(--border); border-top: 2px solid var(--olive);
@@ -327,7 +381,7 @@
 
     @media print {
       body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; }
-      body::after, .bg-video-wrap, .bg-video-scrim, #hudCanvas, .hdr, .strip, .uc-banner, .nav, .toast, .modal-backdrop, .btn-row { display: none !important; }
+      body::after, .bg-video-wrap, .bg-video-scrim, #hudCanvas, .hdr, .strip, .uc-banner, .nav, .toast, .modal-backdrop, .btn-row, .tip-btn, .tip-bubble { display: none !important; }
       .panel, .dossier, .audit-chain, .att-row {
         background: #fff !important; color: #000 !important;
         border: 1px solid #999 !important; break-inside: avoid;
@@ -347,6 +401,8 @@
   </div>
   <div class="bg-video-scrim" aria-hidden="true"></div>
   <canvas id="hudCanvas" aria-hidden="true"></canvas>
+
+  <div class="tip-bubble" id="tipBubble" role="tooltip"></div>
 
   <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
     <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
@@ -479,8 +535,20 @@
           <div class="panel-hdr"><span>WAT WE DOEN</span><span>SCOPE</span></div>
           <ul class="info-list">
             <li><strong>Meldingen bundelen:</strong> losse signalen van bezoekers en kijkers komen op één vaste plek binnen als gestructureerd dossier.</li>
-            <li><strong>Open-source onderzoek (OSINT):</strong> we bekijken publieke profielen, links, patronen en tijdlijnen zonder illegale toegang of hacks.</li>
-            <li><strong>Bewijs vastleggen:</strong> bestanden en screenshots worden direct voorzien van een digitale vingerafdruk (SHA-256) zodat achteraf aantoonbaar is dat er niets is aangepast.</li>
+            <li>
+              <span class="tip-wrap">
+                <strong>Open-source onderzoek (OSINT):</strong>
+                <button type="button" class="tip-btn" data-tip="osint" aria-expanded="false" aria-label="Uitleg over OSINT">?</button>
+              </span>
+              we bekijken publieke profielen, links, patronen en tijdlijnen zonder illegale toegang of hacks.
+            </li>
+            <li>
+              <span class="tip-wrap">
+                <strong>Bewijs vastleggen:</strong>
+                <button type="button" class="tip-btn" data-tip="sha256" aria-expanded="false" aria-label="Uitleg over SHA-256">?</button>
+              </span>
+              bestanden en screenshots worden direct voorzien van een digitale vingerafdruk (SHA-256) zodat achteraf aantoonbaar is dat er niets is aangepast.
+            </li>
             <li><strong>Waarschuwen &amp; informeren:</strong> relevante patronen delen we helder via onze vaste kanalen <strong>@deadlymind1119</strong> en <strong>@mlvnbofficial</strong>.</li>
           </ul>
         </div>
@@ -507,12 +575,26 @@
           <div class="step-card">
             <div class="step-num">STAP 02 // REGISTRATIE &amp; HASH</div>
             <h2>Direct beveiligd vastgelegd</h2>
-            <p>Je melding krijgt een uniek dossiernummer (bijv. <strong>DM-XXXX</strong>). Bijgevoegde bestanden krijgen automatisch een SHA-256 hash ter controle op integriteit.</p>
+            <p>
+              Je melding krijgt een uniek dossiernummer (<strong>DM-XXXX</strong>). Bijlagen krijgen een
+              <span class="tip-wrap">
+                <strong>SHA-256 hash</strong>
+                <button type="button" class="tip-btn" data-tip="sha256" aria-expanded="false" aria-label="Uitleg over SHA-256">?</button>
+              </span>
+              ter controle op integriteit.
+            </p>
           </div>
           <div class="step-card">
             <div class="step-num">STAP 03 // BEOORDELING &amp; ONDERZOEK</div>
             <h2>Feiten scheiden van ruis</h2>
-            <p>Het beheerteam beoordeelt de melding op urgentie (P1 t/m P3), controleert de aangeleverde bronnen en kijkt of er verband is met eerdere dossiers.</p>
+            <p>
+              Het beheerteam beoordeelt de melding op urgentie (
+              <span class="tip-wrap">
+                <span>P1 t/m P3</span>
+                <button type="button" class="tip-btn" data-tip="prio" aria-expanded="false" aria-label="Uitleg over P1 tot P3">?</button>
+              </span>
+              ), controleert bronnen en zoekt verbanden met eerdere dossiers.
+            </p>
           </div>
           <div class="step-card">
             <div class="step-num">STAP 04 // OPVOLGING</div>
@@ -568,7 +650,12 @@
               </select>
             </div>
             <div class="field">
-              <label for="fPrio">Prioriteit</label>
+              <label for="fPrio">
+                <span class="tip-wrap">
+                  <span>Prioriteit</span>
+                  <button type="button" class="tip-btn" data-tip="prio" aria-expanded="false" aria-label="Uitleg over prioriteit">?</button>
+                </span>
+              </label>
               <select id="fPrio">
                 <option value="P1">P1 — Kritiek (directe actie)</option>
                 <option value="P2" selected>P2 — Verhoogd</option>
@@ -603,7 +690,12 @@
               </select>
             </div>
             <div class="field">
-              <label for="fSourceType">Bron-type</label>
+              <label for="fSourceType">
+                <span class="tip-wrap">
+                  <span>Bron-type</span>
+                  <button type="button" class="tip-btn" data-tip="osint" aria-expanded="false" aria-label="Uitleg over bron-type en OSINT">?</button>
+                </span>
+              </label>
               <select id="fSourceType">
                 <option value="Anonieme melding">Anonieme melding</option>
                 <option value="Open source (OSINT)">Open source (OSINT)</option>
@@ -624,7 +716,12 @@
             <textarea id="fExtraUrls" style="min-height:66px;" placeholder="https://...&#10;https://..."></textarea>
           </div>
           <div class="field">
-            <label for="fFiles">Foto’s / Video’s / Bestanden (max. 5, max. 25 MB/stuk — SHA-256 wordt automatisch berekend)</label>
+            <label for="fFiles">
+              <span class="tip-wrap">
+                <span>Foto’s / Video’s / Bestanden (max. 5, max. 25 MB/stuk)</span>
+                <button type="button" class="tip-btn" data-tip="sha256" aria-expanded="false" aria-label="Uitleg over SHA-256 hashing">?</button>
+              </span>
+            </label>
             <input class="input" id="fFiles" type="file" multiple accept="image/*,video/*,.pdf,.txt,.csv,.json" />
             <div class="file-chips" id="fileChips"></div>
           </div>
@@ -693,7 +790,13 @@
         </div>
 
         <div class="panel">
-          <div class="panel-hdr"><span>DOSSIERS // AUDIT &amp; INTEGRITEIT</span><span id="dossierCount">0</span></div>
+          <div class="panel-hdr">
+            <span class="tip-wrap">
+              <span>DOSSIERS // AUDIT &amp; INTEGRITEIT</span>
+              <button type="button" class="tip-btn" data-tip="audit" aria-expanded="false" aria-label="Uitleg over audit en integriteit">?</button>
+            </span>
+            <span id="dossierCount">0</span>
+          </div>
           <div class="row-2">
             <div class="field"><label for="admSearch">Zoeken</label><input class="input" id="admSearch" placeholder="DM-ID, @handle, tekst, SHA-256..." /></div>
             <div class="field">
@@ -749,6 +852,81 @@
     const LOCK_SECONDS = 45;
     const MAX_FILES = 5;
     const MAX_FILE_BYTES = 25 * 1024 * 1024;
+
+    const TIPS = {
+      sha256: {
+        title: "SHA-256 (Digitale vingerafdruk)",
+        text: "Een unieke code voor een bestand. Zelfs één pixel of komma aanpassen geeft een compleet andere code, zodat bewijs controleerbaar blijft."
+      },
+      osint: {
+        title: "OSINT (Open-source onderzoek)",
+        text: "Onderzoek op basis van openbaar beschikbare informatie zoals publieke profielen, links en video's — dus geen hacks of besloten systemen."
+      },
+      prio: {
+        title: "Prioriteit P1 / P2 / P3",
+        text: "P1 = direct kritiek/urgent, P2 = verhoogd risico of patroon, P3 = standaard registratie voor later onderzoek."
+      },
+      audit: {
+        title: "Audit & Integriteit",
+        text: "Een spoor van wie, wanneer en wat heeft aangepast (status, notities, verwijderingen) en welke SHA-256 bij een bestand hoort."
+      },
+      signed: {
+        title: "Signed URL",
+        text: "Een tijdelijke, afgeschermde downloadlink uit de private opslag die na korte tijd verloopt."
+      }
+    };
+
+    const tipBubble = document.getElementById("tipBubble");
+    let activeTipBtn = null;
+
+    function closeTip() {
+      tipBubble.classList.remove("open");
+      if (activeTipBtn) {
+        activeTipBtn.setAttribute("aria-expanded", "false");
+        activeTipBtn = null;
+      }
+    }
+
+    function openTip(btn) {
+      const key = btn.dataset.tip;
+      const item = TIPS[key];
+      if (!item) return;
+      if (activeTipBtn === btn && tipBubble.classList.contains("open")) {
+        closeTip();
+        return;
+      }
+      closeTip();
+      tipBubble.innerHTML = `<strong>${esc(item.title)}</strong>${esc(item.text)}`;
+      tipBubble.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+      activeTipBtn = btn;
+
+      const rect = btn.getBoundingClientRect();
+      const bw = tipBubble.offsetWidth || 260;
+      const bh = tipBubble.offsetHeight || 80;
+      let left = rect.left + rect.width / 2 - bw / 2;
+      left = Math.max(12, Math.min(left, window.innerWidth - bw - 12));
+      let top = rect.bottom + 8;
+      if (top + bh > window.innerHeight - 80) {
+        top = Math.max(12, rect.top - bh - 8);
+      }
+      tipBubble.style.left = `${left}px`;
+      tipBubble.style.top = `${top}px`;
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tip-btn");
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        openTip(btn);
+        return;
+      }
+      if (!e.target.closest("#tipBubble")) closeTip();
+    });
+    window.addEventListener("scroll", closeTip, { passive: true });
+    window.addEventListener("resize", closeTip, { passive: true });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTip(); });
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let sessionAdminCode = "";
@@ -869,12 +1047,7 @@
 
     function appendActionLog(action, detail = "", level = "OK") {
       const logs = getActionLogs();
-      logs.push({
-        at: new Date().toISOString(),
-        action,
-        detail,
-        level
-      });
+      logs.push({ at: new Date().toISOString(), action, detail, level });
       sessionStorage.setItem(SS_LOG, JSON.stringify(logs.slice(-250)));
       renderActionLogs();
     }
@@ -889,13 +1062,7 @@
       }
       feed.innerHTML = logs.slice().reverse().map(entry => {
         const cls = entry.level === "ERR" ? "log-err" : entry.level === "WARN" ? "log-warn" : "log-act";
-        return `
-          <div class="log-entry">
-            <span class="log-ts">${esc(entry.at)}</span>
-            <span class="${cls}">${esc(entry.action)}</span>
-            <span>${esc(entry.detail || "")}</span>
-          </div>
-        `;
+        return `<div class="log-entry"><span class="log-ts">${esc(entry.at)}</span><span class="${cls}">${esc(entry.action)}</span><span>${esc(entry.detail || "")}</span></div>`;
       }).join("");
     }
 
@@ -943,11 +1110,7 @@
 
     function renderPinDisplay() {
       const el = document.getElementById("pinDisplay");
-      if (!pinBuffer.length) {
-        el.textContent = "••••••";
-        return;
-      }
-      el.textContent = "•".repeat(pinBuffer.length);
+      el.textContent = pinBuffer.length ? "•".repeat(pinBuffer.length) : "••••••";
     }
 
     function syncAdminUI() {
@@ -971,6 +1134,7 @@
     }
 
     function goTab(tab) {
+      closeTip();
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${tab}`)?.classList.add("active");
@@ -999,8 +1163,7 @@
 
     document.getElementById("keypadGrid").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-digit]");
-      if (!btn || isLockedOut() || busy) return;
-      if (pinBuffer.length >= 12) return;
+      if (!btn || isLockedOut() || busy || pinBuffer.length >= 12) return;
       pinBuffer += btn.dataset.digit;
       document.getElementById("loginErr").textContent = "";
       renderPinDisplay();
@@ -1116,10 +1279,7 @@
     const fileChips = document.getElementById("fileChips");
     fFiles.addEventListener("change", async () => {
       const files = [...(fFiles.files || [])];
-      if (!files.length) {
-        fileChips.innerHTML = "";
-        return;
-      }
+      if (!files.length) { fileChips.innerHTML = ""; return; }
       fileChips.innerHTML = files.map(f => `<div class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(1)} MB) · SHA-256 berekenen...</div>`).join("");
       const rows = await Promise.all(files.map(async (f) => {
         if (f.size > MAX_FILE_BYTES) {
@@ -1135,15 +1295,9 @@
       e.preventDefault();
       const submitBtn = e.target.querySelector('button[type="submit"]');
       const files = [...(fFiles.files || [])];
-      if (files.length > MAX_FILES) {
-        toast(`Max. ${MAX_FILES} bestanden`);
-        return;
-      }
+      if (files.length > MAX_FILES) { toast(`Max. ${MAX_FILES} bestanden`); return; }
       for (const f of files) {
-        if (f.size > MAX_FILE_BYTES) {
-          toast(`Te groot: ${f.name}`);
-          return;
-        }
+        if (f.size > MAX_FILE_BYTES) { toast(`Te groot: ${f.name}`); return; }
       }
 
       submitBtn.disabled = true;
@@ -1162,9 +1316,7 @@
         }
 
         const extraUrls = (document.getElementById("fExtraUrls").value || "")
-          .split(/\r?\n/)
-          .map(s => s.trim())
-          .filter(Boolean);
+          .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 
         const metaBlock = [
           `[METADATA]`,
@@ -1180,9 +1332,6 @@
           `Extra URLs: ${extraUrls.length ? extraUrls.join(" | ") : "-"}`
         ].join("\n");
 
-        const baseNotes = document.getElementById("fNotes").value.trim();
-        const combinedNotes = `${baseNotes}\n\n${metaBlock}`;
-
         const dossier = {
           id,
           created_at: now,
@@ -1192,15 +1341,12 @@
           prio: document.getElementById("fPrio").value,
           url: document.getElementById("fUrl").value.trim(),
           evidence_ref: document.getElementById("fEvidenceRef").value.trim(),
-          notes: combinedNotes,
+          notes: `${document.getElementById("fNotes").value.trim()}\n\n${metaBlock}`,
           status: "NIEUW",
           admin_notes: "",
           attachments,
           audit_log: [{
-            at: now,
-            by: "INTAKE-V2",
-            action: "CREATED",
-            status: "NIEUW",
+            at: now, by: "INTAKE-V2", action: "CREATED", status: "NIEUW",
             detail: `${attachments.length} bijlage(n), ${extraUrls.length} extra URL(s), impact ${document.getElementById("fImpact").value}`
           }]
         };
@@ -1257,11 +1403,7 @@
       });
 
       document.getElementById("dossierCount").textContent = `${filtered.length} / ${cachedDossiers.length}`;
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<p class="muted">Geen dossiers gevonden.</p>`;
-        return;
-      }
+      if (!filtered.length) { listEl.innerHTML = `<p class="muted">Geen dossiers gevonden.</p>`; return; }
 
       listEl.innerHTML = filtered.map(d => {
         const atts = Array.isArray(d.attachments) ? d.attachments : [];
@@ -1286,7 +1428,12 @@
                   <div class="att-row">
                     <strong>${esc(a.name || "bestand")}</strong>
                     <span class="sha-text">SHA-256: ${esc(a.sha256 || "n/a")}</span>
-                    ${a.path ? `<button class="btn sm ok" type="button" data-signed-path="${esc(a.path)}">Open Signed URL</button>` : ""}
+                    ${a.path ? `
+                      <span class="tip-wrap">
+                        <button class="btn sm ok" type="button" data-signed-path="${esc(a.path)}">Open Signed URL</button>
+                        <button type="button" class="tip-btn" data-tip="signed" aria-expanded="false" aria-label="Uitleg over Signed URL">?</button>
+                      </span>
+                    ` : ""}
                   </div>
                 `).join("")}
               </div>
@@ -1343,32 +1490,25 @@
     document.getElementById("dossierList").addEventListener("change", async (e) => {
       const sel = e.target.closest("select[data-status-id]");
       if (!sel) return;
-      const id = sel.dataset.statusId;
-      const status = sel.value;
       try {
-        await adminApi("update_status", { id, status });
-        appendActionLog("STATUS_CHANGE", `${id} -> ${status}`);
-        toast(`Status: ${status}`);
+        await adminApi("update_status", { id: sel.dataset.statusId, status: sel.value });
+        appendActionLog("STATUS_CHANGE", `${sel.dataset.statusId} -> ${sel.value}`);
+        toast(`Status: ${sel.value}`);
         await loadDossiers();
       } catch (err) {
-        appendActionLog("STATUS_ERR", `${id}: ${err.message}`, "ERR");
+        appendActionLog("STATUS_ERR", `${sel.dataset.statusId}: ${err.message}`, "ERR");
         toast(err.message);
       }
     });
 
     const deleteModal = document.getElementById("deleteModal");
-    document.getElementById("deleteCancelBtn").addEventListener("click", () => {
-      pendingDeleteId = "";
-      deleteModal.classList.remove("open");
-    });
-
+    document.getElementById("deleteCancelBtn").addEventListener("click", () => { pendingDeleteId = ""; deleteModal.classList.remove("open"); });
     document.getElementById("deleteForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!pendingDeleteId) return;
       const id = pendingDeleteId;
-      const deleteCode = document.getElementById("deleteCodeInput").value.trim();
       try {
-        await adminApi("delete", { id, deleteCode });
+        await adminApi("delete", { id, deleteCode: document.getElementById("deleteCodeInput").value.trim() });
         pendingDeleteId = "";
         deleteModal.classList.remove("open");
         appendActionLog("DELETE_DOSSIER", id, "WARN");
@@ -1381,6 +1521,7 @@
     });
 
     document.getElementById("dossierList").addEventListener("click", async (e) => {
+      if (e.target.closest(".tip-btn")) return;
       const signedBtn = e.target.closest("[data-signed-path]");
       if (signedBtn) {
         const path = signedBtn.dataset.signedPath;
@@ -1433,9 +1574,8 @@
     document.getElementById("wipeCancelBtn").addEventListener("click", () => wipeModal.classList.remove("open"));
     document.getElementById("wipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const wipeCode = document.getElementById("wipeCodeInput").value.trim();
       try {
-        await adminApi("wipe_all", { wipeCode });
+        await adminApi("wipe_all", { wipeCode: document.getElementById("wipeCodeInput").value.trim() });
         wipeModal.classList.remove("open");
         appendActionLog("WIPE_ALL", "Alle dossiers gewist", "WARN");
         toast("Alle dossiers gewist");
@@ -1456,9 +1596,8 @@
     document.getElementById("logWipeCancelBtn").addEventListener("click", () => logWipeModal.classList.remove("open"));
     document.getElementById("logWipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const code = document.getElementById("logWipeCodeInput").value.trim();
       try {
-        const res = await verifyPin("log_wipe", code);
+        const res = await verifyPin("log_wipe", document.getElementById("logWipeCodeInput").value.trim());
         if (!res.ok) {
           document.getElementById("logWipeErr").textContent = "Ongeldige slot-code.";
           appendActionLog("LOG_WIPE_DENIED", "Ongeldige slot-code", "WARN");
@@ -1474,8 +1613,7 @@
     });
 
     setInterval(() => {
-      const now = new Date();
-      document.getElementById("utcClock").textContent = now.toISOString().slice(11, 19) + " UTC";
+      document.getElementById("utcClock").textContent = new Date().toISOString().slice(11, 19) + " UTC";
       updateLockoutUI();
     }, 1000);
 
