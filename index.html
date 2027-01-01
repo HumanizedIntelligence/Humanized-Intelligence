@@ -1939,21 +1939,48 @@
     });
 
     const deleteModal = document.getElementById("deleteModal");
-    document.getElementById("deleteCancelBtn").addEventListener("click", () => { pendingDeleteId = ""; deleteModal.classList.remove("open"); });
+    document.getElementById("deleteCancelBtn").addEventListener("click", () => {
+      pendingDeleteId = "";
+      document.getElementById("deleteCodeInput").value = "";
+      document.getElementById("deleteErr").textContent = "";
+      deleteModal.classList.remove("open");
+    });
+
     document.getElementById("deleteForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!pendingDeleteId) return;
+
       const id = pendingDeleteId;
+      const codeInput = document.getElementById("deleteCodeInput");
+      const errEl = document.getElementById("deleteErr");
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const deleteCode = codeInput.value.trim();
+
+      errEl.textContent = "";
+      if (!deleteCode) {
+        errEl.textContent = "Slot-code is verplicht.";
+        return;
+      }
+
+      submitBtn.disabled = true;
       try {
-        await adminApi("delete", { id, deleteCode: document.getElementById("deleteCodeInput").value.trim() });
+        const slotCheck = await verifySlotCode("delete", deleteCode);
+        if (!slotCheck.ok) {
+          throw new Error(slotCheck.error || "Ongeldige slot-code.");
+        }
+
+        await adminApi("delete", { id, deleteCode });
         pendingDeleteId = "";
+        codeInput.value = "";
         deleteModal.classList.remove("open");
         appendActionLog("DELETE_DOSSIER", id, "WARN");
         toast("Dossier verwijderd");
         await loadDossiers();
       } catch (err) {
-        document.getElementById("deleteErr").textContent = err.message || "Verwijderen mislukt";
+        errEl.textContent = err.message || "Verwijderen mislukt";
         appendActionLog("DELETE_ERR", `${id}: ${err.message}`, "ERR");
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
@@ -2046,4 +2073,4 @@
   </script>
 </body>
 </html>
-```[cite: 5, 6, 7]
+```[cite: 7]
