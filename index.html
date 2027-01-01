@@ -101,6 +101,24 @@
     h1 { font-family: var(--mono); font-size: clamp(1.3rem, 3.6vw, 1.85rem); font-weight: 800; text-transform: uppercase; }
     .muted { color: var(--muted); font-size: 0.88rem; }
 
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050706;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .video-frame video,
+    .video-frame iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 0;
+    }
+
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -139,7 +157,6 @@
     .btn.warn { background: var(--amber-dim); border-color: rgba(234,179,8,0.45); color: #fde047; }
     .btn.sm { padding: 5px 9px; min-height: 31px; font-size: 0.68rem; }
 
-    /* Keypad */
     .keypad-wrap { max-width: 300px; margin: 0 auto; }
     .pin-display {
       display: flex; justify-content: center; gap: 10px;
@@ -252,11 +269,24 @@
         <div class="panel-hdr"><span>SITREP // COMMAND HUB</span><span>DOC-1119</span></div>
         <h1>MELDINGEN INTAKE &amp; ONDERZOEK</h1>
         <p class="muted" style="margin-top:6px;">
-          Meldingen en bewijsbestanden worden direct op Supabase opgeslagen met automatische SHA-256 hashing en volledige audit-logging.
+          Meldingen, video's en bewijsbestanden worden direct op Supabase opgeslagen met automatische SHA-256 hashing en volledige audit-logging.
         </p>
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Nieuwe Melding</button>
           <button class="btn crit" data-go="admin">Admin Keypad</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><span>BRIEFING // DIRECTE VIDEO</span><span>FEED-01</span></div>
+        <p class="muted">
+          Standaard ingesloten briefing-video (zet je lokale <code>briefing.mp4</code> naast <code>index.html</code> of pas <code>VIDEO_SRC</code> in het script aan).
+        </p>
+        <div class="video-frame" id="briefingFrame">
+          <video id="briefingVideo" controls playsinline preload="metadata" poster="">
+            <source src="./briefing.mp4" type="video/mp4" />
+            Je browser ondersteunt geen HTML5-video.
+          </video>
         </div>
       </div>
 
@@ -313,8 +343,8 @@
             <div class="field"><label for="fEvidenceRef">Bewijsreferentie (optioneel)</label><input class="input" id="fEvidenceRef" placeholder="bijv. datum / case-id" /></div>
           </div>
           <div class="field">
-            <label for="fFiles">Foto’s / Bestanden (max. 5, max. 5 MB/stuk)</label>
-            <input class="input" id="fFiles" type="file" multiple accept="image/*,.pdf,.txt,.csv,.json" />
+            <label for="fFiles">Foto’s / Video’s / Bestanden (max. 5, max. 25 MB/stuk)</label>
+            <input class="input" id="fFiles" type="file" multiple accept="image/*,video/*,.pdf,.txt,.csv,.json" />
             <div class="file-chips" id="fileChips"></div>
           </div>
           <div class="field"><label for="fNotes">Samenvatting</label><textarea id="fNotes" required placeholder="Feitelijke omschrijving..."></textarea></div>
@@ -404,6 +434,8 @@
 
     const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
+    // Standaard directe briefing-video (MP4-pad of URL)
+    const VIDEO_SRC = "./briefing.mp4";
     // SHA-256 van 111900
     const SECURITY_PIN_SHA256 = "f9f8e887a7aa9283ebdf394037b019c530764a02142d4019692b3a930350351f";
     // SHA-256 van z4z4z4
@@ -417,7 +449,7 @@
     const MAX_FAILS = 5;
     const LOCK_SECONDS = 45;
     const MAX_FILES = 5;
-    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let isAdmin = sessionStorage.getItem(SS_AUTH) === "1";
@@ -425,6 +457,13 @@
     let cachedDossiers = [];
     let netActive = false;
     let ucActive = true;
+
+    const briefingVideo = document.getElementById("briefingVideo");
+    if (briefingVideo && VIDEO_SRC) {
+      const sourceEl = briefingVideo.querySelector("source");
+      if (sourceEl) sourceEl.src = VIDEO_SRC;
+      briefingVideo.load();
+    }
 
     const toast = (m) => {
       const el = document.getElementById("toast");
@@ -515,7 +554,6 @@
       recordAction("COPY_HANDLE", b.dataset.copy);
     }));
 
-    // Keypad + Lockout
     const pinDisplay = document.getElementById("pinDisplay");
     const loginErr = document.getElementById("loginErr");
     const lockoutBanner = document.getElementById("lockoutBanner");
@@ -599,7 +637,6 @@
       if (e.key === "Enter") { e.preventDefault(); submitPin(); }
     });
 
-    // Uploads
     const fFiles = document.getElementById("fFiles");
     const fileChips = document.getElementById("fileChips");
     fFiles.addEventListener("change", () => {
@@ -618,7 +655,7 @@
       const files = Array.from(fFiles.files || []).slice(0, MAX_FILES);
       const attachments = [];
       for (const f of files) {
-        if (f.size > MAX_FILE_BYTES) { toast(`${f.name} > 5 MB overgeslagen`); continue; }
+        if (f.size > MAX_FILE_BYTES) { toast(`${f.name} > 25 MB overgeslagen`); continue; }
         const sha256 = await sha256File(f);
         const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         const path = `${id}/${Date.now()}-${safeName}`;
@@ -760,11 +797,16 @@
           const { data: signed } = await supabase.storage.from("evidence").createSignedUrl(a.path, 300);
           const url = signed?.signedUrl || "#";
           const sha = a.sha256 || "n/a";
+          const isVideo = String(a.type || "").startsWith("video/") || /\.(mp4|webm|mov|m4v)$/i.test(a.name || "");
+          const preview = isVideo && url !== "#"
+            ? `<div class="video-frame" style="margin-top:6px;width:100%;"><video controls playsinline preload="metadata" src="${url}"></video></div>`
+            : "";
           return `
             <div class="att-row">
               <a class="btn sm ok" href="${url}" target="_blank" rel="noopener" data-open-att="${esc(d.id)}" data-att-name="${esc(a.name)}">${esc(a.name)}</a>
               <span class="sha-text">SHA-256: ${esc(sha)}</span>
               <button type="button" class="btn sm" data-copy-sha="${esc(sha)}" data-sha-dossier="${esc(d.id)}" data-sha-name="${esc(a.name)}">Kopieer SHA</button>
+              ${preview}
             </div>
           `;
         }));
