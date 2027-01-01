@@ -307,24 +307,7 @@
     .btn.warn { background: var(--amber-dim); border-color: rgba(234,179,8,0.45); color: #fde047; }
     .btn.sm { padding: 5px 9px; min-height: 31px; font-size: 0.68rem; }
 
-    .keypad-wrap { max-width: 300px; margin: 0 auto; }
-    .pin-display {
-      display: flex; justify-content: center; gap: 10px;
-      padding: 12px; margin-bottom: 12px;
-      background: #060807; border: 1px solid var(--border-strong); border-radius: 3px;
-      font-family: var(--mono); font-size: 1.25rem; letter-spacing: 0.35em; color: var(--signal);
-      min-height: 50px; align-items: center;
-    }
-    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .key-btn {
-      min-height: 54px; border-radius: 3px; border: 1px solid var(--border-strong);
-      background: var(--surface-2); font-family: var(--mono); font-size: 1.05rem; font-weight: 800;
-      cursor: pointer; transition: border-color 0.12s ease, background 0.12s ease;
-    }
-    .key-btn:active:not(:disabled), .key-btn:hover:not(:disabled) { border-color: var(--signal); background: var(--olive-dim); }
-    .key-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .key-btn.fn { font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted); }
-    .key-btn.enter { background: var(--olive); border-color: var(--olive); color: #070908; }
+    .auth-box { max-width: 420px; margin: 0 auto; text-align: left; }
 
     .dossier { background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--olive); border-radius: 3px; padding: 12px; margin-bottom: 10px; }
     .dossier.p1 { border-left-color: var(--alert); }
@@ -506,7 +489,7 @@
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Direct een melding doen</button>
           <button class="btn ok" data-go="sitrep">Open SITREP Hub</button>
-          <button class="btn crit" data-go="admin">Admin Keypad</button>
+          <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
       </div>
 
@@ -618,7 +601,7 @@
           <li><strong>Melding- en doelgegevens:</strong> opgegeven handles, aliassen, account-ID's, platform, categorie, prioriteit, regio/taal, tijstip van voorval, bron-URL's, indicatoren en feitelijke omschrijving.</li>
           <li><strong>Bijlagen &amp; integriteitsdata:</strong> geüploade foto's, video's of documenten (inclusief bestandsnaam, grootte, MIME-type en berekende <strong>SHA-256</strong>-hash). Eventuele EXIF/GPS-metadata in foto's kan aanwezig zijn als je het origineel uploadt — verwijder deze vooraf als je locatie wilt vermijden.</li>
           <li><strong>Audit- en beheerlogs:</strong> dossiernummer (<code>DM-...</code>), tijdstempels, statuswijzigingen, interne onderzoeksnotities en (in de beheersessie) tijdelijke logboekvermeldingen.</li>
-          <li><strong>Technische sessiegegevens:</strong> in <code>sessionStorage</code> worden alleen lokale UI-staten bewaard (zoals netstatus, keypad-lockoutteller en scherm-log). Er worden geen advertentie- of trackingcookies geplaatst.</li>
+          <li><strong>Technische sessiegegevens:</strong> in <code>sessionStorage</code> worden alleen lokale UI-staten bewaard (zoals netstatus, brute-force-lockoutteller en scherm-log). Er worden geen advertentie- of trackingcookies geplaatst.</li>
         </ul>
 
         <h3>Doel &amp; rechtsgrond (Art. 6 AVG)</h3>
@@ -629,7 +612,7 @@
 
         <h3>Opslag, beveiliging &amp; bewaartermijnen</h3>
         <ul class="info-list">
-          <li><strong>Infrastructuur:</strong> dossiers worden opgeslagen in Supabase Postgres en bijlagen in een private Storage-bucket (<code>evidence</code>), uitsluitend toegankelijk via beheerde Edge Functions en tijdelijke <strong>Signed URLs</strong>.</li>
+          <li><strong>Infrastructuur:</strong> dossiers worden opgeslagen in Supabase Postgres en bijlagen in een private Storage-bucket (<code>evidence</code>), uitsluitend toegankelijk via server-side authenticatie (Supabase Auth JWT), beheerde Edge Functions en tijdelijke <strong>Signed URLs</strong>.</li>
           <li><strong>Bewaartermijn:</strong> dossiers en bijlagen worden niet langer bewaard dan noodzakelijk voor onderzoek, verificatie of verantwoording, waarna ze worden verwijderd of geanonimiseerd.</li>
           <li><strong>Geen openbare publicatie van privégegevens:</strong> woonadressen, telefoonnummers, burgerservicenummers of identiteitsbewijzen worden niet gevraagd en horen niet in een melding.</li>
         </ul>
@@ -656,7 +639,7 @@
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Nieuwe Melding</button>
           <button class="btn ok" data-go="info">Info, Uploadbeleid &amp; GDPR</button>
-          <button class="btn crit" data-go="admin">Admin Keypad</button>
+          <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
       </div>
 
@@ -831,39 +814,33 @@
 
     <section id="view-admin" class="view">
       <div id="loginBox" class="panel crit" style="text-align:center;">
-        <div class="panel-hdr" style="justify-content:center;"><span>KEYPAD // SECURITY CODE</span><span>PIN-AUTH</span></div>
-        <p class="muted" style="margin-bottom:12px;">Voer de numerieke security code in via het digitale keypad.</p>
-        <div class="keypad-wrap" id="keypadWrap">
-          <div class="pin-display" id="pinDisplay" aria-live="polite">••••••</div>
-          <div class="keypad-grid" id="keypadGrid">
-            <button type="button" class="key-btn" data-digit="1">1</button>
-            <button type="button" class="key-btn" data-digit="2">2</button>
-            <button type="button" class="key-btn" data-digit="3">3</button>
-            <button type="button" class="key-btn" data-digit="4">4</button>
-            <button type="button" class="key-btn" data-digit="5">5</button>
-            <button type="button" class="key-btn" data-digit="6">6</button>
-            <button type="button" class="key-btn" data-digit="7">7</button>
-            <button type="button" class="key-btn" data-digit="8">8</button>
-            <button type="button" class="key-btn" data-digit="9">9</button>
-            <button type="button" class="key-btn fn" id="pinClearBtn">CLR</button>
-            <button type="button" class="key-btn" data-digit="0">0</button>
-            <button type="button" class="key-btn enter" id="pinSubmitBtn">OK</button>
+        <div class="panel-hdr" style="justify-content:center;"><span>SERVER-SIDE AUTH // BEHEERDERSLOGIN</span><span>JWT-AUTH</span></div>
+        <p class="muted" style="margin-bottom:12px;">Log in met je beheerdersaccount (server-side sessie via Supabase Auth). Geen PIN op de client.</p>
+        <form id="authLoginForm" class="auth-box">
+          <div class="field">
+            <label for="authEmailInput">Beheerders-e-mail</label>
+            <input class="input" id="authEmailInput" type="email" autocomplete="username" required placeholder="admin@domein.nl" />
           </div>
+          <div class="field">
+            <label for="authPasswordInput">Wachtwoord</label>
+            <input class="input" id="authPasswordInput" type="password" autocomplete="current-password" required placeholder="••••••••••••" />
+          </div>
+          <button class="btn pri" id="authSubmitBtn" type="submit" style="width:100%;">Inloggen (Server-Side)</button>
           <div id="lockoutBanner" style="color:#fde047; font-family:var(--mono); font-size:0.74rem; margin-top:8px; min-height:18px;"></div>
           <div id="loginErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-top:4px; min-height:18px;"></div>
-        </div>
+        </form>
       </div>
 
       <div id="adminBox" style="display:none;">
         <div class="panel">
-          <div class="panel-hdr"><span>ADMIN // LIVE REGISTER</span><span>LVL-ADMIN</span></div>
+          <div class="panel-hdr"><span>ADMIN // LIVE REGISTER</span><span id="authUserBadge">LVL-ADMIN</span></div>
           <div class="btn-row" style="margin-top:0;">
             <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel Netstatus</button>
             <button class="btn sm ok" id="refreshBtn" type="button">Ververs</button>
             <button class="btn sm" id="printBtn" type="button">Print / PDF</button>
             <button class="btn sm" id="exportLogBtn" type="button">Exporteer Log (JSON)</button>
             <button class="btn sm crit" id="clearAllBtn" type="button">Wis Alles (🔒)</button>
-            <button class="btn sm" id="logoutBtn" type="button">Vergrendel</button>
+            <button class="btn sm" id="logoutBtn" type="button">Uitloggen</button>
           </div>
         </div>
 
@@ -922,8 +899,8 @@
     const MALWARE_SCAN_URL = ""; // Optionele Edge Function / AV-scan endpoint (bijv. `${SUPABASE_URL}/functions/v1/scan-evidence`)
     const VIDEO_SRC = "./briefing.mp4";
 
-    const SS_FAILS = "dm1119_pin_fails_v1";
-    const SS_LOCK_UNTIL = "dm1119_pin_lock_until_v1";
+    const SS_FAILS = "dm1119_auth_fails_v1";
+    const SS_LOCK_UNTIL = "dm1119_auth_lock_until_v1";
     const SS_LOG = "dm1119_admin_action_log_v1";
     const SS_NET = "dm1119_net_active_v1";
 
@@ -1030,9 +1007,8 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTip(); });
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let sessionAdminCode = "";
+    let authSession = null;
     let isAdmin = false;
-    let pinBuffer = "";
     let cachedDossiers = [];
     let netActive = sessionStorage.getItem(SS_NET) === "1";
     let busy = false;
@@ -1071,11 +1047,11 @@
     const fnHeaders = (extra = {}) => ({
       "Content-Type": "application/json",
       "apikey": SUPABASE_ANON_KEY,
-      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+      "Authorization": `Bearer ${authSession?.access_token || SUPABASE_ANON_KEY}`,
       ...extra
     });
 
-    async function verifyPin(mode, code) {
+    async function verifySlotCode(mode, code) {
       const res = await fetch(VERIFY_PIN_URL, {
         method: "POST",
         headers: fnHeaders(),
@@ -1086,13 +1062,16 @@
     }
 
     async function adminApi(action, extra = {}) {
-      if (!isAdmin || !sessionAdminCode) {
-        throw new Error("Admin-sessie niet actief.");
+      if (!isAdmin || !authSession?.access_token) {
+        throw new Error("Server-side admin-sessie niet actief.");
       }
       const res = await fetch(ADMIN_DOSSIERS_URL, {
         method: "POST",
-        headers: fnHeaders({ "x-admin-code": sessionAdminCode }),
-        body: JSON.stringify({ action, code: sessionAdminCode, ...extra })
+        headers: fnHeaders({
+          "Authorization": `Bearer ${authSession.access_token}`,
+          "x-admin-auth": "jwt"
+        }),
+        body: JSON.stringify({ action, auth: "jwt", ...extra })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
@@ -1200,32 +1179,29 @@
     function updateLockoutUI() {
       const until = getLockUntil();
       const banner = document.getElementById("lockoutBanner");
-      const keys = document.querySelectorAll("#keypadGrid .key-btn");
+      const submitBtn = document.getElementById("authSubmitBtn");
       const remMs = until - Date.now();
       if (remMs > 0) {
         const sec = Math.ceil(remMs / 1000);
-        banner.textContent = `LOCKOUT ACTIEF — wacht ${sec}s na ${MAX_FAILS} foute pogingen.`;
-        keys.forEach(b => { b.disabled = true; });
+        banner.textContent = `LOCKOUT ACTIEF — wacht ${sec}s na ${MAX_FAILS} mislukte logins.`;
+        if (submitBtn) submitBtn.disabled = true;
       } else {
         banner.textContent = "";
-        keys.forEach(b => { b.disabled = busy; });
+        if (submitBtn) submitBtn.disabled = busy;
       }
-    }
-
-    function renderPinDisplay() {
-      const el = document.getElementById("pinDisplay");
-      el.textContent = pinBuffer.length ? "•".repeat(pinBuffer.length) : "••••••";
     }
 
     function syncAdminUI() {
       const tag = document.getElementById("modeTag");
       const loginBox = document.getElementById("loginBox");
       const adminBox = document.getElementById("adminBox");
-      if (isAdmin && sessionAdminCode) {
+      const badge = document.getElementById("authUserBadge");
+      if (isAdmin && authSession?.access_token) {
         tag.textContent = "ADMIN";
         tag.classList.remove("locked");
         loginBox.style.display = "none";
         adminBox.style.display = "block";
+        if (badge) badge.textContent = authSession.user?.email || "LVL-ADMIN";
         renderActionLogs();
       } else {
         tag.textContent = "ANON";
@@ -1247,7 +1223,7 @@
       ensureBgPlayback();
       if (tab === "admin") {
         updateLockoutUI();
-        if (isAdmin && sessionAdminCode) loadDossiers().catch(() => {});
+        if (isAdmin && authSession?.access_token) loadDossiers().catch(() => {});
       }
     }
 
@@ -1265,79 +1241,74 @@
       });
     });
 
-    document.getElementById("keypadGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-digit]");
-      if (!btn || isLockedOut() || busy || pinBuffer.length >= 12) return;
-      pinBuffer += btn.dataset.digit;
-      document.getElementById("loginErr").textContent = "";
-      renderPinDisplay();
-    });
-
-    document.getElementById("pinClearBtn").addEventListener("click", () => {
-      pinBuffer = "";
-      document.getElementById("loginErr").textContent = "";
-      renderPinDisplay();
-    });
-
-    document.getElementById("pinSubmitBtn").addEventListener("click", async () => {
+    document.getElementById("authLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       if (isLockedOut() || busy) return;
-      const code = pinBuffer.trim();
-      if (!code) {
-        document.getElementById("loginErr").textContent = "Voer eerst een code in.";
-        return;
-      }
+      const email = document.getElementById("authEmailInput").value.trim();
+      const password = document.getElementById("authPasswordInput").value;
+      if (!email || !password) return;
+
       busy = true;
       updateLockoutUI();
+      document.getElementById("loginErr").textContent = "";
       try {
-        const res = await verifyPin("login", code);
-        if (res.ok) {
-          sessionStorage.removeItem(SS_FAILS);
-          sessionStorage.removeItem(SS_LOCK_UNTIL);
-          sessionAdminCode = code;
-          isAdmin = true;
-          pinBuffer = "";
-          renderPinDisplay();
-          document.getElementById("loginErr").textContent = "";
-          syncAdminUI();
-          appendActionLog("ADMIN_LOGIN", "Keypad geverifieerd via verify-pin");
-          toast("ADMIN ONTGRENDELD");
-          await loadDossiers();
-        } else {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error || !data?.session?.access_token) {
           const fails = getFailCount() + 1;
           sessionStorage.setItem(SS_FAILS, String(fails));
-          pinBuffer = "";
-          renderPinDisplay();
-          const wrap = document.getElementById("keypadWrap");
-          wrap.classList.remove("shake");
-          void wrap.offsetWidth;
-          wrap.classList.add("shake");
+          const formEl = document.getElementById("authLoginForm");
+          formEl.classList.remove("shake");
+          void formEl.offsetWidth;
+          formEl.classList.add("shake");
           if (fails >= MAX_FAILS) {
             sessionStorage.setItem(SS_LOCK_UNTIL, String(Date.now() + LOCK_SECONDS * 1000));
             sessionStorage.setItem(SS_FAILS, "0");
-            document.getElementById("loginErr").textContent = `Te veel pogingen. ${LOCK_SECONDS}s lockout.`;
+            document.getElementById("loginErr").textContent = `Te veel mislukte logins. ${LOCK_SECONDS}s lockout.`;
           } else {
-            document.getElementById("loginErr").textContent = `ONGELDIGE SECURITY CODE (${fails}/${MAX_FAILS})`;
+            document.getElementById("loginErr").textContent = error?.message || `Authenticatie mislukt (${fails}/${MAX_FAILS})`;
           }
-          appendActionLog("ADMIN_LOGIN_FAIL", `Poging ${fails}/${MAX_FAILS}`, "WARN");
+          appendActionLog("AUTH_LOGIN_FAIL", `${email} (${fails}/${MAX_FAILS})`, "WARN");
+          return;
         }
+
+        sessionStorage.removeItem(SS_FAILS);
+        sessionStorage.removeItem(SS_LOCK_UNTIL);
+        authSession = data.session;
+        isAdmin = true;
+        document.getElementById("authPasswordInput").value = "";
+        syncAdminUI();
+        appendActionLog("AUTH_LOGIN", `Server-side sessie: ${data.session.user?.email || email}`);
+        toast("SERVER-SIDE AUTH ACTIEF");
+        await loadDossiers();
       } catch (err) {
-        document.getElementById("loginErr").textContent = err.message || "Verificatiefout";
+        document.getElementById("loginErr").textContent = err.message || "Authenticatie-fout";
       } finally {
         busy = false;
         updateLockoutUI();
       }
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      sessionAdminCode = "";
+    supabase.auth.onAuthStateChange((_event, session) => {
+      authSession = session || null;
+      isAdmin = Boolean(session?.access_token);
+      if (!isAdmin) {
+        cachedDossiers = [];
+        pendingDeleteId = "";
+      }
+      syncAdminUI();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try {
+        await supabase.auth.signOut();
+      } catch {}
+      authSession = null;
       isAdmin = false;
       cachedDossiers = [];
       pendingDeleteId = "";
-      pinBuffer = "";
-      renderPinDisplay();
-      appendActionLog("ADMIN_LOCK", "Sessie vergrendeld");
+      appendActionLog("AUTH_LOGOUT", "Server-side sessie beëindigd");
       syncAdminUI();
-      toast("VERGRENDELD");
+      toast("UITGELOGD");
     });
 
     document.getElementById("toggleNetBtn").addEventListener("click", () => {
@@ -1572,7 +1543,7 @@
         e.target.reset();
         fileChips.innerHTML = "";
         toast("Uitgebreid dossier opgeslagen: " + id);
-        if (isAdmin && sessionAdminCode) await loadDossiers();
+        if (isAdmin && authSession?.access_token) await loadDossiers();
       } catch (err) {
         toast(err.message || "Fout bij opslaan");
       } finally {
@@ -1581,7 +1552,7 @@
     });
 
     async function loadDossiers() {
-      if (!isAdmin || !sessionAdminCode) return;
+      if (!isAdmin || !authSession?.access_token) return;
       const data = await adminApi("list");
       cachedDossiers = Array.isArray(data.dossiers) ? data.dossiers : [];
       setKpis(cachedDossiers);
@@ -1800,7 +1771,7 @@
     document.getElementById("logWipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        const res = await verifyPin("log_wipe", document.getElementById("logWipeCodeInput").value.trim());
+        const res = await verifySlotCode("log_wipe", document.getElementById("logWipeCodeInput").value.trim());
         if (!res.ok) {
           document.getElementById("logWipeErr").textContent = "Ongeldige slot-code.";
           appendActionLog("LOG_WIPE_DENIED", "Ongeldige slot-code", "WARN");
@@ -1820,8 +1791,14 @@
       updateLockoutUI();
     }, 1000);
 
-    renderPinDisplay();
-    syncAdminUI();
+    (async () => {
+      const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      authSession = data?.session || null;
+      isAdmin = Boolean(authSession?.access_token);
+      syncAdminUI();
+      if (isAdmin) await loadDossiers().catch(() => {});
+    })();
+
     initHud3D();
     ensureBgPlayback();
   </script>
