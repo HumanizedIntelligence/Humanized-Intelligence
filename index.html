@@ -360,9 +360,10 @@
 
     const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
-    // SHA-256 van de numerieke keypad-code (standaard hieronder: 111900 -> pas aan voor productie)
+    // SHA-256 van de numerieke keypad-code (standaard: 111900)
     const SECURITY_PIN_SHA256 = "06b6a57a4959c03981be937b0156b26a261a24604952be2501a2a2d4c21599f4";
-    const WIPE_CODE = "z4z4z4";
+    // SHA-256 van het wipe-wachtwoord (standaard: z4z4z4)
+    const WIPE_CODE_SHA256 = "87300d542d41e27bc193632e078bc29d2e777b3da8b40f088463e653a074c457";
     const SS_KEY = "dm1119_keypad_auth_v1";
     const MAX_FILES = 5;
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -534,7 +535,8 @@
     document.getElementById("wipeCancelBtn").addEventListener("click", closeWipe);
     document.getElementById("wipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (wipeCodeInput.value.trim() !== WIPE_CODE) { wipeErr.textContent = "ONGELDIG WIPE-WACHTWOORD"; return; }
+      const digest = await sha256Text(wipeCodeInput.value.trim());
+      if (digest !== WIPE_CODE_SHA256) { wipeErr.textContent = "ONGELDIG WIPE-WACHTWOORD"; return; }
       const { error } = await supabase.from("dossiers").delete().neq("id", "");
       if (error) { wipeErr.textContent = error.message; return; }
       closeWipe(); toast("Alle dossiers gewist"); await loadDossiers();
