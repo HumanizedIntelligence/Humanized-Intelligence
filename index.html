@@ -44,7 +44,6 @@
       overflow-x: hidden;
     }
 
-    /* Subtiele CRT scanline overlay */
     body::after {
       content: "";
       position: fixed;
@@ -60,7 +59,6 @@
       opacity: 0.45;
     }
 
-    /* Optionele Three.js achtergrond-canvas */
     #hudCanvas {
       position: fixed;
       inset: 0;
@@ -267,13 +265,11 @@
     .toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + var(--safe-b) + 14px); transform: translateX(-50%); background: #0e1411; border: 1px solid var(--signal); color: var(--signal); font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 140; }
     .toast.show { opacity: 1; }
 
-    /* Respecteer reduced motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       #hudCanvas { display: none; }
     }
 
-    /* Netjes printen / PDF-export van dossiers + SHA-256 + audit-keten */
     @media print {
       body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; }
       body::after, #hudCanvas, .hdr, .strip, .uc-banner, .nav, .toast, .modal-backdrop, .btn-row, .video-frame { display: none !important; }
@@ -504,11 +500,8 @@
 
     const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
+    const VERIFY_PIN_URL = `${SUPABASE_URL}/functions/v1/verify-pin`;
     const VIDEO_SRC = "./briefing.mp4";
-    // SHA-256 van 111900
-    const SECURITY_PIN_SHA256 = "f9f8e887a7aa9283ebdf394037b019c530764a02142d4019692b3a930350351f";
-    // SHA-256 van z4z4z4
-    const WIPE_CODE_SHA256 = "87300d542d41e27bc193632e078bc29d2e777b3da8b40f088463e653a074c457";
 
     const SS_AUTH = "dm1119_keypad_auth_v1";
     const SS_FAILS = "dm1119_pin_fails_v1";
@@ -543,7 +536,6 @@
     };
     const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
-    /* Optionele Three.js tactische wireframe globe-achtergrond */
     let hudRaf = null;
     let hudRenderer = null;
     const hudCanvas = document.getElementById("hudCanvas");
@@ -601,7 +593,6 @@
       toggleHudBtn.classList.toggle("ok", hudEnabled);
       if (hudEnabled) {
         initHud3D();
-        if (hudRenderer && !hudRaf) initHud3D();
       } else if (hudRaf) {
         cancelAnimationFrame(hudRaf);
         hudRaf = null;
@@ -660,14 +651,28 @@
       }
     }
 
-    async function sha256Text(txt) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
     async function sha256File(file) {
       const buf = await file.arrayBuffer();
       const hash = await crypto.subtle.digest("SHA-256", buf);
       return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function verifyRemoteCode(mode, code) {
+      try {
+        const res = await fetch(VERIFY_PIN_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ mode, code })
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok && Boolean(data.ok), status: res.status, error: data.error || "" };
+      } catch {
+        return { ok: false, status: 0, error: "Network error" };
+      }
     }
 
     setInterval(() => {
@@ -742,11 +747,13 @@
     async function submitPin() {
       if (getLockRemainingSec() > 0) { syncLockoutUI(); return; }
       if (!pinBuffer) return;
-      const digest = await sha256Text(pinBuffer);
+      const candidate = pinBuffer;
       pinBuffer = "";
       updatePinDisplay();
+      loginErr.textContent = "VERIFIËREN...";
 
-      if (digest === SECURITY_PIN_SHA256) {
+      const check = await verifyRemoteCode("login", candidate);
+      if (check.ok) {
         sessionStorage.removeItem(SS_FAILS);
         sessionStorage.removeItem(SS_LOCK_UNTIL);
         isAdmin = true;
@@ -754,7 +761,7 @@
         loginErr.textContent = "";
         syncLockoutUI();
         toast("Keypad geaccepteerd");
-        await recordAction("KEYPAD_LOGIN_OK", "Admin ontgrendeld");
+        await recordAction("KEYPAD_LOGIN_OK", "Admin ontgrendeld (server-side)");
         await syncAuth();
       } else {
         keypadWrap.classList.remove("shake");
@@ -763,14 +770,14 @@
 
         const fails = Number(sessionStorage.getItem(SS_FAILS) || "0") + 1;
         sessionStorage.setItem(SS_FAILS, String(fails));
-        loginErr.textContent = "ONGELDIGE SECURITY CODE";
+        loginErr.textContent = check.status === 0 ? "NETWERKFOUT // VERIFY-PIN" : "ONGELDIGE SECURITY CODE";
         if (fails >= MAX_FAILS) {
           const until = Date.now() + LOCK_SECONDS * 1000;
           sessionStorage.setItem(SS_LOCK_UNTIL, String(until));
           sessionStorage.setItem(SS_FAILS, "0");
           await recordAction("KEYPAD_LOCKOUT", `${LOCK_SECONDS}s blokkade na ${MAX_FAILS} fouten`, "WARN");
         } else {
-          await recordAction("KEYPAD_LOGIN_FAIL", `Poging ${fails}/${MAX_FAILS}`, "ERR");
+          await recordAction("KEYPAD_LOGIN_FAIL", `Poging ${fails}/${MAX_FAILS} (${check.status})`, "ERR");
         }
         syncLockoutUI();
       }
@@ -905,10 +912,10 @@
     });
     document.getElementById("wipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const digest = await sha256Text(wipeCodeInput.value.trim());
-      if (digest !== WIPE_CODE_SHA256) {
-        wipeErr.textContent = "ONGELDIG WIPE-WACHTWOORD";
-        await recordAction("WIPE_AUTH_FAIL", "Ongeldige wipe-code", "ERR");
+      const check = await verifyRemoteCode("wipe", wipeCodeInput.value.trim());
+      if (!check.ok) {
+        wipeErr.textContent = check.status === 0 ? "NETWERKFOUT // VERIFY-PIN" : "ONGELDIG WIPE-WACHTWOORD";
+        await recordAction("WIPE_AUTH_FAIL", `Ongeldige wipe-code (${check.status})`, "ERR");
         return;
       }
       const { error } = await supabase.from("dossiers").delete().neq("id", "");
