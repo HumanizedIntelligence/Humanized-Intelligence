@@ -139,6 +139,7 @@
       border: 1px solid var(--border); border-left: 3px solid var(--olive);
       border-radius: 4px; padding: 16px; margin-bottom: 12px;
     }
+    .panel.video-only { padding: 0; border-left-width: 1px; border-color: var(--border-strong); overflow: hidden; }
     .panel.crit { border-left-color: var(--alert); }
     .panel.warn { border-left-color: var(--amber); }
     .panel-hdr {
@@ -153,10 +154,10 @@
 
     .video-frame {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
-      background: #050706; border: 1px solid var(--border-strong); border-radius: 3px;
-      overflow: hidden; margin-top: 8px;
+      background: #050706; border-radius: 3px;
+      overflow: hidden;
     }
-    .video-frame video { width: 100%; height: 100%; display: block; }
+    .video-frame video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -378,15 +379,10 @@
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-hdr"><span>BRIEFING // DIRECTE VIDEO</span><span>FEED-01</span></div>
-        <p class="muted">
-          Ingesloten briefing-video (<code>./briefing.mp4</code> naast <code>index.html</code> in de repository)[cite: 8].
-        </p>
+      <div class="panel video-only">
         <div class="video-frame" id="briefingFrame">
-          <video id="briefingVideo" controls playsinline preload="metadata" poster="">
+          <video id="briefingVideo" autoplay loop muted playsinline preload="auto" disablepictureinpicture>
             <source src="./briefing.mp4" type="video/mp4" />
-            Je browser ondersteunt geen HTML5-video.
           </video>
         </div>
       </div>
@@ -562,10 +558,20 @@
     let pendingDeleteId = "";
 
     const briefingVideo = document.getElementById("briefingVideo");
+    const ensureBriefingPlayback = () => {
+      if (!briefingVideo) return;
+      briefingVideo.muted = true;
+      briefingVideo.loop = true;
+      briefingVideo.play().catch(() => {});
+    };
     if (briefingVideo && VIDEO_SRC) {
       const sourceEl = briefingVideo.querySelector("source");
       if (sourceEl) sourceEl.src = VIDEO_SRC;
       briefingVideo.load();
+      briefingVideo.addEventListener("canplay", ensureBriefingPlayback, { once: true });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) ensureBriefingPlayback();
+      });
     }
 
     const toast = (m) => {
@@ -766,6 +772,7 @@
       document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${tab}`)?.classList.add("active");
       document.querySelector(`.nav button[data-tab="${tab}"]`)?.classList.add("active");
+      if (tab === "sitrep") ensureBriefingPlayback();
       if (tab === "admin") {
         updateLockoutUI();
         if (isAdmin && sessionAdminCode) loadDossiers().catch(() => {});
@@ -1221,6 +1228,7 @@
     renderPinDisplay();
     syncAdminUI();
     initHud3D();
+    ensureBriefingPlayback();
   </script>
 </body>
 </html>
