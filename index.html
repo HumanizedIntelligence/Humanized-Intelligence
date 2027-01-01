@@ -10,7 +10,6 @@
       --bg: #070908;
       --surface: #0e1210;
       --surface-2: #141a17;
-      --surface-3: #1b231f;
       --border: rgba(154, 174, 158, 0.16);
       --border-strong: rgba(110, 148, 114, 0.38);
       --text: #e3eae4;
@@ -33,13 +32,6 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      -webkit-user-select: none;
-      user-select: none;
-    }
-
-    input, textarea, select, [contenteditable="true"] {
-      -webkit-user-select: text;
-      user-select: text;
     }
 
     body {
@@ -52,55 +44,92 @@
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.5;
-      padding-bottom: calc(var(--tab-h) + 24px);
+      padding-bottom: calc(var(--tab-h) + 28px);
     }
 
     button, input, select, textarea { font: inherit; color: inherit; }
     a { color: inherit; text-decoration: none; }
 
-    /* Top Command Bar */
     .hdr {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       padding: 11px 14px;
       background: rgba(7, 9, 8, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-strong);
     }
+
     .hdr-left { display: flex; align-items: center; gap: 9px; }
     .beacon {
-      width: 8px; height: 8px; border-radius: 1px;
-      background: var(--signal); box-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
+      background: var(--signal);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
     }
-    .beacon.alert { background: var(--alert); box-shadow: 0 0 10px rgba(239, 68, 68, 0.7); }
+    .beacon.alert {
+      background: var(--alert);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+    }
     .callsign {
-      font-family: var(--mono); font-weight: 800; font-size: 0.86rem;
-      letter-spacing: 0.14em; text-transform: uppercase;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.86rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
     .callsign span { color: var(--olive); }
-    .hdr-right { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
 
     .tag {
-      font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em;
-      padding: 4px 8px; border-radius: 2px; text-transform: uppercase;
-      border: 1px solid var(--border-strong); background: var(--olive-dim); color: var(--signal);
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      background: var(--olive-dim);
+      color: var(--signal);
     }
     .tag.locked { border-color: rgba(239, 68, 68, 0.45); background: var(--alert-dim); color: #fca5a5; }
     .tag.warn { border-color: rgba(234, 179, 8, 0.45); background: var(--amber-dim); color: #fde047; }
 
-    /* Telemetry Strip */
     .strip {
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
       padding: 7px 14px;
       background: #0b0e0c;
       border-bottom: 1px solid var(--border);
-      font-family: var(--mono); font-size: 0.69rem; letter-spacing: 0.06em; color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
     .strip strong { color: var(--text); font-weight: 700; }
 
-    /* Under Construction Banner */
     .uc-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
       padding: 9px 14px;
       background:
         repeating-linear-gradient(
@@ -111,42 +140,50 @@
           rgba(7, 9, 8, 0.92) 20px
         );
       border-bottom: 1px solid rgba(234, 179, 8, 0.5);
-      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em;
+      font-family: var(--mono);
+      font-size: 0.72rem;
       color: #fde047;
     }
-    .uc-banner strong { color: #fef08a; }
     .uc-banner.hidden { display: none; }
 
     .wrap { max-width: 1020px; margin: 0 auto; padding: 14px 12px; }
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Panels */
     .panel {
-      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
+      border-left: 3px solid var(--olive);
       border-radius: 4px;
       padding: 16px;
       margin-bottom: 12px;
     }
-    .panel.tac { border-left: 3px solid var(--olive); }
-    .panel.crit { border-left: 3px solid var(--alert); }
+    .panel.crit { border-left-color: var(--alert); }
 
     .panel-hdr {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding-bottom: 9px; margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 9px;
+      margin-bottom: 12px;
       border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--signal);
     }
-    .panel-title {
-      font-family: var(--mono); font-size: 0.78rem; font-weight: 800;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--signal);
-    }
-    .panel-code { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 
     h1 {
-      font-family: var(--mono); font-size: clamp(1.35rem, 3.8vw, 1.95rem);
-      font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.12;
+      font-family: var(--mono);
+      font-size: clamp(1.3rem, 3.6vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.15;
     }
     .muted { color: var(--muted); font-size: 0.88rem; }
 
@@ -156,167 +193,178 @@
     @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
 
-    .stat {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 13px;
-    }
-    .stat .num { font-family: var(--mono); font-size: 1.38rem; font-weight: 800; color: var(--text); }
-    .stat .lbl { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 13px; }
+    .stat .num { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; }
+    .stat .lbl { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
 
-    /* Channels */
     .chan {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px;
-      padding: 13px; display: flex; flex-direction: column; gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .chan-role { font-family: var(--mono); font-size: 0.66rem; color: var(--olive); text-transform: uppercase; letter-spacing: 0.1em; }
-    .chan-id { font-family: var(--mono); font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .chan-role { font-family: var(--mono); font-size: 0.66rem; color: var(--olive); text-transform: uppercase; }
+    .chan-id { font-family: var(--mono); font-size: 1.12rem; font-weight: 800; }
 
-    /* Forms */
     .field { margin-bottom: 10px; }
     .field label {
-      display: block; font-family: var(--mono); font-size: 0.67rem;
-      color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
     }
     .input, select, textarea {
-      width: 100%; background: #080a09; border: 1px solid var(--border);
-      border-radius: 3px; padding: 10px 12px; min-height: 42px;
+      width: 100%;
+      background: #080a09;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 10px 12px;
+      min-height: 42px;
     }
     .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--signal); }
     textarea { min-height: 92px; resize: vertical; }
 
-    /* Upload Zone */
-    .upload-zone {
-      border: 1px dashed var(--border-strong);
-      background: #080b09;
-      border-radius: 3px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .upload-zone:hover { border-color: var(--signal); }
     .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .file-chip {
-      font-family: var(--mono); font-size: 0.68rem; color: var(--signal);
-      background: var(--signal-dim); border: 1px solid var(--border-strong);
-      border-radius: 2px; padding: 3px 7px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--signal);
+      background: var(--signal-dim);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 3px 7px;
     }
 
-    /* Attachments in Admin Panel */
-    .att-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
-    .att-card {
-      background: #080a09; border: 1px solid var(--border); border-radius: 3px;
-      padding: 6px; display: flex; flex-direction: column; gap: 5px; max-width: 150px;
-    }
-    .att-thumb {
-      width: 136px; height: 96px; object-fit: cover; border-radius: 2px; cursor: pointer;
-      border: 1px solid var(--border);
-    }
-    .att-name {
-      font-family: var(--mono); font-size: 0.64rem; color: var(--muted);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 136px;
-    }
-
-    /* Buttons */
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 13px; border-radius: 3px; border: 1px solid var(--border-strong);
-      background: var(--surface-2); font-family: var(--mono); font-size: 0.72rem;
-      font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-      cursor: pointer; min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      min-height: 38px;
     }
     .btn:hover { border-color: var(--signal); }
     .btn.pri { background: var(--olive); border-color: var(--olive); color: #070908; }
     .btn.crit { background: var(--alert-dim); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
     .btn.ok { background: var(--signal-dim); border-color: rgba(74, 222, 128, 0.45); color: var(--signal); }
     .btn.warn { background: var(--amber-dim); border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
-    .btn.sm { padding: 6px 9px; min-height: 32px; font-size: 0.68rem; }
+    .btn.sm { padding: 5px 9px; min-height: 31px; font-size: 0.68rem; }
 
-    /* Dossiers */
     .dossier {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-left: 3px solid var(--olive); border-radius: 3px;
-      padding: 12px; margin-bottom: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--olive);
+      border-radius: 3px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
     .dossier.p1 { border-left-color: var(--alert); }
     .dossier.p2 { border-left-color: var(--amber); }
-    .dossier-hdr { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
 
     .mono-box {
-      background: #060807; border: 1px solid var(--border); border-radius: 3px;
-      padding: 10px 12px; font-family: var(--mono); font-size: 0.75rem;
-      color: var(--signal); white-space: pre-wrap; word-break: break-word; margin-top: 8px;
+      background: #060807;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--signal);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 8px;
     }
 
-    .sop label {
-      display: flex; align-items: flex-start; gap: 9px; padding: 8px 0;
-      border-bottom: 1px solid rgba(154, 174, 158, 0.08); font-size: 0.88rem; cursor: pointer;
-    }
-    .sop label:last-child { border-bottom: none; }
-    .sop input { margin-top: 3px; accent-color: var(--signal); }
-
-    /* Modals */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 120;
-      background: rgba(5, 7, 6, 0.9); backdrop-filter: blur(6px);
-      align-items: center; justify-content: center; padding: 18px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 7, 6, 0.9);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
     }
     .modal-backdrop.open { display: flex; }
 
-    /* Bottom Navigation */
     .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-      height: var(--tab-h); background: rgba(7, 9, 8, 0.97);
-      backdrop-filter: blur(12px); border-top: 1px solid var(--border-strong);
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      height: var(--tab-h);
+      background: rgba(7, 9, 8, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 6px;
     }
     .nav button {
-      background: transparent; border: 1px solid transparent; border-radius: 3px;
-      color: var(--muted); font-family: var(--mono); font-size: 0.67rem;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       cursor: pointer;
     }
     .nav button.active {
-      background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700;
+      background: var(--olive-dim);
+      border-color: var(--border-strong);
+      color: var(--signal);
+      font-weight: 700;
     }
 
     .toast {
-      position: fixed; left: 50%; bottom: calc(var(--tab-h) + 14px); transform: translateX(-50%);
-      background: #0e1411; border: 1px solid var(--signal); color: var(--signal);
-      font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px;
-      opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 140;
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tab-h) + 14px);
+      transform: translateX(-50%);
+      background: #0e1411;
+      border: 1px solid var(--signal);
+      color: var(--signal);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 8px 14px;
+      border-radius: 3px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      z-index: 140;
     }
     .toast.show { opacity: 1; }
-
-    /* DevTools Lock */
-    #dtOverlay {
-      display: none; position: fixed; inset: 0; z-index: 9999;
-      background: #050706; align-items: center; justify-content: center; text-align: center; padding: 24px;
-    }
-    #dtOverlay.active { display: flex; }
   </style>
 </head>
 <body>
-  <div id="dtOverlay">
-    <div class="panel crit" style="max-width:420px;">
-      <div class="panel-hdr">
-        <span class="panel-title" style="color:#fca5a5;">LOCK // INSPECTIE GEDETECTEERD</span>
-        <span class="panel-code">SEC-04</span>
-      </div>
-      <p class="muted" style="margin-bottom:12px;">Developer tools zijn geblokkeerd. Sluit het inspectievenster om de sessie te hervatten.</p>
-      <button class="btn crit" id="dtRetryBtn" type="button">Hercontroleer</button>
-    </div>
-  </div>
-
-  <!-- Extra Wipe Auth Modal -->
   <div class="modal-backdrop" id="wipeModal" role="dialog" aria-modal="true" aria-labelledby="wipeTitle">
     <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
       <div class="panel-hdr">
-        <span class="panel-title" id="wipeTitle" style="color:#fca5a5;">PURGE // DUBBELE AUTORISATIE</span>
-        <span class="panel-code">AUTH-2</span>
+        <span id="wipeTitle" style="color:#fca5a5;">PURGE // DUBBELE AUTORISATIE</span>
+        <span>AUTH-2</span>
       </div>
       <p class="muted" style="margin-bottom:12px;">
-        Alle dossiers permanent wissen vereist een apart wipe-wachtwoord.
+        Alle dossiers permanent wissen vereist het wipe-wachtwoord.
       </p>
       <form id="wipeForm">
         <div class="field">
@@ -332,16 +380,6 @@
     </div>
   </div>
 
-  <!-- Image Preview Modal -->
-  <div class="modal-backdrop" id="imgModal">
-    <div class="panel" style="max-width:92vw; max-height:92vh; padding:10px; margin:0;">
-      <img id="imgModalPic" src="" alt="Bijlage" style="max-width:86vw; max-height:76vh; display:block; border-radius:2px;" />
-      <div class="btn-row" style="justify-content:flex-end; margin-top:8px;">
-        <button class="btn sm" id="imgModalClose" type="button">Sluit</button>
-      </div>
-    </div>
-  </div>
-
   <header class="hdr">
     <div class="hdr-left">
       <span class="beacon" id="beaconDot"></span>
@@ -349,7 +387,7 @@
     </div>
     <div class="hdr-right">
       <span id="utcClock">00:00:00 UTC</span>
-      <span class="tag locked" id="modeTag">RESTRICTED</span>
+      <span class="tag locked" id="modeTag">ANON</span>
     </div>
   </header>
 
@@ -360,26 +398,21 @@
   </div>
 
   <div class="uc-banner" id="ucBanner" role="status">
-    <div><strong>UNDER CONSTRUCTION //</strong> Deze omgeving is nog in actieve opbouw. Sommige functies worden doorlopend bijgewerkt.</div>
+    <span><strong>UNDER CONSTRUCTION //</strong> Actieve uitrol met Supabase Auth, RLS &amp; private evidence storage.</span>
     <span class="tag warn">BUILD IN PROGRESS</span>
   </div>
 
   <main class="wrap">
-    <!-- SITREP / HUB -->
     <section id="view-sitrep" class="view active">
-      <div class="panel tac">
-        <div class="panel-hdr">
-          <span class="panel-title">SITREP // COMMAND HUB</span>
-          <span class="panel-code">DOC-1119</span>
-        </div>
+      <div class="panel">
+        <div class="panel-hdr"><span>SITREP // COMMAND HUB</span><span>DOC-1119</span></div>
         <h1>MELDINGEN INTAKE &amp; ONDERZOEK</h1>
         <p class="muted" style="margin-top:6px;">
-          Operationeel meldpunt van Deadly Minds 1119. Alle ingediende signalen, foto’s en bestanden worden gelogd en beoordeeld via het afgeschermde Admin Panel.
+          Meldingen en bewijsbestanden worden direct op Supabase opgeslagen met automatische SHA-256 hashing. Alleen geautoriseerde admins kunnen dossiers inzien.
         </p>
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Nieuwe Melding</button>
-          <button class="btn" data-go="intel">SOP &amp; Verificatie</button>
-          <button class="btn crit" data-go="admin">Admin Panel</button>
+          <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
       </div>
 
@@ -394,52 +427,28 @@
         <div class="chan">
           <span class="chan-role">Primary Broadcast Channel</span>
           <div class="chan-id">@deadlymind1119</div>
-          <div class="muted" style="font-size:0.82rem;">Hoofdkanaal voor dossiers, waarschuwingen en meldingen.</div>
           <div class="btn-row" style="margin-top:2px;">
-            <a class="btn sm pri" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener">TikTok Kanaal</a>
+            <a class="btn sm pri" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener">Open TikTok</a>
             <button class="btn sm" type="button" data-copy="@deadlymind1119">Kopieer</button>
           </div>
         </div>
         <div class="chan">
           <span class="chan-role">Secondary Dispatch Channel</span>
           <div class="chan-id">@mlvnbofficial</div>
-          <div class="muted" style="font-size:0.82rem;">Broadcast-updates, statusberichten en back-up bereik.</div>
           <div class="btn-row" style="margin-top:2px;">
-            <a class="btn sm" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener">TikTok Kanaal</a>
+            <a class="btn sm" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener">Open TikTok</a>
             <button class="btn sm" type="button" data-copy="@mlvnbofficial">Kopieer</button>
           </div>
         </div>
       </div>
-
-      <div class="panel" style="margin-top:12px;">
-        <div class="panel-hdr">
-          <span class="panel-title">TRANSMISSIE // REFERENTIE</span>
-          <span class="panel-code">URL-SYNC</span>
-        </div>
-        <div class="mono-box" id="hubRefBox">https://humanizedintelligence.github.io/Humanized-Intelligence</div>
-        <div class="btn-row">
-          <button class="btn sm ok" id="copyRefBtn" type="button">Kopieer Endpoint</button>
-          <button class="btn sm" id="copyDispatchBtn" type="button">Kopieer Dispatch-Regel</button>
-        </div>
-      </div>
     </section>
 
-    <!-- INTAKE -->
     <section id="view-intake" class="view">
-      <div class="panel tac">
-        <div class="panel-hdr">
-          <span class="panel-title">INTAKE // MELDING INDIENEN</span>
-          <span class="panel-code">FORM-01</span>
-        </div>
-        <p class="muted" style="margin-bottom:12px;">
-          Lever uitsluitend verifieerbare gegevens aan. Dossierinzage, bijlagen en beheer zijn beperkt tot geautoriseerde toegang.
-        </p>
+      <div class="panel">
+        <div class="panel-hdr"><span>INTAKE // MELDING INDIENEN</span><span>FORM-02</span></div>
         <form id="intakeForm">
           <div class="row-2">
-            <div class="field">
-              <label for="fHandle">Doel / Handle</label>
-              <input class="input" id="fHandle" required placeholder="@account" />
-            </div>
+            <div class="field"><label for="fHandle">Doel / Handle</label><input class="input" id="fHandle" required placeholder="@account" /></div>
             <div class="field">
               <label for="fPlatform">Platform</label>
               <select id="fPlatform">
@@ -449,131 +458,54 @@
             </div>
           </div>
           <div class="row-2">
-            <div class="field">
-              <label for="fType">Classificatie</label>
-              <select id="fType">
-                <option>Impersonatie</option>
-                <option>Phishing / Fraude</option>
-                <option>Dreiging / Intimidatie</option>
-                <option>Ongewenst Contact</option>
-                <option>Overig Signaal</option>
-              </select>
-            </div>
+            <div class="field"><label for="fCategory">Categorie</label><input class="input" id="fCategory" value="Signaal" /></div>
             <div class="field">
               <label for="fPrio">Prioriteit</label>
-              <select id="fPrio">
-                <option value="P1">P1 — Kritiek</option>
-                <option value="P2" selected>P2 — Verhoogd</option>
-                <option value="P3">P3 — Standaard</option>
-              </select>
+              <select id="fPrio"><option value="P1">P1 — Kritiek</option><option value="P2" selected>P2 — Verhoogd</option><option value="P3">P3 — Standaard</option></select>
             </div>
           </div>
           <div class="row-2">
-            <div class="field">
-              <label for="fUrl">Bron-URL (optioneel)</label>
-              <input class="input" id="fUrl" placeholder="https://..." />
-            </div>
-            <div class="field">
-              <label for="fHash">Bewijs-ID / Hash (optioneel)</label>
-              <input class="input" id="fHash" placeholder="SHA-256 of bestandsref" />
-            </div>
+            <div class="field"><label for="fUrl">Bron-URL (optioneel)</label><input class="input" id="fUrl" placeholder="https://..." /></div>
+            <div class="field"><label for="fEvidenceRef">Bewijsreferentie (optioneel)</label><input class="input" id="fEvidenceRef" placeholder="bijv. datum / case-id" /></div>
           </div>
           <div class="field">
-            <label for="fFiles">Foto’s / Bestanden uploaden (max. 5 stuks, max. 2 MB per stuk)</label>
-            <label class="upload-zone" for="fFiles">
-              <div style="font-family:var(--mono); font-size:0.75rem; color:var(--signal);">+ SELECTEER FOTO’S OF BESTANDEN</div>
-              <div class="muted" style="font-size:0.74rem; margin-top:3px;">JPG, PNG, WEBP, PDF, TXT, etc.</div>
-              <input id="fFiles" type="file" multiple accept="image/*,.pdf,.txt,.csv,.json,.doc,.docx" hidden />
-            </label>
+            <label for="fFiles">Foto’s / Bestanden (max. 5, max. 5 MB/stuk)</label>
+            <input class="input" id="fFiles" type="file" multiple accept="image/*,.pdf,.txt,.csv,.json" />
             <div class="file-chips" id="fileChips"></div>
           </div>
-          <div class="field">
-            <label for="fNotes">Feitelijke Samenvatting</label>
-            <textarea id="fNotes" required placeholder="Tijdstip, interactie, context en beschikbare bewijsstukken..."></textarea>
-          </div>
-          <button class="btn pri" type="submit" style="width:100%;">Registreer Melding</button>
+          <div class="field"><label for="fNotes">Samenvatting</label><textarea id="fNotes" required placeholder="Feitelijke omschrijving..."></textarea></div>
+          <button class="btn pri" type="submit" style="width:100%;">Verstuur naar Command</button>
         </form>
         <div class="mono-box" id="receiptBox" style="display:none;"></div>
       </div>
     </section>
 
-    <!-- SOP & VERIFICATION -->
-    <section id="view-intel" class="view">
-      <div class="grid-2">
-        <div class="panel tac">
-          <div class="panel-hdr">
-            <span class="panel-title">SOP // BEWIJSSTANDAARD</span>
-            <span class="panel-code">CHK-1119</span>
-          </div>
-          <div class="sop" id="sopList">
-            <label><input type="checkbox" data-sop="1" /><span>Volledige profiel-URL en handle vastgelegd zonder bijsnijden.</span></label>
-            <label><input type="checkbox" data-sop="2" /><span>Datum, tijdzone en berichtvolgorde aantoonbaar intact.</span></label>
-            <label><input type="checkbox" data-sop="3" /><span>Geen eigen privégegevens of onbevestigde claims opgenomen.</span></label>
-            <label><input type="checkbox" data-sop="4" /><span>Dossiernummer gekoppeld aan interne intake-registratie.</span></label>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-hdr">
-            <span class="panel-title">CRYPTO // SHA-256 CHECKSUM</span>
-            <span class="panel-code">LOCAL</span>
-          </div>
-          <div class="field">
-            <label for="sumInput">Tekst of referentie</label>
-            <input class="input" id="sumInput" placeholder="Voer tekst of bestandsnaam in..." />
-          </div>
-          <div class="btn-row" style="margin-top:0;">
-            <button class="btn ok" id="calcSumBtn" type="button">Bereken Hash</button>
-            <button class="btn" id="copySumBtn" type="button">Kopieer</button>
-          </div>
-          <div class="mono-box" id="sumOut">Geen checksum berekend.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ADMIN PANEL -->
     <section id="view-admin" class="view">
-      <div id="adminLock" class="panel crit" style="text-align:center;">
-        <div class="panel-hdr" style="justify-content:center;">
-          <span class="panel-title" style="color:#fca5a5;">AUTH // ADMIN PANEL VERGRENDELD</span>
-        </div>
-        <p class="muted" style="margin-bottom:12px;">Geautoriseerde toegangscode vereist voor dossierbeheer.</p>
-        <form id="unlockForm" style="max-width:290px; margin:0 auto;">
-          <input class="input" id="codeInput" type="password" autocomplete="off" required placeholder="Toegangscode" style="margin-bottom:10px; text-align:center;" />
-          <button class="btn crit" type="submit" style="width:100%;">Ontgrendel</button>
+      <div id="loginBox" class="panel crit">
+        <div class="panel-hdr"><span>AUTH // ADMIN LOGIN</span><span>SUPABASE</span></div>
+        <form id="loginForm">
+          <div class="field"><label for="admEmail">E-mail</label><input class="input" id="admEmail" type="email" required placeholder="erik1234hoffman@gmail.com" /></div>
+          <div class="field"><label for="admPass">Wachtwoord</label><input class="input" id="admPass" type="password" required /></div>
+          <button class="btn crit" type="submit" style="width:100%;">Inloggen</button>
         </form>
-        <div id="codeErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-top:8px;"></div>
+        <div id="loginErr" class="muted" style="color:#fca5a5; margin-top:8px;"></div>
       </div>
 
-      <div id="adminPanel" style="display:none;">
-        <div class="panel tac">
-          <div class="panel-hdr">
-            <span class="panel-title">ADMIN PANEL // ACTIEVE SESSIE</span>
-            <span class="panel-code">LVL-ADMIN</span>
-          </div>
+      <div id="adminBox" style="display:none;">
+        <div class="panel">
+          <div class="panel-hdr"><span>ADMIN // LIVE REGISTER</span><span id="admUser"></span></div>
           <div class="btn-row" style="margin-top:0;">
-            <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel Status</button>
+            <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel Netstatus</button>
             <button class="btn sm warn" id="toggleUcBtn" type="button">Wissel Under Construction</button>
-            <button class="btn sm" id="exportBtn" type="button">Export JSON</button>
-            <label class="btn sm" style="cursor:pointer;">
-              Import JSON
-              <input id="importFile" type="file" accept="application/json" hidden />
-            </label>
-            <button class="btn sm crit" id="clearBtn" type="button">Wis Alles (🔒)</button>
-            <button class="btn sm" id="lockBtn" type="button">Vergrendel</button>
+            <button class="btn sm ok" id="refreshBtn" type="button">Ververs</button>
+            <button class="btn sm crit" id="clearAllBtn" type="button">Wis Alles (🔒)</button>
+            <button class="btn sm" id="logoutBtn" type="button">Uitloggen</button>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-hdr">
-            <span class="panel-title">DOSSIERS (<span id="dossierCount">0</span>)</span>
-            <span class="panel-code">REGISTRY</span>
-          </div>
           <div class="row-2">
-            <div class="field">
-              <label for="admSearch">Zoeken</label>
-              <input class="input" id="admSearch" placeholder="DM-ID, @handle, trefwoord..." />
-            </div>
+            <div class="field"><label for="admSearch">Zoeken</label><input class="input" id="admSearch" placeholder="DM-ID, @handle, tekst..." /></div>
             <div class="field">
               <label for="admFilter">Filter</label>
               <select id="admFilter">
@@ -592,95 +524,59 @@
   </main>
 
   <nav class="nav">
-    <button class="active" data-tab="sitrep"><span>SITREP</span></button>
-    <button data-tab="intake"><span>INTAKE</span></button>
-    <button data-tab="intel"><span>SOP</span></button>
-    <button data-tab="admin"><span>ADMIN</span></button>
+    <button class="active" data-tab="sitrep">SITREP</button>
+    <button data-tab="intake">INTAKE</button>
+    <button data-tab="admin">ADMIN</button>
   </nav>
 
   <div class="toast" id="toast">OK</div>
 
-  <script>
-    const LS_DOSSIERS = "dm1119_tac_dossiers_v1";
-    const LS_SOP = "dm1119_tac_sop_v1";
-    const LS_NET = "dm1119_tac_net_v1";
-    const LS_UC = "dm1119_tac_uc_v1";
-    const SS_ADMIN = "dm1119_tac_admin_v1";
-    const ADMIN_HASH = "e62b54fd4e9b644a38d025852f8c2da1df0fc14380ba6e5884a70c510a291401";
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
     const WIPE_CODE = "z4z4z4";
-    const ENDPOINT = "https://humanizedintelligence.github.io/Humanized-Intelligence";
     const MAX_FILES = 5;
-    const MAX_FILE_BYTES = 2 * 1024 * 1024;
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-    let unlocked = sessionStorage.getItem(SS_ADMIN) === "1";
-    let netActive = localStorage.getItem(LS_NET) === "1";
-    let ucActive = localStorage.getItem(LS_UC) !== "0"; // standaard AAN
-    let pendingAttachments = [];
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentUser = null;
+    let cachedDossiers = [];
+    let netActive = false;
+    let ucActive = true;
 
-    function toast(msg) {
+    const toast = (m) => {
       const el = document.getElementById("toast");
-      el.textContent = msg;
+      el.textContent = m;
       el.classList.add("show");
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove("show"), 2000);
+      window._t = setTimeout(() => el.classList.remove("show"), 2200);
+    };
+
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    async function sha256File(file) {
+      const buf = await file.arrayBuffer();
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    function esc(s = "") {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
+    setInterval(() => {
+      document.getElementById("utcClock").textContent = new Date().toISOString().slice(11, 19) + " UTC";
+    }, 1000);
 
-    function fmtSize(bytes) {
-      if (bytes < 1024) return bytes + " B";
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-    }
-
-    async function sha256(txt) {
-      if (window.crypto && window.crypto.subtle) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      let h = 0x811c9dc5;
-      for (let i = 0; i < txt.length; i++) {
-        h ^= txt.charCodeAt(i);
-        h = Math.imul(h, 0x01000193);
-      }
-      return (h >>> 0).toString(16).padStart(8, "0");
-    }
-
-    function loadDossiers() {
-      try { return JSON.parse(localStorage.getItem(LS_DOSSIERS) || "[]"); } catch { return []; }
-    }
-    function saveDossiers(list) {
-      try {
-        localStorage.setItem(LS_DOSSIERS, JSON.stringify(list));
-        return true;
-      } catch {
-        toast("Opslag vol (verwijder oude bijlagen of exporteer JSON)");
-        return false;
-      }
-    }
-
-    function updateNetUI() {
+    function syncConfigUI() {
       document.getElementById("netState").textContent = netActive ? "ACTIVE" : "STANDBY";
       document.getElementById("beaconDot").classList.toggle("alert", netActive);
-    }
-    function updateUcUI() {
       document.getElementById("ucBanner").classList.toggle("hidden", !ucActive);
     }
-    setInterval(() => {
-      const now = new Date();
-      document.getElementById("utcClock").textContent = now.toISOString().slice(11, 19) + " UTC";
-    }, 1000);
-    updateNetUI();
-    updateUcUI();
 
     function setTab(name) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
       document.getElementById("view-" + name)?.classList.add("active");
       document.querySelector(`.nav button[data-tab="${name}"]`)?.classList.add("active");
-      render();
     }
     document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.go)));
@@ -692,384 +588,274 @@
       });
     });
 
-    document.getElementById("copyRefBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(ENDPOINT);
-      toast("Endpoint gekopieerd");
-    });
-    document.getElementById("copyDispatchBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(`TAC-1119 // Meld via ${ENDPOINT} — @deadlymind1119 / @mlvnbofficial`);
-      toast("Dispatch gekopieerd");
-    });
-
-    // SOP persistence
-    (() => {
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(LS_SOP) || "{}"); } catch {}
-      document.querySelectorAll("#sopList input[type=checkbox]").forEach(cb => {
-        cb.checked = Boolean(saved[cb.dataset.sop]);
-        cb.addEventListener("change", () => {
-          saved[cb.dataset.sop] = cb.checked;
-          localStorage.setItem(LS_SOP, JSON.stringify(saved));
-          toast("SOP opgeslagen");
-        });
-      });
-    })();
-
-    // SHA-256 tool
-    document.getElementById("calcSumBtn").addEventListener("click", async () => {
-      const val = document.getElementById("sumInput").value;
-      document.getElementById("sumOut").textContent = await sha256(val);
-      toast("Checksum berekend");
-    });
-    document.getElementById("copySumBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(document.getElementById("sumOut").textContent);
-      toast("Checksum gekopieerd");
-    });
-
-    // File upload handling
-    const fileInput = document.getElementById("fFiles");
+    const fFiles = document.getElementById("fFiles");
     const fileChips = document.getElementById("fileChips");
+    fFiles.addEventListener("change", () => {
+      const list = Array.from(fFiles.files || []).slice(0, MAX_FILES);
+      fileChips.innerHTML = list.map(f => `<span class="file-chip">${esc(f.name)} (${(f.size / 1024).toFixed(0)} KB)</span>`).join("");
+    });
 
-    function readAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result || ""));
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
+    async function loadConfig() {
+      const { data } = await supabase
+        .from("site_config")
+        .select("net_active, under_construction")
+        .eq("id", 1)
+        .single();
+      if (data) {
+        netActive = Boolean(data.net_active);
+        ucActive = Boolean(data.under_construction);
+        syncConfigUI();
+      }
     }
 
-    function renderFileChips() {
-      fileChips.innerHTML = pendingAttachments.map((a, i) => `
-        <span class="file-chip">
-          ${esc(a.name)} (${fmtSize(a.size)})
-          <button type="button" data-rm-file="${i}" style="background:none;border:none;color:#fca5a5;cursor:pointer;margin-left:4px;">×</button>
-        </span>
-      `).join("");
-      fileChips.querySelectorAll("[data-rm-file]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          pendingAttachments.splice(Number(btn.dataset.rmFile), 1);
-          renderFileChips();
-        });
-      });
-    }
+    document.getElementById("intakeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = "DM-" + Date.now().toString(36).toUpperCase();
+      const files = Array.from(fFiles.files || []).slice(0, MAX_FILES);
+      const attachments = [];
 
-    fileInput.addEventListener("change", async () => {
-      const chosen = Array.from(fileInput.files || []);
-      for (const f of chosen) {
-        if (pendingAttachments.length >= MAX_FILES) {
-          toast(`Max. ${MAX_FILES} bestanden per melding`);
-          break;
-        }
+      for (const f of files) {
         if (f.size > MAX_FILE_BYTES) {
-          toast(`${f.name} is groter dan 2 MB`);
+          toast(`${f.name} > 5 MB overgeslagen`);
           continue;
         }
-        try {
-          const dataUrl = await readAsDataURL(f);
-          pendingAttachments.push({
-            name: f.name,
-            type: f.type || "application/octet-stream",
-            size: f.size,
-            dataUrl
-          });
-        } catch {
-          toast(`Kon ${f.name} niet lezen`);
+        const sha256 = await sha256File(f);
+        const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `${id}/${Date.now()}-${safeName}`;
+        const { error } = await supabase.storage.from("evidence").upload(path, f, { upsert: false });
+        if (error) {
+          toast(`Upload mislukt: ${f.name}`);
+          continue;
         }
+        attachments.push({ name: f.name, path, type: f.type, size: f.size, sha256 });
       }
-      fileInput.value = "";
-      renderFileChips();
-    });
 
-    // Intake submit
-    document.getElementById("intakeForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const list = loadDossiers();
-      const ref = "DM-" + Date.now().toString(36).toUpperCase();
-      list.unshift({
-        id: ref,
+      const payload = {
+        id,
         handle: document.getElementById("fHandle").value.trim(),
         platform: document.getElementById("fPlatform").value,
-        type: document.getElementById("fType").value,
+        category: document.getElementById("fCategory").value.trim() || "Signaal",
         prio: document.getElementById("fPrio").value,
-        url: document.getElementById("fUrl").value.trim(),
-        hash: document.getElementById("fHash").value.trim(),
+        url: document.getElementById("fUrl").value.trim() || null,
+        evidence_ref: document.getElementById("fEvidenceRef").value.trim() || null,
         notes: document.getElementById("fNotes").value.trim(),
-        attachments: pendingAttachments.slice(),
         status: "NIEUW",
-        created: new Date().toLocaleString("nl-NL")
-      });
-      if (!saveDossiers(list)) return;
-      const countAtt = pendingAttachments.length;
-      pendingAttachments = [];
-      renderFileChips();
-      e.target.reset();
+        attachments,
+        audit_log: [{ at: new Date().toISOString(), action: "CREATED" }]
+      };
+
+      const { error } = await supabase.from("dossiers").insert(payload);
       const box = document.getElementById("receiptBox");
       box.style.display = "block";
-      box.textContent = `REGISTRATIE VOLTOOID // REF: ${ref}${countAtt ? ` // BIJLAGEN: ${countAtt}` : ""}`;
-      toast("Dossier geregistreerd");
-      render();
-    });
-
-    // Image modal
-    const imgModal = document.getElementById("imgModal");
-    const imgModalPic = document.getElementById("imgModalPic");
-    document.getElementById("imgModalClose").addEventListener("click", () => imgModal.classList.remove("open"));
-    imgModal.addEventListener("click", e => { if (e.target === imgModal) imgModal.classList.remove("open"); });
-
-    // Admin auth
-    document.getElementById("unlockForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const val = document.getElementById("codeInput").value.trim();
-      const hash = await sha256(val);
-      const err = document.getElementById("codeErr");
-      if (hash === ADMIN_HASH || val === "z3z3z3") {
-        unlocked = true;
-        sessionStorage.setItem(SS_ADMIN, "1");
-        document.getElementById("codeInput").value = "";
-        err.textContent = "";
-        toast("Admin Panel ontgrendeld");
-        render();
-      } else {
-        err.textContent = "TOEGANG GEWEIGERD";
+      if (error) {
+        box.textContent = "FOUT: " + error.message;
+        return;
       }
+      e.target.reset();
+      fileChips.innerHTML = "";
+      box.textContent = `ONTVANGEN // REF: ${id} // BIJLAGEN: ${attachments.length}`;
+      toast("Melding geregistreerd");
+      if (currentUser) await loadDossiers();
     });
 
-    document.getElementById("lockBtn").addEventListener("click", () => {
-      unlocked = false;
-      sessionStorage.removeItem(SS_ADMIN);
-      toast("Admin Panel vergrendeld");
-      render();
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: document.getElementById("admEmail").value.trim(),
+        password: document.getElementById("admPass").value
+      });
+      document.getElementById("loginErr").textContent = error ? error.message : "";
+      await syncAuth();
     });
 
-    document.getElementById("toggleNetBtn").addEventListener("click", () => {
-      netActive = !netActive;
-      localStorage.setItem(LS_NET, netActive ? "1" : "0");
-      updateNetUI();
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      await syncAuth();
+    });
+
+    document.getElementById("toggleNetBtn").addEventListener("click", async () => {
+      const next = !netActive;
+      const { error } = await supabase.from("site_config").update({ net_active: next, updated_at: new Date().toISOString() }).eq("id", 1);
+      if (error) return toast(error.message);
+      netActive = next;
+      syncConfigUI();
       toast("Netstatus: " + (netActive ? "ACTIVE" : "STANDBY"));
     });
 
-    document.getElementById("toggleUcBtn").addEventListener("click", () => {
-      ucActive = !ucActive;
-      localStorage.setItem(LS_UC, ucActive ? "1" : "0");
-      updateUcUI();
+    document.getElementById("toggleUcBtn").addEventListener("click", async () => {
+      const next = !ucActive;
+      const { error } = await supabase.from("site_config").update({ under_construction: next, updated_at: new Date().toISOString() }).eq("id", 1);
+      if (error) return toast(error.message);
+      ucActive = next;
+      syncConfigUI();
       toast("Under Construction: " + (ucActive ? "AAN" : "UIT"));
     });
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      if (!unlocked) return;
-      const blob = new Blob([JSON.stringify(loadDossiers(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "dm1119-dossiers.json";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-
-    document.getElementById("importFile").addEventListener("change", e => {
-      if (!unlocked) return;
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const data = JSON.parse(String(r.result || "[]"));
-          if (!Array.isArray(data)) throw new Error();
-          saveDossiers(data);
-          toast("JSON geïmporteerd");
-          render();
-        } catch {
-          toast("Ongeldig JSON-bestand");
-        }
-      };
-      r.readAsText(f);
-    });
-
-    // Extra wipe password flow (z4z4z4)
     const wipeModal = document.getElementById("wipeModal");
     const wipeCodeInput = document.getElementById("wipeCodeInput");
     const wipeErr = document.getElementById("wipeErr");
+    const closeWipe = () => { wipeModal.classList.remove("open"); wipeErr.textContent = ""; wipeCodeInput.value = ""; };
 
-    function openWipeModal() {
-      if (!unlocked) return;
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      if (!currentUser) return;
       wipeErr.textContent = "";
       wipeCodeInput.value = "";
       wipeModal.classList.add("open");
       wipeCodeInput.focus();
-    }
-    function closeWipeModal() {
-      wipeModal.classList.remove("open");
-      wipeErr.textContent = "";
-      wipeCodeInput.value = "";
-    }
+    });
+    document.getElementById("wipeCancelBtn").addEventListener("click", closeWipe);
+    wipeModal.addEventListener("click", (e) => { if (e.target === wipeModal) closeWipe(); });
 
-    document.getElementById("clearBtn").addEventListener("click", openWipeModal);
-    document.getElementById("wipeCancelBtn").addEventListener("click", closeWipeModal);
-    wipeModal.addEventListener("click", e => { if (e.target === wipeModal) closeWipeModal(); });
-
-    document.getElementById("wipeForm").addEventListener("submit", e => {
+    document.getElementById("wipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!unlocked) return;
+      if (!currentUser) return;
       if (wipeCodeInput.value.trim() !== WIPE_CODE) {
         wipeErr.textContent = "ONGELDIG WIPE-WACHTWOORD";
         return;
       }
-      saveDossiers([]);
-      closeWipeModal();
-      toast("Register permanent gewist");
-      render();
-    });
-
-    document.getElementById("admSearch").addEventListener("input", render);
-    document.getElementById("admFilter").addEventListener("change", render);
-
-    function renderAttachments(atts = []) {
-      if (!atts.length) return "";
-      return `
-        <div class="att-grid">
-          ${atts.map(a => {
-            const isImg = String(a.type || "").startsWith("image/");
-            return `
-              <div class="att-card">
-                ${isImg ? `<img class="att-thumb" src="${a.dataUrl}" alt="${esc(a.name)}" data-preview-src="${esc(a.dataUrl)}" />` : `<div style="height:96px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.72rem;color:var(--olive);border:1px solid var(--border);">FILE</div>`}
-                <div class="att-name" title="${esc(a.name)}">${esc(a.name)}</div>
-                <a class="btn sm ok" href="${a.dataUrl}" download="${esc(a.name)}">Download</a>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
-    }
-
-    function render() {
-      const tag = document.getElementById("modeTag");
-      tag.textContent = unlocked ? "ADMIN" : "RESTRICTED";
-      tag.classList.toggle("locked", !unlocked);
-
-      document.getElementById("adminLock").style.display = unlocked ? "none" : "block";
-      document.getElementById("adminPanel").style.display = unlocked ? "block" : "none";
-
-      const list = loadDossiers();
-      document.getElementById("kpiTotal").textContent = unlocked ? list.length : "LOCK";
-      document.getElementById("kpiP1").textContent = unlocked ? list.filter(x => x.prio === "P1").length : "LOCK";
-      document.getElementById("kpiActive").textContent = unlocked ? list.filter(x => x.status !== "GESLOTEN").length : "LOCK";
-      document.getElementById("kpiClosed").textContent = unlocked ? list.filter(x => x.status === "GESLOTEN").length : "LOCK";
-
-      if (!unlocked) {
-        document.getElementById("dossierList").innerHTML = "";
+      const { error } = await supabase.from("dossiers").delete().neq("id", "");
+      if (error) {
+        wipeErr.textContent = error.message;
         return;
       }
+      closeWipe();
+      toast("Alle dossiers gewist");
+      await loadDossiers();
+    });
 
+    function updateKPIs(list) {
+      if (!currentUser) {
+        ["kpiTotal", "kpiP1", "kpiActive", "kpiClosed"].forEach(id => {
+          document.getElementById(id).textContent = "LOCK";
+        });
+        return;
+      }
+      document.getElementById("kpiTotal").textContent = list.length;
+      document.getElementById("kpiP1").textContent = list.filter(x => x.prio === "P1").length;
+      document.getElementById("kpiActive").textContent = list.filter(x => x.status !== "GESLOTEN").length;
+      document.getElementById("kpiClosed").textContent = list.filter(x => x.status === "GESLOTEN").length;
+    }
+
+    async function renderDossiers() {
+      const wrap = document.getElementById("dossierList");
       const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
       const f = document.getElementById("admFilter").value;
-      const filtered = list.filter(d => {
+
+      const filtered = cachedDossiers.filter(d => {
         const okF = f === "ALL" || (f === "P1" && d.prio === "P1") || d.status === f;
-        const okQ = !q || [d.id, d.handle, d.platform, d.type, d.notes].some(v => String(v || "").toLowerCase().includes(q));
+        const okQ = !q || [d.id, d.handle, d.platform, d.category, d.notes].some(v => String(v || "").toLowerCase().includes(q));
         return okF && okQ;
       });
 
-      document.getElementById("dossierCount").textContent = filtered.length;
-      const wrap = document.getElementById("dossierList");
-      if (!filtered.length) {
-        wrap.innerHTML = `<p class="muted">Geen dossiers in register.</p>`;
+      const cards = await Promise.all(filtered.map(async (d) => {
+        const atts = await Promise.all((d.attachments || []).map(async (a) => {
+          const { data: signed } = await supabase.storage.from("evidence").createSignedUrl(a.path, 300);
+          const url = signed?.signedUrl || "#";
+          const hashShort = a.sha256 ? ` · SHA ${a.sha256.slice(0, 10)}…` : "";
+          return `<a class="btn sm ok" href="${url}" target="_blank" rel="noopener">${esc(a.name)}${esc(hashShort)}</a>`;
+        }));
+
+        return `
+          <div class="dossier ${esc((d.prio || "P2").toLowerCase())}">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>${esc(d.id)} // ${esc(d.handle)}</strong>
+              <span class="tag ${d.prio === "P1" ? "locked" : ""}">${esc(d.prio)} · ${esc(d.status)}</span>
+            </div>
+            <div class="muted">${esc(d.platform)} · ${esc(d.category)} · ${new Date(d.created_at).toLocaleString("nl-NL")}</div>
+            <div style="margin:6px 0;">${esc(d.notes)}</div>
+            <div class="field" style="margin-top:6px;">
+              <label>Interne admin-notitie</label>
+              <input class="input" data-note="${esc(d.id)}" value="${esc(d.admin_notes || "")}" placeholder="Alleen zichtbaar voor admin..." />
+            </div>
+            <div class="btn-row" style="margin-top:4px;">${atts.join("")}</div>
+            <div class="btn-row">
+              <select class="input" style="width:auto;min-height:31px;padding:2px 8px;" data-status="${esc(d.id)}">
+                ${["NIEUW","ONDERZOEK","GESLOTEN"].map(s => `<option ${d.status===s?"selected":""}>${s}</option>`).join("")}
+              </select>
+              <button class="btn sm ok" data-save-note="${esc(d.id)}">Bewaar Notitie</button>
+              <button class="btn sm crit" data-del="${esc(d.id)}">Wis</button>
+            </div>
+          </div>
+        `;
+      }));
+
+      wrap.innerHTML = cards.join("") || `<p class="muted">Geen dossiers gevonden.</p>`;
+
+      wrap.querySelectorAll("[data-status]").forEach(sel => {
+        sel.addEventListener("change", async () => {
+          const id = sel.dataset.status;
+          const hit = cachedDossiers.find(x => x.id === id);
+          const log = Array.isArray(hit?.audit_log) ? hit.audit_log.slice() : [];
+          log.push({ at: new Date().toISOString(), by: currentUser?.email || "admin", status: sel.value });
+          const { error } = await supabase.from("dossiers").update({ status: sel.value, audit_log: log }).eq("id", id);
+          if (error) return toast(error.message);
+          toast("Status bijgewerkt");
+          await loadDossiers();
+        });
+      });
+
+      wrap.querySelectorAll("[data-save-note]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.saveNote;
+          const input = wrap.querySelector(`[data-note="${CSS.escape(id)}"]`);
+          const { error } = await supabase.from("dossiers").update({ admin_notes: input?.value || "" }).eq("id", id);
+          if (error) return toast(error.message);
+          toast("Notitie bewaard");
+          await loadDossiers();
+        });
+      });
+
+      wrap.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.del;
+          const hit = cachedDossiers.find(x => x.id === id);
+          const paths = (hit?.attachments || []).map(a => a.path).filter(Boolean);
+          if (paths.length) await supabase.storage.from("evidence").remove(paths);
+          const { error } = await supabase.from("dossiers").delete().eq("id", id);
+          if (error) return toast(error.message);
+          toast("Dossier verwijderd");
+          await loadDossiers();
+        });
+      });
+    }
+
+    async function loadDossiers() {
+      const { data, error } = await supabase.from("dossiers").select("*").order("created_at", { ascending: false });
+      if (error) {
+        document.getElementById("dossierList").innerHTML = `<p class="muted">${esc(error.message)}</p>`;
         return;
       }
-
-      wrap.innerHTML = filtered.map(d => `
-        <div class="dossier ${esc((d.prio || "P2").toLowerCase())}">
-          <div class="dossier-hdr">
-            <strong style="font-family:var(--mono); font-size:0.84rem;">${esc(d.id)} // ${esc(d.handle)}</strong>
-            <span class="tag ${d.prio === "P1" ? "locked" : d.status === "GESLOTEN" ? "" : "warn"}">${esc(d.prio)} · ${esc(d.status)}</span>
-          </div>
-          <div class="muted" style="font-size:0.78rem; margin-bottom:6px;">
-            ${esc(d.platform)} · ${esc(d.type || "Signaal")} · ${esc(d.created)}${d.hash ? ` · REF ${esc(d.hash)}` : ""}
-            ${(d.attachments && d.attachments.length) ? ` · ${d.attachments.length} bijlage(n)` : ""}
-          </div>
-          <div style="font-size:0.88rem; margin-bottom:6px;">${esc(d.notes)}</div>
-          ${renderAttachments(d.attachments || [])}
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <select class="input" style="width:auto; min-height:32px; padding:3px 8px; font-size:0.73rem;" data-id="${esc(d.id)}">
-              ${["NIEUW","ONDERZOEK","GESLOTEN"].map(s => `<option ${d.status===s?"selected":""}>${s}</option>`).join("")}
-            </select>
-            <button class="btn sm ok" data-copy="${esc(d.id)}">Kopieer</button>
-            <button class="btn sm crit" data-del="${esc(d.id)}">Wis</button>
-          </div>
-        </div>
-      `).join("");
-
-      wrap.querySelectorAll("[data-preview-src]").forEach(img => {
-        img.addEventListener("click", () => {
-          imgModalPic.src = img.dataset.previewSrc;
-          imgModal.classList.add("open");
-        });
-      });
-
-      wrap.querySelectorAll("select[data-id]").forEach(sel => {
-        sel.addEventListener("change", () => {
-          const items = loadDossiers();
-          const hit = items.find(x => x.id === sel.dataset.id);
-          if (hit) { hit.status = sel.value; saveDossiers(items); toast("Status bijgewerkt"); render(); }
-        });
-      });
-
-      wrap.querySelectorAll("button[data-copy]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const hit = loadDossiers().find(x => x.id === btn.dataset.copy);
-          if (!hit) return;
-          navigator.clipboard?.writeText(`${hit.id} | ${hit.handle} | ${hit.platform} | ${hit.prio} | ${hit.status} | ${hit.notes}`);
-          toast("Dossier gekopieerd");
-        });
-      });
-
-      wrap.querySelectorAll("button[data-del]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const items = loadDossiers().filter(x => x.id !== btn.dataset.del);
-          saveDossiers(items);
-          toast("Dossier verwijderd");
-          render();
-        });
-      });
+      cachedDossiers = data || [];
+      updateKPIs(cachedDossiers);
+      await renderDossiers();
     }
 
-    // Client-side guards
-    document.addEventListener("contextmenu", e => e.preventDefault());
-    document.addEventListener("copy", e => {
-      if (!["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) e.preventDefault();
-    });
-    document.addEventListener("cut", e => {
-      if (!["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) e.preventDefault();
-    });
-    document.addEventListener("dragstart", e => e.preventDefault());
-    document.addEventListener("keydown", e => {
-      const k = e.key.toLowerCase();
-      if (
-        e.key === "F12" ||
-        ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c", "k"].includes(k)) ||
-        ((e.ctrlKey || e.metaKey) && ["u", "s"].includes(k))
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
-      if (e.key === "Escape") {
-        if (wipeModal.classList.contains("open")) closeWipeModal();
-        if (imgModal.classList.contains("open")) imgModal.classList.remove("open");
-      }
-    });
+    document.getElementById("refreshBtn").addEventListener("click", loadDossiers);
+    document.getElementById("admSearch").addEventListener("input", renderDossiers);
+    document.getElementById("admFilter").addEventListener("change", renderDossiers);
 
-    const dtOverlay = document.getElementById("dtOverlay");
-    function checkDevTools() {
-      const open =
-        (window.outerWidth - window.innerWidth > 160) ||
-        (window.outerHeight - window.innerHeight > 160);
-      dtOverlay.classList.toggle("active", open);
+    async function syncAuth() {
+      const { data: { session } } = await supabase.auth.getSession();
+      currentUser = session?.user || null;
+      const isAdmin = Boolean(currentUser);
+      const tag = document.getElementById("modeTag");
+      tag.textContent = isAdmin ? "ADMIN" : "ANON";
+      tag.classList.toggle("locked", !isAdmin);
+      document.getElementById("loginBox").style.display = isAdmin ? "none" : "block";
+      document.getElementById("adminBox").style.display = isAdmin ? "block" : "none";
+      document.getElementById("admUser").textContent = currentUser?.email || "";
+      if (isAdmin) {
+        await loadDossiers();
+      } else {
+        cachedDossiers = [];
+        updateKPIs([]);
+      }
     }
-    window.addEventListener("resize", checkDevTools);
-    setInterval(checkDevTools, 1200);
-    document.getElementById("dtRetryBtn").addEventListener("click", checkDevTools);
 
-    render();
-    checkDevTools();
+    supabase.auth.onAuthStateChange(() => { syncAuth(); });
+
+    await loadConfig();
+    await syncAuth();
   </script>
 </body>
 </html>
