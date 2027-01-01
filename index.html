@@ -25,6 +25,7 @@
       --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       --tab-h: 66px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -39,24 +40,73 @@
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.5;
-      padding-bottom: calc(var(--tab-h) + 28px);
+      padding-bottom: calc(var(--tab-h) + var(--safe-b) + 28px);
+      overflow-x: hidden;
     }
+
+    /* Subtiele CRT scanline overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 0, 0, 0.08) 4px
+      );
+      opacity: 0.45;
+    }
+
+    /* Optionele Three.js achtergrond-canvas */
+    #hudCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      transition: opacity 0.25s ease;
+    }
+    #hudCanvas.hidden { opacity: 0; }
+
+    header, .strip, .uc-banner, main, .nav { position: relative; z-index: 2; }
 
     button, input, select, textarea { font: inherit; color: inherit; }
     a { color: inherit; text-decoration: none; }
 
+    :focus-visible {
+      outline: 2px solid var(--signal);
+      outline-offset: 2px;
+    }
+
     .hdr {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 11px 14px; background: rgba(7, 9, 8, 0.95); backdrop-filter: blur(10px);
+      padding: 11px 14px; background: rgba(7, 9, 8, 0.94); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-strong);
     }
     .hdr-left { display: flex; align-items: center; gap: 9px; }
     .beacon { width: 8px; height: 8px; border-radius: 1px; background: var(--signal); box-shadow: 0 0 10px rgba(74,222,128,0.65); }
-    .beacon.alert { background: var(--alert); box-shadow: 0 0 10px rgba(239,68,68,0.7); }
+    .beacon.alert { background: var(--alert); box-shadow: 0 0 10px rgba(239,68,68,0.7); animation: pulse-alert 1.2s infinite; }
     .callsign { font-family: var(--mono); font-weight: 800; font-size: 0.86rem; letter-spacing: 0.14em; text-transform: uppercase; }
     .callsign span { color: var(--olive); }
     .hdr-right { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+
+    @keyframes pulse-alert {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.32s ease; }
 
     .tag {
       font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em;
@@ -68,7 +118,7 @@
 
     .strip {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-      padding: 7px 14px; background: #0b0e0c; border-bottom: 1px solid var(--border);
+      padding: 7px 14px; background: rgba(11, 14, 12, 0.94); border-bottom: 1px solid var(--border);
       font-family: var(--mono); font-size: 0.69rem; color: var(--muted);
     }
     .strip strong { color: var(--text); }
@@ -87,7 +137,8 @@
     .view.active { display: block; }
 
     .panel {
-      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--olive);
+      background: rgba(14, 18, 16, 0.92); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-left: 3px solid var(--olive);
       border-radius: 4px; padding: 16px; margin-bottom: 12px;
     }
     .panel.crit { border-left-color: var(--alert); }
@@ -102,22 +153,11 @@
     .muted { color: var(--muted); font-size: 0.88rem; }
 
     .video-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #050706;
-      border: 1px solid var(--border-strong);
-      border-radius: 3px;
-      overflow: hidden;
-      margin-top: 8px;
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #050706; border: 1px solid var(--border-strong); border-radius: 3px;
+      overflow: hidden; margin-top: 8px;
     }
-    .video-frame video,
-    .video-frame iframe {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border: 0;
-    }
+    .video-frame video { width: 100%; height: 100%; display: block; }
 
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -125,7 +165,7 @@
     @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
 
-    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 13px; }
+    .stat { background: rgba(14, 18, 16, 0.92); border: 1px solid var(--border); border-radius: 4px; padding: 13px; }
     .stat .num { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; }
     .stat .lbl { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
 
@@ -198,7 +238,7 @@
     .audit-item strong { color: var(--signal); }
 
     .log-feed {
-      max-height: 320px; overflow-y: auto;
+      max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
       background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 8px 10px;
       font-family: var(--mono); font-size: 0.7rem;
     }
@@ -211,18 +251,46 @@
 
     .mono-box { background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; font-family: var(--mono); font-size: 0.74rem; color: var(--signal); white-space: pre-wrap; margin-top: 8px; }
 
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 120; background: rgba(5,7,6,0.9); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 18px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 120; background: rgba(5,7,6,0.9); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 18px; overscroll-behavior: contain; }
     .modal-backdrop.open { display: flex; }
 
-    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: var(--tab-h); background: rgba(7,9,8,0.97); border-top: 1px solid var(--border-strong); display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      height: calc(var(--tab-h) + var(--safe-b));
+      padding: 6px 6px calc(6px + var(--safe-b));
+      background: rgba(7,9,8,0.97); border-top: 1px solid var(--border-strong);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    }
     .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; cursor: pointer; }
     .nav button.active { background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700; }
 
-    .toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 14px); transform: translateX(-50%); background: #0e1411; border: 1px solid var(--signal); color: var(--signal); font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 140; }
+    .toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + var(--safe-b) + 14px); transform: translateX(-50%); background: #0e1411; border: 1px solid var(--signal); color: var(--signal); font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 140; }
     .toast.show { opacity: 1; }
+
+    /* Respecteer reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      #hudCanvas { display: none; }
+    }
+
+    /* Netjes printen / PDF-export van dossiers + SHA-256 + audit-keten */
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; }
+      body::after, #hudCanvas, .hdr, .strip, .uc-banner, .nav, .toast, .modal-backdrop, .btn-row, .video-frame { display: none !important; }
+      .panel, .dossier, .audit-chain, .att-row {
+        background: #fff !important; color: #000 !important;
+        border: 1px solid #999 !important; break-inside: avoid;
+      }
+      .muted, .sha-text, .audit-item { color: #333 !important; }
+      .audit-item strong { color: #000 !important; }
+      #view-sitrep, #view-intake { display: none !important; }
+      #view-admin, #adminBox { display: block !important; }
+    }
   </style>
 </head>
 <body>
+  <canvas id="hudCanvas" aria-hidden="true"></canvas>
+
   <div class="modal-backdrop" id="wipeModal" role="dialog" aria-modal="true" aria-labelledby="wipeTitle">
     <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
       <div class="panel-hdr"><span id="wipeTitle" style="color:#fca5a5;">PURGE // DUBBELE AUTORISATIE</span><span>AUTH-2</span></div>
@@ -247,6 +315,7 @@
       <div class="callsign">DEADLY MINDS <span>1119</span> // TAC</div>
     </div>
     <div class="hdr-right">
+      <button class="btn sm" id="toggleHudBtn" type="button" title="3D HUD aan/uit">3D HUD</button>
       <span id="utcClock">00:00:00 UTC</span>
       <span class="tag locked" id="modeTag">ANON</span>
     </div>
@@ -358,7 +427,7 @@
       <div id="loginBox" class="panel crit" style="text-align:center;">
         <div class="panel-hdr" style="justify-content:center;"><span>KEYPAD // SECURITY CODE</span><span>PIN-AUTH</span></div>
         <p class="muted" style="margin-bottom:12px;">Voer de numerieke security code in via het digitale keypad.</p>
-        <div class="keypad-wrap">
+        <div class="keypad-wrap" id="keypadWrap">
           <div class="pin-display" id="pinDisplay" aria-live="polite">••••••</div>
           <div class="keypad-grid" id="keypadGrid">
             <button type="button" class="key-btn" data-digit="1">1</button>
@@ -386,6 +455,7 @@
             <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel Netstatus</button>
             <button class="btn sm warn" id="toggleUcBtn" type="button">Wissel Under Construction</button>
             <button class="btn sm ok" id="refreshBtn" type="button">Ververs</button>
+            <button class="btn sm" id="printBtn" type="button">Print / PDF</button>
             <button class="btn sm" id="exportLogBtn" type="button">Exporteer Log (JSON)</button>
             <button class="btn sm crit" id="clearAllBtn" type="button">Wis Alles (🔒)</button>
             <button class="btn sm" id="logoutBtn" type="button">Vergrendel</button>
@@ -434,7 +504,6 @@
 
     const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
-    // Standaard directe briefing-video (MP4-pad of URL)
     const VIDEO_SRC = "./briefing.mp4";
     // SHA-256 van 111900
     const SECURITY_PIN_SHA256 = "f9f8e887a7aa9283ebdf394037b019c530764a02142d4019692b3a930350351f";
@@ -445,6 +514,7 @@
     const SS_FAILS = "dm1119_pin_fails_v1";
     const SS_LOCK_UNTIL = "dm1119_pin_lock_until_v1";
     const SS_LOG = "dm1119_admin_action_log_v1";
+    const SS_HUD = "dm1119_hud_enabled_v1";
 
     const MAX_FAILS = 5;
     const LOCK_SECONDS = 45;
@@ -453,6 +523,7 @@
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let isAdmin = sessionStorage.getItem(SS_AUTH) === "1";
+    let hudEnabled = sessionStorage.getItem(SS_HUD) !== "0";
     let pinBuffer = "";
     let cachedDossiers = [];
     let netActive = false;
@@ -471,6 +542,78 @@
       clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove("show"), 2200);
     };
     const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    /* Optionele Three.js tactische wireframe globe-achtergrond */
+    let hudRaf = null;
+    let hudRenderer = null;
+    const hudCanvas = document.getElementById("hudCanvas");
+    const toggleHudBtn = document.getElementById("toggleHudBtn");
+
+    async function initHud3D() {
+      if (hudRenderer || !hudEnabled) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      try {
+        const THREE = await import("https://esm.sh/three@0.169.0");
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 5.2;
+
+        hudRenderer = new THREE.WebGLRenderer({ canvas: hudCanvas, alpha: true, antialias: true });
+        hudRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        hudRenderer.setSize(window.innerWidth, window.innerHeight);
+
+        const group = new THREE.Group();
+        const geo = new THREE.IcosahedronGeometry(1.75, 2);
+        const wire = new THREE.WireframeGeometry(geo);
+        const mat = new THREE.LineBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.28 });
+        group.add(new THREE.LineSegments(wire, mat));
+
+        const ringGeo = new THREE.RingGeometry(2.15, 2.18, 64);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x6f8f72, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2.2;
+        group.add(ring);
+
+        scene.add(group);
+
+        window.addEventListener("resize", () => {
+          if (!hudRenderer) return;
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          hudRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const animate = () => {
+          if (!hudEnabled) { hudRaf = null; return; }
+          group.rotation.y += 0.0022;
+          group.rotation.x += 0.0006;
+          hudRenderer.render(scene, camera);
+          hudRaf = requestAnimationFrame(animate);
+        };
+        animate();
+      } catch {
+        hudCanvas.classList.add("hidden");
+      }
+    }
+
+    function syncHudUI() {
+      hudCanvas.classList.toggle("hidden", !hudEnabled);
+      toggleHudBtn.classList.toggle("ok", hudEnabled);
+      if (hudEnabled) {
+        initHud3D();
+        if (hudRenderer && !hudRaf) initHud3D();
+      } else if (hudRaf) {
+        cancelAnimationFrame(hudRaf);
+        hudRaf = null;
+      }
+    }
+
+    toggleHudBtn.addEventListener("click", () => {
+      hudEnabled = !hudEnabled;
+      sessionStorage.setItem(SS_HUD, hudEnabled ? "1" : "0");
+      syncHudUI();
+      toast("3D HUD: " + (hudEnabled ? "AAN" : "UIT"));
+    });
 
     function getActionLogs() {
       try { return JSON.parse(sessionStorage.getItem(SS_LOG) || "[]"); } catch { return []; }
@@ -557,6 +700,7 @@
     const pinDisplay = document.getElementById("pinDisplay");
     const loginErr = document.getElementById("loginErr");
     const lockoutBanner = document.getElementById("lockoutBanner");
+    const keypadWrap = document.getElementById("keypadWrap");
 
     function getLockRemainingSec() {
       const until = Number(sessionStorage.getItem(SS_LOCK_UNTIL) || "0");
@@ -613,6 +757,10 @@
         await recordAction("KEYPAD_LOGIN_OK", "Admin ontgrendeld");
         await syncAuth();
       } else {
+        keypadWrap.classList.remove("shake");
+        void keypadWrap.offsetWidth;
+        keypadWrap.classList.add("shake");
+
         const fails = Number(sessionStorage.getItem(SS_FAILS) || "0") + 1;
         sessionStorage.setItem(SS_FAILS, String(fails));
         loginErr.textContent = "ONGELDIGE SECURITY CODE";
@@ -715,6 +863,11 @@
       ucActive = next; syncConfigUI();
       toast("Under Construction bijgewerkt");
       await recordAction("CONFIG_UC", next ? "AAN" : "UIT");
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      recordAction("PRINT_DOSSIERS", "Print/PDF geopend");
+      window.print();
     });
 
     document.getElementById("exportLogBtn").addEventListener("click", async () => {
@@ -927,6 +1080,7 @@
       if (isAdmin) { await loadDossiers(true); } else { cachedDossiers = []; updateKPIs([]); }
     }
 
+    syncHudUI();
     syncLockoutUI();
     renderActionLogs();
     await loadConfig();
