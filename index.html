@@ -140,6 +140,7 @@
       border-radius: 4px; padding: 16px; margin-bottom: 12px;
     }
     .panel.crit { border-left-color: var(--alert); }
+    .panel.warn { border-left-color: var(--amber); }
     .panel-hdr {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       padding-bottom: 9px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
@@ -300,6 +301,24 @@
         <div class="btn-row" style="margin-top:0;">
           <button class="btn crit" type="submit" style="flex:1;">Bevestig Wis Alles</button>
           <button class="btn" type="button" id="wipeCancelBtn">Annuleer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="logWipeModal" role="dialog" aria-modal="true" aria-labelledby="logWipeTitle">
+    <div class="panel warn" style="width:100%; max-width:380px; margin:0;">
+      <div class="panel-hdr"><span id="logWipeTitle" style="color:#fde047;">LOG PURGE // SLOT-CODE</span><span>AUTH-LOG</span></div>
+      <p class="muted" style="margin-bottom:12px;">Het scherm-logboek wissen vereist de aparte slot-code.</p>
+      <form id="logWipeForm">
+        <div class="field">
+          <label for="logWipeCodeInput">Slot-code (scherm-log)</label>
+          <input class="input" id="logWipeCodeInput" type="password" autocomplete="off" required placeholder="Slot-code invoeren..." />
+        </div>
+        <div id="logWipeErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn warn" type="submit" style="flex:1;">Bevestig Wis Log</button>
+          <button class="btn" type="button" id="logWipeCancelBtn">Annuleer</button>
         </div>
       </form>
     </div>
@@ -479,7 +498,7 @@
         <div class="panel crit">
           <div class="panel-hdr">
             <span>LOGBOEK // ALLE HANDELINGEN</span>
-            <button class="btn sm" id="clearLocalLogBtn" type="button">Wis Scherm-Log</button>
+            <button class="btn sm warn" id="clearLocalLogBtn" type="button">Wis Scherm-Log (🔒)</button>
           </div>
           <div class="log-feed" id="adminLogFeed"></div>
         </div>
@@ -889,10 +908,42 @@
       await recordAction("LOG_EXPORT", "JSON geëxporteerd");
     });
 
-    document.getElementById("clearLocalLogBtn").addEventListener("click", () => {
+    const logWipeModal = document.getElementById("logWipeModal");
+    const logWipeCodeInput = document.getElementById("logWipeCodeInput");
+    const logWipeErr = document.getElementById("logWipeErr");
+    const closeLogWipe = () => {
+      logWipeModal.classList.remove("open");
+      logWipeErr.textContent = "";
+      logWipeCodeInput.value = "";
+    };
+
+    document.getElementById("clearLocalLogBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      logWipeErr.textContent = "";
+      logWipeCodeInput.value = "";
+      logWipeModal.classList.add("open");
+      logWipeCodeInput.focus();
+      await recordAction("LOG_WIPE_MODAL_OPEN", "Slot-code gevraagd voor scherm-log", "WARN");
+    });
+
+    document.getElementById("logWipeCancelBtn").addEventListener("click", async () => {
+      closeLogWipe();
+      await recordAction("LOG_WIPE_CANCEL", "Scherm-log purge geannuleerd");
+    });
+
+    document.getElementById("logWipeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const check = await verifyRemoteCode("log_wipe", logWipeCodeInput.value.trim());
+      if (!check.ok) {
+        logWipeErr.textContent = check.status === 0 ? "NETWERKFOUT // VERIFY-PIN" : "ONGELDIGE SLOT-CODE";
+        await recordAction("LOG_WIPE_FAIL", `Ongeldige slot-code (${check.status})`, "ERR");
+        return;
+      }
+      closeLogWipe();
       sessionStorage.removeItem(SS_LOG);
       renderActionLogs();
       toast("Scherm-log gewist");
+      await recordAction("LOG_WIPE_OK", "Scherm-log gewist na slot-code", "WARN");
     });
 
     const wipeModal = document.getElementById("wipeModal");
