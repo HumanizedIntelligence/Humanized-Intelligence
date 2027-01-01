@@ -27,12 +27,7 @@
       --tab-h: 66px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       background:
@@ -51,98 +46,39 @@
     a { color: inherit; text-decoration: none; }
 
     .hdr {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 14px;
-      background: rgba(7, 9, 8, 0.95);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; background: rgba(7, 9, 8, 0.95); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-strong);
     }
-
     .hdr-left { display: flex; align-items: center; gap: 9px; }
-    .beacon {
-      width: 8px;
-      height: 8px;
-      border-radius: 1px;
-      background: var(--signal);
-      box-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
-    }
-    .beacon.alert {
-      background: var(--alert);
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
-    }
-    .callsign {
-      font-family: var(--mono);
-      font-weight: 800;
-      font-size: 0.86rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
+    .beacon { width: 8px; height: 8px; border-radius: 1px; background: var(--signal); box-shadow: 0 0 10px rgba(74,222,128,0.65); }
+    .beacon.alert { background: var(--alert); box-shadow: 0 0 10px rgba(239,68,68,0.7); }
+    .callsign { font-family: var(--mono); font-weight: 800; font-size: 0.86rem; letter-spacing: 0.14em; text-transform: uppercase; }
     .callsign span { color: var(--olive); }
-
-    .hdr-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
+    .hdr-right { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
 
     .tag {
-      font-family: var(--mono);
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      padding: 4px 8px;
-      border-radius: 2px;
-      text-transform: uppercase;
-      border: 1px solid var(--border-strong);
-      background: var(--olive-dim);
-      color: var(--signal);
+      font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 4px 8px; border-radius: 2px; text-transform: uppercase;
+      border: 1px solid var(--border-strong); background: var(--olive-dim); color: var(--signal);
     }
-    .tag.locked { border-color: rgba(239, 68, 68, 0.45); background: var(--alert-dim); color: #fca5a5; }
-    .tag.warn { border-color: rgba(234, 179, 8, 0.45); background: var(--amber-dim); color: #fde047; }
+    .tag.locked { border-color: rgba(239,68,68,0.45); background: var(--alert-dim); color: #fca5a5; }
+    .tag.warn { border-color: rgba(234,179,8,0.45); background: var(--amber-dim); color: #fde047; }
 
     .strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 14px;
-      background: #0b0e0c;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 0.69rem;
-      letter-spacing: 0.06em;
-      color: var(--muted);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      padding: 7px 14px; background: #0b0e0c; border-bottom: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.69rem; color: var(--muted);
     }
-    .strip strong { color: var(--text); font-weight: 700; }
+    .strip strong { color: var(--text); }
 
     .uc-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       padding: 9px 14px;
-      background:
-        repeating-linear-gradient(
-          -45deg,
-          rgba(234, 179, 8, 0.12) 0px,
-          rgba(234, 179, 8, 0.12) 10px,
-          rgba(7, 9, 8, 0.92) 10px,
-          rgba(7, 9, 8, 0.92) 20px
-        );
-      border-bottom: 1px solid rgba(234, 179, 8, 0.5);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: #fde047;
+      background: repeating-linear-gradient(-45deg, rgba(234,179,8,0.12) 0px, rgba(234,179,8,0.12) 10px, rgba(7,9,8,0.92) 10px, rgba(7,9,8,0.92) 20px);
+      border-bottom: 1px solid rgba(234,179,8,0.5);
+      font-family: var(--mono); font-size: 0.72rem; color: #fde047;
     }
     .uc-banner.hidden { display: none; }
 
@@ -151,40 +87,18 @@
     .view.active { display: block; }
 
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--olive);
-      border-radius: 4px;
-      padding: 16px;
-      margin-bottom: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--olive);
+      border-radius: 4px; padding: 16px; margin-bottom: 12px;
     }
     .panel.crit { border-left-color: var(--alert); }
-
     .panel-hdr {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-bottom: 9px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--signal);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 9px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--signal);
     }
 
-    h1 {
-      font-family: var(--mono);
-      font-size: clamp(1.3rem, 3.6vw, 1.85rem);
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      line-height: 1.15;
-    }
+    h1 { font-family: var(--mono); font-size: clamp(1.3rem, 3.6vw, 1.85rem); font-weight: 800; text-transform: uppercase; }
     .muted { color: var(--muted); font-size: 0.88rem; }
 
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -197,175 +111,72 @@
     .stat .num { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; }
     .stat .lbl { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
 
-    .chan {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .chan { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 13px; display: flex; flex-direction: column; gap: 6px; }
     .chan-role { font-family: var(--mono); font-size: 0.66rem; color: var(--olive); text-transform: uppercase; }
     .chan-id { font-family: var(--mono); font-size: 1.12rem; font-weight: 800; }
 
     .field { margin-bottom: 10px; }
-    .field label {
-      display: block;
-      font-family: var(--mono);
-      font-size: 0.67rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 4px;
-    }
-    .input, select, textarea {
-      width: 100%;
-      background: #080a09;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 10px 12px;
-      min-height: 42px;
-    }
+    .field label { display: block; font-family: var(--mono); font-size: 0.67rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .input, select, textarea { width: 100%; background: #080a09; border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; min-height: 42px; }
     .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--signal); }
     textarea { min-height: 92px; resize: vertical; }
 
     .file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .file-chip {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      color: var(--signal);
-      background: var(--signal-dim);
-      border: 1px solid var(--border-strong);
-      border-radius: 2px;
-      padding: 3px 7px;
-    }
+    .file-chip { font-family: var(--mono); font-size: 0.68rem; color: var(--signal); background: var(--signal-dim); border: 1px solid var(--border-strong); border-radius: 2px; padding: 3px 7px; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 13px;
-      border-radius: 3px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      min-height: 38px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 13px; border-radius: 3px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); font-family: var(--mono); font-size: 0.72rem;
+      font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; min-height: 38px;
     }
     .btn:hover { border-color: var(--signal); }
     .btn.pri { background: var(--olive); border-color: var(--olive); color: #070908; }
-    .btn.crit { background: var(--alert-dim); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
-    .btn.ok { background: var(--signal-dim); border-color: rgba(74, 222, 128, 0.45); color: var(--signal); }
-    .btn.warn { background: var(--amber-dim); border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
+    .btn.crit { background: var(--alert-dim); border-color: rgba(239,68,68,0.55); color: #fca5a5; }
+    .btn.ok { background: var(--signal-dim); border-color: rgba(74,222,128,0.45); color: var(--signal); }
+    .btn.warn { background: var(--amber-dim); border-color: rgba(234,179,8,0.45); color: #fde047; }
     .btn.sm { padding: 5px 9px; min-height: 31px; font-size: 0.68rem; }
 
-    .dossier {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--olive);
-      border-radius: 3px;
-      padding: 12px;
-      margin-bottom: 10px;
+    /* Keypad */
+    .keypad-wrap { max-width: 300px; margin: 0 auto; }
+    .pin-display {
+      display: flex; justify-content: center; gap: 10px;
+      padding: 12px; margin-bottom: 12px;
+      background: #060807; border: 1px solid var(--border-strong); border-radius: 3px;
+      font-family: var(--mono); font-size: 1.25rem; letter-spacing: 0.35em; color: var(--signal);
+      min-height: 50px; align-items: center;
     }
+    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .key-btn {
+      min-height: 54px; border-radius: 3px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); font-family: var(--mono); font-size: 1.05rem; font-weight: 800;
+      cursor: pointer; transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .key-btn:active, .key-btn:hover { border-color: var(--signal); background: var(--olive-dim); }
+    .key-btn.fn { font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted); }
+    .key-btn.enter { background: var(--olive); border-color: var(--olive); color: #070908; }
+
+    .dossier { background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--olive); border-radius: 3px; padding: 12px; margin-bottom: 10px; }
     .dossier.p1 { border-left-color: var(--alert); }
-    .dossier.p2 { border-left-color: var(--amber); }
+    .mono-box { background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; font-family: var(--mono); font-size: 0.74rem; color: var(--signal); white-space: pre-wrap; margin-top: 8px; }
 
-    .mono-box {
-      background: #060807;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 10px 12px;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--signal);
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-top: 8px;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      background: rgba(5, 7, 6, 0.9);
-      backdrop-filter: blur(6px);
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 120; background: rgba(5,7,6,0.9); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 18px; }
     .modal-backdrop.open { display: flex; }
 
-    .nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 50;
-      height: var(--tab-h);
-      background: rgba(7, 9, 8, 0.97);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border-strong);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 6px;
-    }
-    .nav button {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 3px;
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .nav button.active {
-      background: var(--olive-dim);
-      border-color: var(--border-strong);
-      color: var(--signal);
-      font-weight: 700;
-    }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: var(--tab-h); background: rgba(7,9,8,0.97); border-top: 1px solid var(--border-strong); display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; }
+    .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; cursor: pointer; }
+    .nav button.active { background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700; }
 
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(var(--tab-h) + 14px);
-      transform: translateX(-50%);
-      background: #0e1411;
-      border: 1px solid var(--signal);
-      color: var(--signal);
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      padding: 8px 14px;
-      border-radius: 3px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
-      z-index: 140;
-    }
+    .toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 14px); transform: translateX(-50%); background: #0e1411; border: 1px solid var(--signal); color: var(--signal); font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 140; }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="modal-backdrop" id="wipeModal" role="dialog" aria-modal="true" aria-labelledby="wipeTitle">
     <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
-      <div class="panel-hdr">
-        <span id="wipeTitle" style="color:#fca5a5;">PURGE // DUBBELE AUTORISATIE</span>
-        <span>AUTH-2</span>
-      </div>
-      <p class="muted" style="margin-bottom:12px;">
-        Alle dossiers permanent wissen vereist het wipe-wachtwoord.
-      </p>
+      <div class="panel-hdr"><span id="wipeTitle" style="color:#fca5a5;">PURGE // DUBBELE AUTORISATIE</span><span>AUTH-2</span></div>
+      <p class="muted" style="margin-bottom:12px;">Alle dossiers permanent wissen vereist het wipe-wachtwoord.</p>
       <form id="wipeForm">
         <div class="field">
           <label for="wipeCodeInput">Wipe-wachtwoord</label>
@@ -398,7 +209,7 @@
   </div>
 
   <div class="uc-banner" id="ucBanner" role="status">
-    <span><strong>UNDER CONSTRUCTION //</strong> Actieve uitrol met Supabase Auth, RLS &amp; private evidence storage.</span>
+    <span><strong>UNDER CONSTRUCTION //</strong> Actieve uitrol met Supabase &amp; private evidence storage.</span>
     <span class="tag warn">BUILD IN PROGRESS</span>
   </div>
 
@@ -408,11 +219,11 @@
         <div class="panel-hdr"><span>SITREP // COMMAND HUB</span><span>DOC-1119</span></div>
         <h1>MELDINGEN INTAKE &amp; ONDERZOEK</h1>
         <p class="muted" style="margin-top:6px;">
-          Meldingen en bewijsbestanden worden direct op Supabase opgeslagen met automatische SHA-256 hashing. Alleen geautoriseerde admins kunnen dossiers inzien.
+          Meldingen en bewijsbestanden worden direct op Supabase opgeslagen met automatische SHA-256 hashing.
         </p>
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Nieuwe Melding</button>
-          <button class="btn crit" data-go="admin">Admin Login</button>
+          <button class="btn crit" data-go="admin">Admin Keypad</button>
         </div>
       </div>
 
@@ -481,25 +292,38 @@
     </section>
 
     <section id="view-admin" class="view">
-      <div id="loginBox" class="panel crit">
-        <div class="panel-hdr"><span>AUTH // ADMIN LOGIN</span><span>SUPABASE</span></div>
-        <form id="loginForm">
-          <div class="field"><label for="admEmail">E-mail</label><input class="input" id="admEmail" type="email" required placeholder="erik1234hoffman@gmail.com" /></div>
-          <div class="field"><label for="admPass">Wachtwoord</label><input class="input" id="admPass" type="password" required /></div>
-          <button class="btn crit" type="submit" style="width:100%;">Inloggen</button>
-        </form>
-        <div id="loginErr" class="muted" style="color:#fca5a5; margin-top:8px;"></div>
+      <div id="loginBox" class="panel crit" style="text-align:center;">
+        <div class="panel-hdr" style="justify-content:center;"><span>KEYPAD // SECURITY CODE</span><span>PIN-AUTH</span></div>
+        <p class="muted" style="margin-bottom:12px;">Voer de numerieke security code in via het digitale keypad.</p>
+        <div class="keypad-wrap">
+          <div class="pin-display" id="pinDisplay" aria-live="polite">••••••</div>
+          <div class="keypad-grid" id="keypadGrid">
+            <button type="button" class="key-btn" data-digit="1">1</button>
+            <button type="button" class="key-btn" data-digit="2">2</button>
+            <button type="button" class="key-btn" data-digit="3">3</button>
+            <button type="button" class="key-btn" data-digit="4">4</button>
+            <button type="button" class="key-btn" data-digit="5">5</button>
+            <button type="button" class="key-btn" data-digit="6">6</button>
+            <button type="button" class="key-btn" data-digit="7">7</button>
+            <button type="button" class="key-btn" data-digit="8">8</button>
+            <button type="button" class="key-btn" data-digit="9">9</button>
+            <button type="button" class="key-btn fn" id="pinClearBtn">CLR</button>
+            <button type="button" class="key-btn" data-digit="0">0</button>
+            <button type="button" class="key-btn enter" id="pinSubmitBtn">OK</button>
+          </div>
+          <div id="loginErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-top:10px; min-height:18px;"></div>
+        </div>
       </div>
 
       <div id="adminBox" style="display:none;">
         <div class="panel">
-          <div class="panel-hdr"><span>ADMIN // LIVE REGISTER</span><span id="admUser"></span></div>
+          <div class="panel-hdr"><span>ADMIN // LIVE REGISTER</span><span>LVL-ADMIN</span></div>
           <div class="btn-row" style="margin-top:0;">
             <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel Netstatus</button>
             <button class="btn sm warn" id="toggleUcBtn" type="button">Wissel Under Construction</button>
             <button class="btn sm ok" id="refreshBtn" type="button">Ververs</button>
             <button class="btn sm crit" id="clearAllBtn" type="button">Wis Alles (🔒)</button>
-            <button class="btn sm" id="logoutBtn" type="button">Uitloggen</button>
+            <button class="btn sm" id="logoutBtn" type="button">Vergrendel</button>
           </div>
         </div>
 
@@ -536,26 +360,31 @@
 
     const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
+    // SHA-256 van de numerieke keypad-code (standaard hieronder: 111900 -> pas aan voor productie)
+    const SECURITY_PIN_SHA256 = "06b6a57a4959c03981be937b0156b26a261a24604952be2501a2a2d4c21599f4";
     const WIPE_CODE = "z4z4z4";
+    const SS_KEY = "dm1119_keypad_auth_v1";
     const MAX_FILES = 5;
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let currentUser = null;
+    let isAdmin = sessionStorage.getItem(SS_KEY) === "1";
+    let pinBuffer = "";
     let cachedDossiers = [];
     let netActive = false;
     let ucActive = true;
 
     const toast = (m) => {
       const el = document.getElementById("toast");
-      el.textContent = m;
-      el.classList.add("show");
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove("show"), 2200);
+      el.textContent = m; el.classList.add("show");
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove("show"), 2200);
     };
-
     const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
+    async function sha256Text(txt) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
     async function sha256File(file) {
       const buf = await file.arrayBuffer();
       const hash = await crypto.subtle.digest("SHA-256", buf);
@@ -580,14 +409,54 @@
     }
     document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.go)));
+    document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+      navigator.clipboard?.writeText(b.dataset.copy);
+      toast("Gekopieerd: " + b.dataset.copy);
+    }));
 
-    document.querySelectorAll("[data-copy]").forEach(b => {
-      b.addEventListener("click", () => {
-        navigator.clipboard?.writeText(b.dataset.copy);
-        toast("Gekopieerd: " + b.dataset.copy);
+    // Keypad logic
+    const pinDisplay = document.getElementById("pinDisplay");
+    const loginErr = document.getElementById("loginErr");
+    function updatePinDisplay() {
+      pinDisplay.textContent = pinBuffer ? "•".repeat(pinBuffer.length) : "••••••";
+    }
+    document.querySelectorAll("[data-digit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (pinBuffer.length >= 10) return;
+        pinBuffer += btn.dataset.digit;
+        loginErr.textContent = "";
+        updatePinDisplay();
       });
     });
+    document.getElementById("pinClearBtn").addEventListener("click", () => {
+      pinBuffer = "";
+      loginErr.textContent = "";
+      updatePinDisplay();
+    });
+    async function submitPin() {
+      if (!pinBuffer) return;
+      const digest = await sha256Text(pinBuffer);
+      pinBuffer = "";
+      updatePinDisplay();
+      if (digest === SECURITY_PIN_SHA256) {
+        isAdmin = true;
+        sessionStorage.setItem(SS_KEY, "1");
+        loginErr.textContent = "";
+        toast("Keypad geaccepteerd");
+        await syncAuth();
+      } else {
+        loginErr.textContent = "ONGELDIGE SECURITY CODE";
+      }
+    }
+    document.getElementById("pinSubmitBtn").addEventListener("click", submitPin);
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("view-admin").classList.contains("active") || isAdmin) return;
+      if (/^[0-9]$/.test(e.key)) { pinBuffer = (pinBuffer + e.key).slice(0, 10); updatePinDisplay(); }
+      if (e.key === "Backspace") { pinBuffer = pinBuffer.slice(0, -1); updatePinDisplay(); }
+      if (e.key === "Enter") { e.preventDefault(); submitPin(); }
+    });
 
+    // Uploads
     const fFiles = document.getElementById("fFiles");
     const fileChips = document.getElementById("fileChips");
     fFiles.addEventListener("change", () => {
@@ -596,16 +465,8 @@
     });
 
     async function loadConfig() {
-      const { data } = await supabase
-        .from("site_config")
-        .select("net_active, under_construction")
-        .eq("id", 1)
-        .single();
-      if (data) {
-        netActive = Boolean(data.net_active);
-        ucActive = Boolean(data.under_construction);
-        syncConfigUI();
-      }
+      const { data } = await supabase.from("site_config").select("net_active, under_construction").eq("id", 1).single();
+      if (data) { netActive = Boolean(data.net_active); ucActive = Boolean(data.under_construction); syncConfigUI(); }
     }
 
     document.getElementById("intakeForm").addEventListener("submit", async (e) => {
@@ -613,23 +474,15 @@
       const id = "DM-" + Date.now().toString(36).toUpperCase();
       const files = Array.from(fFiles.files || []).slice(0, MAX_FILES);
       const attachments = [];
-
       for (const f of files) {
-        if (f.size > MAX_FILE_BYTES) {
-          toast(`${f.name} > 5 MB overgeslagen`);
-          continue;
-        }
+        if (f.size > MAX_FILE_BYTES) { toast(`${f.name} > 5 MB overgeslagen`); continue; }
         const sha256 = await sha256File(f);
         const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         const path = `${id}/${Date.now()}-${safeName}`;
         const { error } = await supabase.storage.from("evidence").upload(path, f, { upsert: false });
-        if (error) {
-          toast(`Upload mislukt: ${f.name}`);
-          continue;
-        }
+        if (error) { toast(`Upload mislukt: ${f.name}`); continue; }
         attachments.push({ name: f.name, path, type: f.type, size: f.size, sha256 });
       }
-
       const payload = {
         id,
         handle: document.getElementById("fHandle").value.trim(),
@@ -643,33 +496,19 @@
         attachments,
         audit_log: [{ at: new Date().toISOString(), action: "CREATED" }]
       };
-
       const { error } = await supabase.from("dossiers").insert(payload);
       const box = document.getElementById("receiptBox");
       box.style.display = "block";
-      if (error) {
-        box.textContent = "FOUT: " + error.message;
-        return;
-      }
-      e.target.reset();
-      fileChips.innerHTML = "";
+      if (error) { box.textContent = "FOUT: " + error.message; return; }
+      e.target.reset(); fileChips.innerHTML = "";
       box.textContent = `ONTVANGEN // REF: ${id} // BIJLAGEN: ${attachments.length}`;
       toast("Melding geregistreerd");
-      if (currentUser) await loadDossiers();
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: document.getElementById("admEmail").value.trim(),
-        password: document.getElementById("admPass").value
-      });
-      document.getElementById("loginErr").textContent = error ? error.message : "";
-      await syncAuth();
+      if (isAdmin) await loadDossiers();
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await supabase.auth.signOut();
+      isAdmin = false;
+      sessionStorage.removeItem(SS_KEY);
       await syncAuth();
     });
 
@@ -677,84 +516,52 @@
       const next = !netActive;
       const { error } = await supabase.from("site_config").update({ net_active: next, updated_at: new Date().toISOString() }).eq("id", 1);
       if (error) return toast(error.message);
-      netActive = next;
-      syncConfigUI();
-      toast("Netstatus: " + (netActive ? "ACTIVE" : "STANDBY"));
+      netActive = next; syncConfigUI(); toast("Netstatus bijgewerkt");
     });
 
     document.getElementById("toggleUcBtn").addEventListener("click", async () => {
       const next = !ucActive;
       const { error } = await supabase.from("site_config").update({ under_construction: next, updated_at: new Date().toISOString() }).eq("id", 1);
       if (error) return toast(error.message);
-      ucActive = next;
-      syncConfigUI();
-      toast("Under Construction: " + (ucActive ? "AAN" : "UIT"));
+      ucActive = next; syncConfigUI(); toast("Under Construction bijgewerkt");
     });
 
     const wipeModal = document.getElementById("wipeModal");
     const wipeCodeInput = document.getElementById("wipeCodeInput");
     const wipeErr = document.getElementById("wipeErr");
     const closeWipe = () => { wipeModal.classList.remove("open"); wipeErr.textContent = ""; wipeCodeInput.value = ""; };
-
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      if (!currentUser) return;
-      wipeErr.textContent = "";
-      wipeCodeInput.value = "";
-      wipeModal.classList.add("open");
-      wipeCodeInput.focus();
-    });
+    document.getElementById("clearAllBtn").addEventListener("click", () => { if (isAdmin) { wipeErr.textContent = ""; wipeCodeInput.value = ""; wipeModal.classList.add("open"); wipeCodeInput.focus(); } });
     document.getElementById("wipeCancelBtn").addEventListener("click", closeWipe);
-    wipeModal.addEventListener("click", (e) => { if (e.target === wipeModal) closeWipe(); });
-
     document.getElementById("wipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
-      if (wipeCodeInput.value.trim() !== WIPE_CODE) {
-        wipeErr.textContent = "ONGELDIG WIPE-WACHTWOORD";
-        return;
-      }
+      if (wipeCodeInput.value.trim() !== WIPE_CODE) { wipeErr.textContent = "ONGELDIG WIPE-WACHTWOORD"; return; }
       const { error } = await supabase.from("dossiers").delete().neq("id", "");
-      if (error) {
-        wipeErr.textContent = error.message;
-        return;
-      }
-      closeWipe();
-      toast("Alle dossiers gewist");
-      await loadDossiers();
+      if (error) { wipeErr.textContent = error.message; return; }
+      closeWipe(); toast("Alle dossiers gewist"); await loadDossiers();
     });
 
     function updateKPIs(list) {
-      if (!currentUser) {
-        ["kpiTotal", "kpiP1", "kpiActive", "kpiClosed"].forEach(id => {
-          document.getElementById(id).textContent = "LOCK";
-        });
-        return;
-      }
-      document.getElementById("kpiTotal").textContent = list.length;
-      document.getElementById("kpiP1").textContent = list.filter(x => x.prio === "P1").length;
-      document.getElementById("kpiActive").textContent = list.filter(x => x.status !== "GESLOTEN").length;
-      document.getElementById("kpiClosed").textContent = list.filter(x => x.status === "GESLOTEN").length;
+      ["kpiTotal", "kpiP1", "kpiActive", "kpiClosed"].forEach((id, i) => {
+        if (!isAdmin) { document.getElementById(id).textContent = "LOCK"; return; }
+        if (i === 0) document.getElementById(id).textContent = list.length;
+        if (i === 1) document.getElementById(id).textContent = list.filter(x => x.prio === "P1").length;
+        if (i === 2) document.getElementById(id).textContent = list.filter(x => x.status !== "GESLOTEN").length;
+        if (i === 3) document.getElementById(id).textContent = list.filter(x => x.status === "GESLOTEN").length;
+      });
     }
 
     async function renderDossiers() {
       const wrap = document.getElementById("dossierList");
       const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
       const f = document.getElementById("admFilter").value;
-
-      const filtered = cachedDossiers.filter(d => {
-        const okF = f === "ALL" || (f === "P1" && d.prio === "P1") || d.status === f;
-        const okQ = !q || [d.id, d.handle, d.platform, d.category, d.notes].some(v => String(v || "").toLowerCase().includes(q));
-        return okF && okQ;
-      });
+      const filtered = cachedDossiers.filter(d => (f === "ALL" || (f === "P1" && d.prio === "P1") || d.status === f) && (!q || [d.id, d.handle, d.platform, d.category, d.notes].some(v => String(v || "").toLowerCase().includes(q))));
 
       const cards = await Promise.all(filtered.map(async (d) => {
         const atts = await Promise.all((d.attachments || []).map(async (a) => {
           const { data: signed } = await supabase.storage.from("evidence").createSignedUrl(a.path, 300);
           const url = signed?.signedUrl || "#";
-          const hashShort = a.sha256 ? ` · SHA ${a.sha256.slice(0, 10)}…` : "";
-          return `<a class="btn sm ok" href="${url}" target="_blank" rel="noopener">${esc(a.name)}${esc(hashShort)}</a>`;
+          return `<a class="btn sm ok" href="${url}" target="_blank" rel="noopener">${esc(a.name)}</a>`;
         }));
-
         return `
           <div class="dossier ${esc((d.prio || "P2").toLowerCase())}">
             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -765,7 +572,7 @@
             <div style="margin:6px 0;">${esc(d.notes)}</div>
             <div class="field" style="margin-top:6px;">
               <label>Interne admin-notitie</label>
-              <input class="input" data-note="${esc(d.id)}" value="${esc(d.admin_notes || "")}" placeholder="Alleen zichtbaar voor admin..." />
+              <input class="input" data-note="${esc(d.id)}" value="${esc(d.admin_notes || "")}" />
             </div>
             <div class="btn-row" style="margin-top:4px;">${atts.join("")}</div>
             <div class="btn-row">
@@ -778,53 +585,40 @@
           </div>
         `;
       }));
-
       wrap.innerHTML = cards.join("") || `<p class="muted">Geen dossiers gevonden.</p>`;
 
-      wrap.querySelectorAll("[data-status]").forEach(sel => {
-        sel.addEventListener("change", async () => {
-          const id = sel.dataset.status;
-          const hit = cachedDossiers.find(x => x.id === id);
-          const log = Array.isArray(hit?.audit_log) ? hit.audit_log.slice() : [];
-          log.push({ at: new Date().toISOString(), by: currentUser?.email || "admin", status: sel.value });
-          const { error } = await supabase.from("dossiers").update({ status: sel.value, audit_log: log }).eq("id", id);
-          if (error) return toast(error.message);
-          toast("Status bijgewerkt");
-          await loadDossiers();
-        });
-      });
+      wrap.querySelectorAll("[data-status]").forEach(sel => sel.addEventListener("change", async () => {
+        const id = sel.dataset.status;
+        const hit = cachedDossiers.find(x => x.id === id);
+        const log = Array.isArray(hit?.audit_log) ? hit.audit_log.slice() : [];
+        log.push({ at: new Date().toISOString(), by: "keypad-admin", status: sel.value });
+        const { error } = await supabase.from("dossiers").update({ status: sel.value, audit_log: log }).eq("id", id);
+        if (error) return toast(error.message);
+        toast("Status bijgewerkt"); await loadDossiers();
+      }));
 
-      wrap.querySelectorAll("[data-save-note]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.saveNote;
-          const input = wrap.querySelector(`[data-note="${CSS.escape(id)}"]`);
-          const { error } = await supabase.from("dossiers").update({ admin_notes: input?.value || "" }).eq("id", id);
-          if (error) return toast(error.message);
-          toast("Notitie bewaard");
-          await loadDossiers();
-        });
-      });
+      wrap.querySelectorAll("[data-save-note]").forEach(btn => btn.addEventListener("click", async () => {
+        const id = btn.dataset.saveNote;
+        const input = wrap.querySelector(`[data-note="${CSS.escape(id)}"]`);
+        const { error } = await supabase.from("dossiers").update({ admin_notes: input?.value || "" }).eq("id", id);
+        if (error) return toast(error.message);
+        toast("Notitie bewaard"); await loadDossiers();
+      }));
 
-      wrap.querySelectorAll("[data-del]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.del;
-          const hit = cachedDossiers.find(x => x.id === id);
-          const paths = (hit?.attachments || []).map(a => a.path).filter(Boolean);
-          if (paths.length) await supabase.storage.from("evidence").remove(paths);
-          const { error } = await supabase.from("dossiers").delete().eq("id", id);
-          if (error) return toast(error.message);
-          toast("Dossier verwijderd");
-          await loadDossiers();
-        });
-      });
+      wrap.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", async () => {
+        const id = btn.dataset.del;
+        const hit = cachedDossiers.find(x => x.id === id);
+        const paths = (hit?.attachments || []).map(a => a.path).filter(Boolean);
+        if (paths.length) await supabase.storage.from("evidence").remove(paths);
+        const { error } = await supabase.from("dossiers").delete().eq("id", id);
+        if (error) return toast(error.message);
+        toast("Dossier verwijderd"); await loadDossiers();
+      }));
     }
 
     async function loadDossiers() {
       const { data, error } = await supabase.from("dossiers").select("*").order("created_at", { ascending: false });
-      if (error) {
-        document.getElementById("dossierList").innerHTML = `<p class="muted">${esc(error.message)}</p>`;
-        return;
-      }
+      if (error) { document.getElementById("dossierList").innerHTML = `<p class="muted">${esc(error.message)}</p>`; return; }
       cachedDossiers = data || [];
       updateKPIs(cachedDossiers);
       await renderDossiers();
@@ -835,24 +629,13 @@
     document.getElementById("admFilter").addEventListener("change", renderDossiers);
 
     async function syncAuth() {
-      const { data: { session } } = await supabase.auth.getSession();
-      currentUser = session?.user || null;
-      const isAdmin = Boolean(currentUser);
       const tag = document.getElementById("modeTag");
       tag.textContent = isAdmin ? "ADMIN" : "ANON";
       tag.classList.toggle("locked", !isAdmin);
       document.getElementById("loginBox").style.display = isAdmin ? "none" : "block";
       document.getElementById("adminBox").style.display = isAdmin ? "block" : "none";
-      document.getElementById("admUser").textContent = currentUser?.email || "";
-      if (isAdmin) {
-        await loadDossiers();
-      } else {
-        cachedDossiers = [];
-        updateKPIs([]);
-      }
+      if (isAdmin) { await loadDossiers(); } else { cachedDossiers = []; updateKPIs([]); }
     }
-
-    supabase.auth.onAuthStateChange(() => { syncAuth(); });
 
     await loadConfig();
     await syncAuth();
