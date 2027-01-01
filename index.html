@@ -520,13 +520,15 @@
     const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
     const VERIFY_PIN_URL = `${SUPABASE_URL}/functions/v1/verify-pin`;
+    const ADMIN_DOSSIERS_URL = `${SUPABASE_URL}/functions/v1/admin-dossiers`;
     const VIDEO_SRC = "./briefing.mp4";
 
-    const SS_AUTH = "dm1119_keypad_auth_v1";
     const SS_FAILS = "dm1119_pin_fails_v1";
     const SS_LOCK_UNTIL = "dm1119_pin_lock_until_v1";
     const SS_LOG = "dm1119_admin_action_log_v1";
     const SS_HUD = "dm1119_hud_enabled_v1";
+    const SS_NET = "dm1119_net_active_v1";
+    const SS_UC = "dm1119_uc_active_v1";
 
     const MAX_FAILS = 5;
     const LOCK_SECONDS = 45;
@@ -534,12 +536,14 @@
     const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let isAdmin = sessionStorage.getItem(SS_AUTH) === "1";
+    let sessionAdminCode = "";
+    let isAdmin = false;
     let hudEnabled = sessionStorage.getItem(SS_HUD) !== "0";
     let pinBuffer = "";
     let cachedDossiers = [];
-    let netActive = false;
-    let ucActive = true;
+    let netActive = sessionStorage.getItem(SS_NET) === "1";
+    let ucActive = sessionStorage.getItem(SS_UC) !== "0";
+    let busy = false;
 
     const briefingVideo = document.getElementById("briefingVideo");
     if (briefingVideo && VIDEO_SRC) {
@@ -554,6 +558,39 @@
       clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove("show"), 2200);
     };
     const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    const fnHeaders = (extra = {}) => ({
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+      ...extra
+    });
+
+    async function verifyPin(mode, code) {
+      const res = await fetch(VERIFY_PIN_URL, {
+        method: "POST",
+        headers: fnHeaders(),
+        body: JSON.stringify({ mode, code: String(code || "").trim() })
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok && Boolean(data.ok), status: res.status, error: data.error || "" };
+    }
+
+    async function adminApi(action, extra = {}) {
+      if (!isAdmin || !sessionAdminCode) {
+        throw new Error("Admin-sessie niet actief.");
+      }
+      const res = await fetch(ADMIN_DOSSIERS_URL, {
+        method: "POST",
+        headers: fnHeaders({ "x-admin-code": sessionAdminCode }),
+        body: JSON.stringify({ action, code: sessionAdminCode, ...extra })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Admin API fout (${res.status})`);
+      }
+      return data;
+    }
 
     let hudRaf = null;
     let hudRenderer = null;
@@ -629,6 +666,18 @@
       try { return JSON.parse(sessionStorage.getItem(SS_LOG) || "[]"); } catch { return []; }
     }
 
+    function appendActionLog(action, detail = "", level = "OK") {
+      const logs = getActionLogs();
+      logs.push({
+        at: new Date().toISOString(),
+        action,
+        detail,
+        level
+      });
+      sessionStorage.setItem(SS_LOG, JSON.stringify(logs.slice(-250)));
+      renderActionLogs();
+    }
+
     function renderActionLogs() {
       const feed = document.getElementById("adminLogFeed");
       if (!feed) return;
@@ -649,500 +698,517 @@
       }).join("");
     }
 
-    async function recordAction(action, detail = "", level = "INFO", dossierId = null) {
-      const entry = {
-        at: new Date().toISOString(),
-        actor: isAdmin ? "keypad-admin" : "anon",
-        action,
-        detail,
-        level
-      };
-      const logs = getActionLogs();
-      logs.push(entry);
-      sessionStorage.setItem(SS_LOG, JSON.stringify(logs.slice(-300)));
-      renderActionLogs();
+    function syncStatusBanner() {
+      const netEl = document.getElementById("netState");
+      const beacon = document.getElementById("beaconDot");
+      const ucBanner = document.getElementById("ucBanner");
+      if (netEl) netEl.textContent = netActive ? "ACTIVE" : "STANDBY";
+      if (beacon) beacon.classList.toggle("alert", netActive);
+      if (ucBanner) ucBanner.classList.toggle("hidden", !ucActive);
+    }
 
-      if (dossierId) {
-        const hit = cachedDossiers.find(x => x.id === dossierId);
-        const chain = Array.isArray(hit?.audit_log) ? hit.audit_log.slice() : [];
-        chain.push({ at: entry.at, by: entry.actor, action, detail });
-        await supabase.from("dossiers").update({ audit_log: chain }).eq("id", dossierId);
+    function setKpis(list = null) {
+      if (!isAdmin || !Array.isArray(list)) {
+        document.getElementById("kpiTotal").textContent = "LOCK";
+        document.getElementById("kpiP1").textContent = "LOCK";
+        document.getElementById("kpiActive").textContent = "LOCK";
+        document.getElementById("kpiClosed").textContent = "LOCK";
+        return;
+      }
+      document.getElementById("kpiTotal").textContent = String(list.length);
+      document.getElementById("kpiP1").textContent = String(list.filter(d => d.prio === "P1").length);
+      document.getElementById("kpiActive").textContent = String(list.filter(d => d.status !== "GESLOTEN").length);
+      document.getElementById("kpiClosed").textContent = String(list.filter(d => d.status === "GESLOTEN").length);
+    }
+
+    function getLockUntil() { return Number(sessionStorage.getItem(SS_LOCK_UNTIL) || "0"); }
+    function getFailCount() { return Number(sessionStorage.getItem(SS_FAILS) || "0"); }
+    function isLockedOut() { return Date.now() < getLockUntil(); }
+
+    function updateLockoutUI() {
+      const until = getLockUntil();
+      const banner = document.getElementById("lockoutBanner");
+      const keys = document.querySelectorAll("#keypadGrid .key-btn");
+      const remMs = until - Date.now();
+      if (remMs > 0) {
+        const sec = Math.ceil(remMs / 1000);
+        banner.textContent = `LOCKOUT ACTIEF — wacht ${sec}s na ${MAX_FAILS} foute pogingen.`;
+        keys.forEach(b => { b.disabled = true; });
+      } else {
+        banner.textContent = "";
+        keys.forEach(b => { b.disabled = busy; });
       }
     }
 
-    async function sha256File(file) {
-      const buf = await file.arrayBuffer();
-      const hash = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    async function verifyRemoteCode(mode, code) {
-      try {
-        const res = await fetch(VERIFY_PIN_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          body: JSON.stringify({ mode, code })
-        });
-        const data = await res.json().catch(() => ({}));
-        return { ok: res.ok && Boolean(data.ok), status: res.status, error: data.error || "" };
-      } catch {
-        return { ok: false, status: 0, error: "Network error" };
+    function renderPinDisplay() {
+      const el = document.getElementById("pinDisplay");
+      if (!pinBuffer.length) {
+        el.textContent = "••••••";
+        return;
       }
+      el.textContent = "•".repeat(pinBuffer.length);
     }
 
-    setInterval(() => {
-      document.getElementById("utcClock").textContent = new Date().toISOString().slice(11, 19) + " UTC";
-      syncLockoutUI();
-    }, 1000);
-
-    function syncConfigUI() {
-      document.getElementById("netState").textContent = netActive ? "ACTIVE" : "STANDBY";
-      document.getElementById("beaconDot").classList.toggle("alert", netActive);
-      document.getElementById("ucBanner").classList.toggle("hidden", !ucActive);
+    function syncAdminUI() {
+      const tag = document.getElementById("modeTag");
+      const loginBox = document.getElementById("loginBox");
+      const adminBox = document.getElementById("adminBox");
+      if (isAdmin && sessionAdminCode) {
+        tag.textContent = "ADMIN";
+        tag.classList.remove("locked");
+        loginBox.style.display = "none";
+        adminBox.style.display = "block";
+        renderActionLogs();
+      } else {
+        tag.textContent = "ANON";
+        tag.classList.add("locked");
+        loginBox.style.display = "block";
+        adminBox.style.display = "none";
+        setKpis(null);
+      }
+      syncStatusBanner();
     }
 
-    function setTab(name) {
+    function goTab(tab) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-      document.getElementById("view-" + name)?.classList.add("active");
-      document.querySelector(`.nav button[data-tab="${name}"]`)?.classList.add("active");
-      recordAction("TAB_SWITCH", `Naar ${name.toUpperCase()}`);
-    }
-    document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
-    document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.go)));
-
-    document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
-      await navigator.clipboard?.writeText(b.dataset.copy);
-      toast("Gekopieerd: " + b.dataset.copy);
-      recordAction("COPY_HANDLE", b.dataset.copy);
-    }));
-
-    const pinDisplay = document.getElementById("pinDisplay");
-    const loginErr = document.getElementById("loginErr");
-    const lockoutBanner = document.getElementById("lockoutBanner");
-    const keypadWrap = document.getElementById("keypadWrap");
-
-    function getLockRemainingSec() {
-      const until = Number(sessionStorage.getItem(SS_LOCK_UNTIL) || "0");
-      return Math.max(0, Math.ceil((until - Date.now()) / 1000));
-    }
-
-    function syncLockoutUI() {
-      const rem = getLockRemainingSec();
-      const locked = rem > 0;
-      document.querySelectorAll("#keypadGrid button").forEach(btn => { btn.disabled = locked; });
-      if (locked) {
-        lockoutBanner.textContent = `KEYPAD GEBLOKKEERD // Probeer opnieuw over ${rem}s`;
-      } else {
-        const fails = Number(sessionStorage.getItem(SS_FAILS) || "0");
-        lockoutBanner.textContent = fails > 0 ? `Mislukte pogingen: ${fails}/${MAX_FAILS}` : "";
+      document.getElementById(`view-${tab}`)?.classList.add("active");
+      document.querySelector(`.nav button[data-tab="${tab}"]`)?.classList.add("active");
+      if (tab === "admin") {
+        updateLockoutUI();
+        if (isAdmin && sessionAdminCode) loadDossiers().catch(() => {});
       }
     }
 
-    function updatePinDisplay() {
-      pinDisplay.textContent = pinBuffer ? "•".repeat(pinBuffer.length) : "••••••";
-    }
+    document.querySelectorAll(".nav button[data-tab]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.tab)));
+    document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.go)));
 
-    document.querySelectorAll("[data-digit]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (getLockRemainingSec() > 0 || pinBuffer.length >= 10) return;
-        pinBuffer += btn.dataset.digit;
-        loginErr.textContent = "";
-        updatePinDisplay();
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          toast("Gekopieerd: " + btn.dataset.copy);
+        } catch {
+          toast("Kopiëren mislukt");
+        }
       });
+    });
+
+    document.getElementById("keypadGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-digit]");
+      if (!btn || isLockedOut() || busy) return;
+      if (pinBuffer.length >= 12) return;
+      pinBuffer += btn.dataset.digit;
+      document.getElementById("loginErr").textContent = "";
+      renderPinDisplay();
     });
 
     document.getElementById("pinClearBtn").addEventListener("click", () => {
       pinBuffer = "";
-      loginErr.textContent = "";
-      updatePinDisplay();
-      recordAction("KEYPAD_CLEAR", "Invoer gewist");
+      document.getElementById("loginErr").textContent = "";
+      renderPinDisplay();
     });
 
-    async function submitPin() {
-      if (getLockRemainingSec() > 0) { syncLockoutUI(); return; }
-      if (!pinBuffer) return;
-      const candidate = pinBuffer;
-      pinBuffer = "";
-      updatePinDisplay();
-      loginErr.textContent = "VERIFIËREN...";
-
-      const check = await verifyRemoteCode("login", candidate);
-      if (check.ok) {
-        sessionStorage.removeItem(SS_FAILS);
-        sessionStorage.removeItem(SS_LOCK_UNTIL);
-        isAdmin = true;
-        sessionStorage.setItem(SS_AUTH, "1");
-        loginErr.textContent = "";
-        syncLockoutUI();
-        toast("Keypad geaccepteerd");
-        await recordAction("KEYPAD_LOGIN_OK", "Admin ontgrendeld (server-side)");
-        await syncAuth();
-      } else {
-        keypadWrap.classList.remove("shake");
-        void keypadWrap.offsetWidth;
-        keypadWrap.classList.add("shake");
-
-        const fails = Number(sessionStorage.getItem(SS_FAILS) || "0") + 1;
-        sessionStorage.setItem(SS_FAILS, String(fails));
-        loginErr.textContent = check.status === 0 ? "NETWERKFOUT // VERIFY-PIN" : "ONGELDIGE SECURITY CODE";
-        if (fails >= MAX_FAILS) {
-          const until = Date.now() + LOCK_SECONDS * 1000;
-          sessionStorage.setItem(SS_LOCK_UNTIL, String(until));
-          sessionStorage.setItem(SS_FAILS, "0");
-          await recordAction("KEYPAD_LOCKOUT", `${LOCK_SECONDS}s blokkade na ${MAX_FAILS} fouten`, "WARN");
-        } else {
-          await recordAction("KEYPAD_LOGIN_FAIL", `Poging ${fails}/${MAX_FAILS} (${check.status})`, "ERR");
-        }
-        syncLockoutUI();
+    document.getElementById("pinSubmitBtn").addEventListener("click", async () => {
+      if (isLockedOut() || busy) return;
+      const code = pinBuffer.trim();
+      if (!code) {
+        document.getElementById("loginErr").textContent = "Voer eerst een code in.";
+        return;
       }
-    }
-
-    document.getElementById("pinSubmitBtn").addEventListener("click", submitPin);
-    document.addEventListener("keydown", (e) => {
-      if (!document.getElementById("view-admin").classList.contains("active") || isAdmin) return;
-      if (getLockRemainingSec() > 0) return;
-      if (/^[0-9]$/.test(e.key)) { pinBuffer = (pinBuffer + e.key).slice(0, 10); updatePinDisplay(); }
-      if (e.key === "Backspace") { pinBuffer = pinBuffer.slice(0, -1); updatePinDisplay(); }
-      if (e.key === "Enter") { e.preventDefault(); submitPin(); }
+      busy = true;
+      updateLockoutUI();
+      try {
+        const res = await verifyPin("login", code);
+        if (res.ok) {
+          sessionStorage.removeItem(SS_FAILS);
+          sessionStorage.removeItem(SS_LOCK_UNTIL);
+          sessionAdminCode = code;
+          isAdmin = true;
+          pinBuffer = "";
+          renderPinDisplay();
+          document.getElementById("loginErr").textContent = "";
+          syncAdminUI();
+          appendActionLog("ADMIN_LOGIN", "Keypad geverifieerd via verify-pin");
+          toast("ADMIN ONTGRENDELD");
+          await loadDossiers();
+        } else {
+          const fails = getFailCount() + 1;
+          sessionStorage.setItem(SS_FAILS, String(fails));
+          pinBuffer = "";
+          renderPinDisplay();
+          const wrap = document.getElementById("keypadWrap");
+          wrap.classList.remove("shake");
+          void wrap.offsetWidth;
+          wrap.classList.add("shake");
+          if (fails >= MAX_FAILS) {
+            sessionStorage.setItem(SS_LOCK_UNTIL, String(Date.now() + LOCK_SECONDS * 1000));
+            sessionStorage.setItem(SS_FAILS, "0");
+            document.getElementById("loginErr").textContent = `Te veel pogingen. ${LOCK_SECONDS}s lockout.`;
+          } else {
+            document.getElementById("loginErr").textContent = `ONGELDIGE SECURITY CODE (${fails}/${MAX_FAILS})`;
+          }
+          appendActionLog("ADMIN_LOGIN_FAIL", `Poging ${fails}/${MAX_FAILS}`, "WARN");
+        }
+      } catch (err) {
+        document.getElementById("loginErr").textContent = err.message || "Verificatiefout";
+      } finally {
+        busy = false;
+        updateLockoutUI();
+      }
     });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionAdminCode = "";
+      isAdmin = false;
+      cachedDossiers = [];
+      pinBuffer = "";
+      renderPinDisplay();
+      appendActionLog("ADMIN_LOCK", "Sessie vergrendeld");
+      syncAdminUI();
+      toast("VERGRENDELD");
+    });
+
+    document.getElementById("toggleNetBtn").addEventListener("click", () => {
+      netActive = !netActive;
+      sessionStorage.setItem(SS_NET, netActive ? "1" : "0");
+      syncStatusBanner();
+      appendActionLog("NET_STATUS", netActive ? "ACTIVE" : "STANDBY");
+      toast("Netstatus: " + (netActive ? "ACTIVE" : "STANDBY"));
+    });
+
+    document.getElementById("toggleUcBtn").addEventListener("click", () => {
+      ucActive = !ucActive;
+      sessionStorage.setItem(SS_UC, ucActive ? "1" : "0");
+      syncStatusBanner();
+      appendActionLog("UC_BANNER", ucActive ? "AAN" : "UIT");
+      toast("Banner: " + (ucActive ? "AAN" : "UIT"));
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      appendActionLog("PRINT_PDF", "Afdrukvenster geopend");
+      window.print();
+    });
+
+    document.getElementById("exportLogBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(getActionLogs(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dm1119-log-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      appendActionLog("EXPORT_LOG", "JSON-logboek gedownload");
+      toast("Log geëxporteerd");
+    });
+
+    async function sha256Hex(file) {
+      const buf = await file.arrayBuffer();
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
 
     const fFiles = document.getElementById("fFiles");
     const fileChips = document.getElementById("fileChips");
     fFiles.addEventListener("change", () => {
-      const list = Array.from(fFiles.files || []).slice(0, MAX_FILES);
-      fileChips.innerHTML = list.map(f => `<span class="file-chip">${esc(f.name)} (${(f.size / 1024).toFixed(0)} KB)</span>`).join("");
+      const files = [...(fFiles.files || [])];
+      fileChips.innerHTML = files.map(f => `<span class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(1)} MB)</span>`).join("");
     });
-
-    async function loadConfig() {
-      const { data } = await supabase.from("site_config").select("net_active, under_construction").eq("id", 1).single();
-      if (data) { netActive = Boolean(data.net_active); ucActive = Boolean(data.under_construction); syncConfigUI(); }
-    }
 
     document.getElementById("intakeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const id = "DM-" + Date.now().toString(36).toUpperCase();
-      const files = Array.from(fFiles.files || []).slice(0, MAX_FILES);
-      const attachments = [];
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const files = [...(fFiles.files || [])];
+      if (files.length > MAX_FILES) {
+        toast(`Max. ${MAX_FILES} bestanden`);
+        return;
+      }
       for (const f of files) {
-        if (f.size > MAX_FILE_BYTES) { toast(`${f.name} > 25 MB overgeslagen`); continue; }
-        const sha256 = await sha256File(f);
-        const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const path = `${id}/${Date.now()}-${safeName}`;
-        const { error } = await supabase.storage.from("evidence").upload(path, f, { upsert: false });
-        if (error) { toast(`Upload mislukt: ${f.name}`); continue; }
-        attachments.push({ name: f.name, path, type: f.type, size: f.size, sha256 });
+        if (f.size > MAX_FILE_BYTES) {
+          toast(`Te groot: ${f.name}`);
+          return;
+        }
       }
-      const createdAt = new Date().toISOString();
-      const payload = {
-        id,
-        handle: document.getElementById("fHandle").value.trim(),
-        platform: document.getElementById("fPlatform").value,
-        category: document.getElementById("fCategory").value.trim() || "Signaal",
-        prio: document.getElementById("fPrio").value,
-        url: document.getElementById("fUrl").value.trim() || null,
-        evidence_ref: document.getElementById("fEvidenceRef").value.trim() || null,
-        notes: document.getElementById("fNotes").value.trim(),
-        status: "NIEUW",
-        attachments,
-        audit_log: [{ at: createdAt, by: "intake", action: "CREATED", detail: `${attachments.length} bijlage(n)` }]
-      };
-      const { error } = await supabase.from("dossiers").insert(payload);
-      const box = document.getElementById("receiptBox");
-      box.style.display = "block";
-      if (error) {
-        box.textContent = "FOUT: " + error.message;
-        await recordAction("INTAKE_FAIL", error.message, "ERR");
+
+      submitBtn.disabled = true;
+      try {
+        const id = "DM-" + Math.random().toString(36).slice(2, 10).toUpperCase();
+        const now = new Date().toISOString();
+        const attachments = [];
+
+        for (const f of files) {
+          const sha256 = await sha256Hex(f);
+          const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const path = `${id}/${Date.now()}_${safeName}`;
+          const { error: upErr } = await supabase.storage.from("evidence").upload(path, f, { upsert: false });
+          if (upErr) throw new Error(`Upload mislukt (${f.name}): ${upErr.message}`);
+          attachments.push({ name: f.name, size: f.size, type: f.type || "application/octet-stream", path, sha256 });
+        }
+
+        const dossier = {
+          id,
+          created_at: now,
+          handle: document.getElementById("fHandle").value.trim(),
+          platform: document.getElementById("fPlatform").value,
+          category: document.getElementById("fCategory").value.trim() || "Signaal",
+          prio: document.getElementById("fPrio").value,
+          url: document.getElementById("fUrl").value.trim(),
+          evidence_ref: document.getElementById("fEvidenceRef").value.trim(),
+          notes: document.getElementById("fNotes").value.trim(),
+          status: "NIEUW",
+          admin_notes: "",
+          attachments,
+          audit_log: [{ at: now, by: "INTAKE", action: "CREATED", status: "NIEUW", detail: `${attachments.length} bijlage(n)` }]
+        };
+
+        const { error: insErr } = await supabase.from("dossiers").insert(dossier);
+        if (insErr) throw new Error(insErr.message);
+
+        const receipt = document.getElementById("receiptBox");
+        receipt.style.display = "block";
+        receipt.textContent = `ONTVANGEN // ${id}\nTIJD: ${now}\nBIJLAGEN: ${attachments.length}\nSTATUS: NIEUW`;
+        e.target.reset();
+        fileChips.innerHTML = "";
+        toast("Dossier opgeslagen: " + id);
+        if (isAdmin && sessionAdminCode) await loadDossiers();
+      } catch (err) {
+        toast(err.message || "Fout bij opslaan");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    async function loadDossiers() {
+      if (!isAdmin || !sessionAdminCode) return;
+      const data = await adminApi("list");
+      cachedDossiers = Array.isArray(data.dossiers) ? data.dossiers : [];
+      setKpis(cachedDossiers);
+      renderDossiers();
+    }
+
+    function renderDossiers() {
+      const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
+      const filter = document.getElementById("admFilter").value;
+      const listEl = document.getElementById("dossierList");
+
+      const filtered = cachedDossiers.filter(d => {
+        if (filter === "P1" && d.prio !== "P1") return false;
+        if (["NIEUW", "ONDERZOEK", "GESLOTEN"].includes(filter) && d.status !== filter) return false;
+        if (!q) return true;
+        const hay = [
+          d.id, d.handle, d.platform, d.category, d.prio, d.status, d.notes, d.admin_notes,
+          ...(Array.isArray(d.attachments) ? d.attachments.map(a => `${a.name} ${a.sha256}`) : [])
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById("dossierCount").textContent = `${filtered.length} / ${cachedDossiers.length}`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="muted">Geen dossiers gevonden.</p>`;
         return;
       }
-      e.target.reset(); fileChips.innerHTML = "";
-      box.textContent = `ONTVANGEN // REF: ${id} // BIJLAGEN: ${attachments.length}`;
-      toast("Melding geregistreerd");
-      await recordAction("INTAKE_CREATED", `${id} (${payload.handle})`, "INFO");
-      if (isAdmin) await loadDossiers();
+
+      listEl.innerHTML = filtered.map(d => {
+        const atts = Array.isArray(d.attachments) ? d.attachments : [];
+        const logs = Array.isArray(d.audit_log) ? d.audit_log : [];
+        const pClass = d.prio === "P1" ? "p1" : d.prio === "P2" ? "p2" : "";
+        return `
+          <div class="dossier ${pClass}" data-id="${esc(d.id)}">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div><strong>${esc(d.id)}</strong> · <span class="tag">${esc(d.prio || "P2")}</span> · <span class="tag warn">${esc(d.status || "NIEUW")}</span></div>
+              <span class="muted" style="font-family:var(--mono); font-size:0.7rem;">${esc(d.created_at || "")}</span>
+            </div>
+            <div style="margin-top:6px; font-family:var(--mono); font-size:0.78rem;">
+              <strong>${esc(d.handle || "")}</strong> · ${esc(d.platform || "")} · ${esc(d.category || "")}
+            </div>
+            ${d.url ? `<div class="muted" style="margin-top:4px; word-break:break-all;">URL: ${esc(d.url)}</div>` : ""}
+            ${d.evidence_ref ? `<div class="muted" style="margin-top:2px;">Ref: ${esc(d.evidence_ref)}</div>` : ""}
+            <p style="margin-top:6px; white-space:pre-wrap;">${esc(d.notes || "")}</p>
+
+            ${atts.length ? `
+              <div class="att-list">
+                ${atts.map(a => `
+                  <div class="att-row">
+                    <strong>${esc(a.name || "bestand")}</strong>
+                    <span class="sha-text">SHA-256: ${esc(a.sha256 || "n/a")}</span>
+                    ${a.path ? `<button class="btn sm ok" type="button" data-signed-path="${esc(a.path)}">Open Signed URL</button>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            <div class="row-2" style="margin-top:10px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>Status</label>
+                <select data-status-id="${esc(d.id)}">
+                  <option value="NIEUW" ${d.status === "NIEUW" ? "selected" : ""}>NIEUW</option>
+                  <option value="ONDERZOEK" ${d.status === "ONDERZOEK" ? "selected" : ""}>ONDERZOEK</option>
+                  <option value="GESLOTEN" ${d.status === "GESLOTEN" ? "selected" : ""}>GESLOTEN</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Acties</label>
+                <div class="btn-row" style="margin-top:0;">
+                  <button class="btn sm crit" type="button" data-delete-id="${esc(d.id)}">Verwijder</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:8px;">
+              <label>Interne notitie</label>
+              <textarea data-note-id="${esc(d.id)}" style="min-height:64px;">${esc(d.admin_notes || "")}</textarea>
+              <div class="btn-row">
+                <button class="btn sm pri" type="button" data-save-note-id="${esc(d.id)}">Notitie Opslaan</button>
+              </div>
+            </div>
+
+            ${logs.length ? `
+              <div class="audit-chain">
+                ${logs.map(l => `<div class="audit-item"><strong>${esc(l.action || "")}</strong> · ${esc(l.at || "")} · ${esc(l.detail || "")}</div>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("admSearch").addEventListener("input", renderDossiers);
+    document.getElementById("admFilter").addEventListener("change", renderDossiers);
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      try {
+        await loadDossiers();
+        appendActionLog("LIST_DOSSIERS", `${cachedDossiers.length} dossiers geladen`);
+        toast("Register ververst");
+      } catch (err) {
+        appendActionLog("LIST_ERR", err.message, "ERR");
+        toast(err.message);
+      }
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await recordAction("ADMIN_LOCK", "Sessie vergrendeld");
-      isAdmin = false;
-      sessionStorage.removeItem(SS_AUTH);
-      await syncAuth();
+    document.getElementById("dossierList").addEventListener("change", async (e) => {
+      const sel = e.target.closest("select[data-status-id]");
+      if (!sel) return;
+      const id = sel.dataset.statusId;
+      const status = sel.value;
+      try {
+        await adminApi("update_status", { id, status });
+        appendActionLog("STATUS_CHANGE", `${id} -> ${status}`);
+        toast(`Status: ${status}`);
+        await loadDossiers();
+      } catch (err) {
+        appendActionLog("STATUS_ERR", `${id}: ${err.message}`, "ERR");
+        toast(err.message);
+      }
     });
 
-    document.getElementById("toggleNetBtn").addEventListener("click", async () => {
-      const next = !netActive;
-      const { error } = await supabase.from("site_config").update({ net_active: next, updated_at: new Date().toISOString() }).eq("id", 1);
-      if (error) { await recordAction("CONFIG_NET_FAIL", error.message, "ERR"); return toast(error.message); }
-      netActive = next; syncConfigUI();
-      toast("Netstatus bijgewerkt");
-      await recordAction("CONFIG_NET", next ? "ACTIVE" : "STANDBY");
-    });
-
-    document.getElementById("toggleUcBtn").addEventListener("click", async () => {
-      const next = !ucActive;
-      const { error } = await supabase.from("site_config").update({ under_construction: next, updated_at: new Date().toISOString() }).eq("id", 1);
-      if (error) { await recordAction("CONFIG_UC_FAIL", error.message, "ERR"); return toast(error.message); }
-      ucActive = next; syncConfigUI();
-      toast("Under Construction bijgewerkt");
-      await recordAction("CONFIG_UC", next ? "AAN" : "UIT");
-    });
-
-    document.getElementById("printBtn").addEventListener("click", () => {
-      recordAction("PRINT_DOSSIERS", "Print/PDF geopend");
-      window.print();
-    });
-
-    document.getElementById("exportLogBtn").addEventListener("click", async () => {
-      const payload = JSON.stringify({ exported_at: new Date().toISOString(), logs: getActionLogs() }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `dm1119-audit-log-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      await recordAction("LOG_EXPORT", "JSON geëxporteerd");
-    });
-
-    const logWipeModal = document.getElementById("logWipeModal");
-    const logWipeCodeInput = document.getElementById("logWipeCodeInput");
-    const logWipeErr = document.getElementById("logWipeErr");
-    const closeLogWipe = () => {
-      logWipeModal.classList.remove("open");
-      logWipeErr.textContent = "";
-      logWipeCodeInput.value = "";
-    };
-
-    document.getElementById("clearLocalLogBtn").addEventListener("click", async () => {
-      if (!isAdmin) return;
-      logWipeErr.textContent = "";
-      logWipeCodeInput.value = "";
-      logWipeModal.classList.add("open");
-      logWipeCodeInput.focus();
-      await recordAction("LOG_WIPE_MODAL_OPEN", "Slot-code gevraagd voor scherm-log", "WARN");
-    });
-
-    document.getElementById("logWipeCancelBtn").addEventListener("click", async () => {
-      closeLogWipe();
-      await recordAction("LOG_WIPE_CANCEL", "Scherm-log purge geannuleerd");
-    });
-
-    document.getElementById("logWipeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const check = await verifyRemoteCode("log_wipe", logWipeCodeInput.value.trim());
-      if (!check.ok) {
-        logWipeErr.textContent = check.status === 0 ? "NETWERKFOUT // VERIFY-PIN" : "ONGELDIGE SLOT-CODE";
-        await recordAction("LOG_WIPE_FAIL", `Ongeldige slot-code (${check.status})`, "ERR");
+    document.getElementById("dossierList").addEventListener("click", async (e) => {
+      const signedBtn = e.target.closest("[data-signed-path]");
+      if (signedBtn) {
+        const path = signedBtn.dataset.signedPath;
+        try {
+          const { signedUrl } = await adminApi("signed_url", { path });
+          if (!signedUrl) throw new Error("Geen signed URL ontvangen");
+          window.open(signedUrl, "_blank", "noopener");
+          appendActionLog("SIGNED_URL", path);
+        } catch (err) {
+          appendActionLog("SIGNED_URL_ERR", `${path}: ${err.message}`, "ERR");
+          toast(err.message);
+        }
         return;
       }
-      closeLogWipe();
-      sessionStorage.removeItem(SS_LOG);
-      renderActionLogs();
-      toast("Scherm-log gewist");
-      await recordAction("LOG_WIPE_OK", "Scherm-log gewist na slot-code", "WARN");
+
+      const noteBtn = e.target.closest("[data-save-note-id]");
+      if (noteBtn) {
+        const id = noteBtn.dataset.saveNoteId;
+        const ta = document.querySelector(`textarea[data-note-id="${CSS.escape(id)}"]`);
+        try {
+          await adminApi("save_note", { id, admin_notes: ta ? ta.value : "" });
+          appendActionLog("SAVE_NOTE", id);
+          toast("Notitie opgeslagen");
+          await loadDossiers();
+        } catch (err) {
+          appendActionLog("NOTE_ERR", `${id}: ${err.message}`, "ERR");
+          toast(err.message);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-delete-id]");
+      if (delBtn) {
+        const id = delBtn.dataset.deleteId;
+        if (!confirm(`Dossier ${id} en bijlagen definitief verwijderen?`)) return;
+        try {
+          await adminApi("delete", { id });
+          appendActionLog("DELETE_DOSSIER", id, "WARN");
+          toast("Dossier verwijderd");
+          await loadDossiers();
+        } catch (err) {
+          appendActionLog("DELETE_ERR", `${id}: ${err.message}`, "ERR");
+          toast(err.message);
+        }
+      }
     });
 
     const wipeModal = document.getElementById("wipeModal");
-    const wipeCodeInput = document.getElementById("wipeCodeInput");
-    const wipeErr = document.getElementById("wipeErr");
-    const closeWipe = () => { wipeModal.classList.remove("open"); wipeErr.textContent = ""; wipeCodeInput.value = ""; };
-
-    document.getElementById("clearAllBtn").addEventListener("click", async () => {
-      if (!isAdmin) return;
-      wipeErr.textContent = ""; wipeCodeInput.value = "";
-      wipeModal.classList.add("open"); wipeCodeInput.focus();
-      await recordAction("WIPE_MODAL_OPEN", "Dubbele autorisatie geopend", "WARN");
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      document.getElementById("wipeCodeInput").value = "";
+      document.getElementById("wipeErr").textContent = "";
+      wipeModal.classList.add("open");
+      document.getElementById("wipeCodeInput").focus();
     });
-    document.getElementById("wipeCancelBtn").addEventListener("click", async () => {
-      closeWipe();
-      await recordAction("WIPE_CANCEL", "Purge geannuleerd");
-    });
+    document.getElementById("wipeCancelBtn").addEventListener("click", () => wipeModal.classList.remove("open"));
     document.getElementById("wipeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const check = await verifyRemoteCode("wipe", wipeCodeInput.value.trim());
-      if (!check.ok) {
-        wipeErr.textContent = check.status === 0 ? "NETWERKFOUT // VERIFY-PIN" : "ONGELDIG WIPE-WACHTWOORD";
-        await recordAction("WIPE_AUTH_FAIL", `Ongeldige wipe-code (${check.status})`, "ERR");
-        return;
+      const wipeCode = document.getElementById("wipeCodeInput").value.trim();
+      try {
+        await adminApi("wipe_all", { wipeCode });
+        wipeModal.classList.remove("open");
+        appendActionLog("WIPE_ALL", "Alle dossiers gewist", "WARN");
+        toast("Alle dossiers gewist");
+        await loadDossiers();
+      } catch (err) {
+        document.getElementById("wipeErr").textContent = err.message || "Wipe mislukt";
+        appendActionLog("WIPE_ERR", err.message, "ERR");
       }
-      const { error } = await supabase.from("dossiers").delete().neq("id", "");
-      if (error) {
-        wipeErr.textContent = error.message;
-        await recordAction("WIPE_FAIL", error.message, "ERR");
-        return;
-      }
-      closeWipe();
-      toast("Alle dossiers gewist");
-      await recordAction("WIPE_ALL_OK", "Alle dossiers permanent gewist", "WARN");
-      await loadDossiers();
     });
 
-    function updateKPIs(list) {
-      ["kpiTotal", "kpiP1", "kpiActive", "kpiClosed"].forEach((id, i) => {
-        if (!isAdmin) { document.getElementById(id).textContent = "LOCK"; return; }
-        if (i === 0) document.getElementById(id).textContent = list.length;
-        if (i === 1) document.getElementById(id).textContent = list.filter(x => x.prio === "P1").length;
-        if (i === 2) document.getElementById(id).textContent = list.filter(x => x.status !== "GESLOTEN").length;
-        if (i === 3) document.getElementById(id).textContent = list.filter(x => x.status === "GESLOTEN").length;
-      });
-    }
-
-    async function renderDossiers() {
-      const wrap = document.getElementById("dossierList");
-      const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
-      const f = document.getElementById("admFilter").value;
-      const filtered = cachedDossiers.filter(d => {
-        const inAtt = (d.attachments || []).some(a => String(a.sha256 || "").toLowerCase().includes(q) || String(a.name || "").toLowerCase().includes(q));
-        const okF = f === "ALL" || (f === "P1" && d.prio === "P1") || d.status === f;
-        const okQ = !q || inAtt || [d.id, d.handle, d.platform, d.category, d.notes].some(v => String(v || "").toLowerCase().includes(q));
-        return okF && okQ;
-      });
-      document.getElementById("dossierCount").textContent = `${filtered.length}/${cachedDossiers.length}`;
-
-      const cards = await Promise.all(filtered.map(async (d) => {
-        const atts = await Promise.all((d.attachments || []).map(async (a) => {
-          const { data: signed } = await supabase.storage.from("evidence").createSignedUrl(a.path, 300);
-          const url = signed?.signedUrl || "#";
-          const sha = a.sha256 || "n/a";
-          const isVideo = String(a.type || "").startsWith("video/") || /\.(mp4|webm|mov|m4v)$/i.test(a.name || "");
-          const preview = isVideo && url !== "#"
-            ? `<div class="video-frame" style="margin-top:6px;width:100%;"><video controls playsinline preload="metadata" src="${url}"></video></div>`
-            : "";
-          return `
-            <div class="att-row">
-              <a class="btn sm ok" href="${url}" target="_blank" rel="noopener" data-open-att="${esc(d.id)}" data-att-name="${esc(a.name)}">${esc(a.name)}</a>
-              <span class="sha-text">SHA-256: ${esc(sha)}</span>
-              <button type="button" class="btn sm" data-copy-sha="${esc(sha)}" data-sha-dossier="${esc(d.id)}" data-sha-name="${esc(a.name)}">Kopieer SHA</button>
-              ${preview}
-            </div>
-          `;
-        }));
-
-        const auditItems = (Array.isArray(d.audit_log) ? d.audit_log : []).map(item => `
-          <div class="audit-item">
-            <strong>${esc(item.action || "EVENT")}</strong> · ${esc(item.at || "")} · ${esc(item.by || "system")} ${item.detail ? "— " + esc(item.detail) : ""} ${item.status ? "[" + esc(item.status) + "]" : ""}
-          </div>
-        `).join("") || `<div class="muted">Geen audit-entries.</div>`;
-
-        return `
-          <div class="dossier ${esc((d.prio || "P2").toLowerCase())}">
-            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <strong>${esc(d.id)} // ${esc(d.handle)}</strong>
-              <span class="tag ${d.prio === "P1" ? "locked" : ""}">${esc(d.prio)} · ${esc(d.status)}</span>
-            </div>
-            <div class="muted">${esc(d.platform)} · ${esc(d.category)} · ${new Date(d.created_at).toLocaleString("nl-NL")}</div>
-            <div style="margin:6px 0;">${esc(d.notes)}</div>
-            <div class="field" style="margin-top:6px;">
-              <label>Interne admin-notitie</label>
-              <input class="input" data-note="${esc(d.id)}" value="${esc(d.admin_notes || "")}" />
-            </div>
-            <div class="att-list">${atts.join("")}</div>
-            <div class="audit-chain">
-              <div style="color:var(--olive);font-weight:700;margin-bottom:4px;">AUDIT_LOG TIJDSTEMPELKETEN</div>
-              ${auditItems}
-            </div>
-            <div class="btn-row">
-              <select class="input" style="width:auto;min-height:31px;padding:2px 8px;" data-status="${esc(d.id)}">
-                ${["NIEUW","ONDERZOEK","GESLOTEN"].map(s => `<option ${d.status===s?"selected":""}>${s}</option>`).join("")}
-              </select>
-              <button class="btn sm ok" data-save-note="${esc(d.id)}">Bewaar Notitie</button>
-              <button class="btn sm crit" data-del="${esc(d.id)}">Wis</button>
-            </div>
-          </div>
-        `;
-      }));
-      wrap.innerHTML = cards.join("") || `<p class="muted">Geen dossiers gevonden.</p>`;
-
-      wrap.querySelectorAll("[data-copy-sha]").forEach(btn => btn.addEventListener("click", async () => {
-        const sha = btn.dataset.copySha;
-        await navigator.clipboard?.writeText(sha);
-        toast("SHA-256 gekopieerd");
-        await recordAction("COPY_SHA256", `${btn.dataset.shaDossier} / ${btn.dataset.shaName}`, "INFO", btn.dataset.shaDossier);
-      }));
-
-      wrap.querySelectorAll("[data-open-att]").forEach(link => link.addEventListener("click", () => {
-        recordAction("OPEN_EVIDENCE", `${link.dataset.openAtt} / ${link.dataset.attName}`, "INFO", link.dataset.openAtt);
-      }));
-
-      wrap.querySelectorAll("[data-status]").forEach(sel => sel.addEventListener("change", async () => {
-        const id = sel.dataset.status;
-        const hit = cachedDossiers.find(x => x.id === id);
-        const at = new Date().toISOString();
-        const log = Array.isArray(hit?.audit_log) ? hit.audit_log.slice() : [];
-        log.push({ at, by: "keypad-admin", action: "STATUS_CHANGE", status: sel.value, detail: `-> ${sel.value}` });
-        const { error } = await supabase.from("dossiers").update({ status: sel.value, audit_log: log }).eq("id", id);
-        if (error) { await recordAction("STATUS_FAIL", `${id}: ${error.message}`, "ERR"); return toast(error.message); }
-        toast("Status bijgewerkt");
-        await recordAction("STATUS_CHANGE", `${id} -> ${sel.value}`);
-        await loadDossiers();
-      }));
-
-      wrap.querySelectorAll("[data-save-note]").forEach(btn => btn.addEventListener("click", async () => {
-        const id = btn.dataset.saveNote;
-        const input = wrap.querySelector(`[data-note="${CSS.escape(id)}"]`);
-        const noteVal = input?.value || "";
-        const hit = cachedDossiers.find(x => x.id === id);
-        const log = Array.isArray(hit?.audit_log) ? hit.audit_log.slice() : [];
-        log.push({ at: new Date().toISOString(), by: "keypad-admin", action: "NOTE_SAVED", detail: "Notitie bijgewerkt" });
-        const { error } = await supabase.from("dossiers").update({ admin_notes: noteVal, audit_log: log }).eq("id", id);
-        if (error) { await recordAction("NOTE_FAIL", `${id}: ${error.message}`, "ERR"); return toast(error.message); }
-        toast("Notitie bewaard");
-        await recordAction("NOTE_SAVED", id);
-        await loadDossiers();
-      }));
-
-      wrap.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", async () => {
-        const id = btn.dataset.del;
-        const hit = cachedDossiers.find(x => x.id === id);
-        const paths = (hit?.attachments || []).map(a => a.path).filter(Boolean);
-        if (paths.length) await supabase.storage.from("evidence").remove(paths);
-        const { error } = await supabase.from("dossiers").delete().eq("id", id);
-        if (error) { await recordAction("DELETE_FAIL", `${id}: ${error.message}`, "ERR"); return toast(error.message); }
-        toast("Dossier verwijderd");
-        await recordAction("DOSSIER_DELETED", `${id} (${paths.length} bestand(en))`, "WARN");
-        await loadDossiers();
-      }));
-    }
-
-    async function loadDossiers(silent = false) {
-      const { data, error } = await supabase.from("dossiers").select("*").order("created_at", { ascending: false });
-      if (error) {
-        document.getElementById("dossierList").innerHTML = `<p class="muted">${esc(error.message)}</p>`;
-        if (!silent) await recordAction("LOAD_DOSSIERS_FAIL", error.message, "ERR");
-        return;
+    const logWipeModal = document.getElementById("logWipeModal");
+    document.getElementById("clearLocalLogBtn").addEventListener("click", () => {
+      document.getElementById("logWipeCodeInput").value = "";
+      document.getElementById("logWipeErr").textContent = "";
+      logWipeModal.classList.add("open");
+      document.getElementById("logWipeCodeInput").focus();
+    });
+    document.getElementById("logWipeCancelBtn").addEventListener("click", () => logWipeModal.classList.remove("open"));
+    document.getElementById("logWipeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("logWipeCodeInput").value.trim();
+      try {
+        const res = await verifyPin("log_wipe", code);
+        if (!res.ok) {
+          document.getElementById("logWipeErr").textContent = "Ongeldige slot-code.";
+          appendActionLog("LOG_WIPE_DENIED", "Ongeldige slot-code", "WARN");
+          return;
+        }
+        sessionStorage.removeItem(SS_LOG);
+        logWipeModal.classList.remove("open");
+        renderActionLogs();
+        toast("Scherm-log gewist");
+      } catch (err) {
+        document.getElementById("logWipeErr").textContent = err.message || "Fout bij verificatie";
       }
-      cachedDossiers = data || [];
-      updateKPIs(cachedDossiers);
-      await renderDossiers();
-      if (!silent) await recordAction("LOAD_DOSSIERS", `${cachedDossiers.length} dossier(s) geladen`);
-    }
-
-    document.getElementById("refreshBtn").addEventListener("click", () => loadDossiers(false));
-    document.getElementById("admSearch").addEventListener("input", () => { renderDossiers(); });
-    document.getElementById("admFilter").addEventListener("change", async () => {
-      await recordAction("FILTER_CHANGE", document.getElementById("admFilter").value);
-      await renderDossiers();
     });
 
-    async function syncAuth() {
-      const tag = document.getElementById("modeTag");
-      tag.textContent = isAdmin ? "ADMIN" : "ANON";
-      tag.classList.toggle("locked", !isAdmin);
-      document.getElementById("loginBox").style.display = isAdmin ? "none" : "block";
-      document.getElementById("adminBox").style.display = isAdmin ? "block" : "none";
-      renderActionLogs();
-      if (isAdmin) { await loadDossiers(true); } else { cachedDossiers = []; updateKPIs([]); }
-    }
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById("utcClock").textContent = now.toISOString().slice(11, 19) + " UTC";
+      updateLockoutUI();
+    }, 1000);
 
+    renderPinDisplay();
+    syncAdminUI();
     syncHudUI();
-    syncLockoutUI();
-    renderActionLogs();
-    await loadConfig();
-    await syncAuth();
   </script>
 </body>
 </html>
