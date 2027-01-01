@@ -103,7 +103,6 @@
       outline-offset: 2px;
     }
 
-    /* ? Tooltips (hover + focus + klik/tap voor mobiel) */
     .tip-wrap {
       position: relative;
       display: inline-flex;
@@ -364,9 +363,9 @@
       height: calc(var(--tab-h) + var(--safe-b));
       padding: 6px 6px calc(6px + var(--safe-b));
       background: rgba(7,9,8,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border-strong);
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
     }
-    .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; cursor: pointer; }
+    .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase; cursor: pointer; }
     .nav button.active { background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700; }
 
     .toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + var(--safe-b) + 14px); transform: translateX(-50%); background: #0e1411; border: 1px solid var(--signal); color: var(--signal); font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 140; }
@@ -386,7 +385,7 @@
       }
       .muted, .sha-text, .audit-item { color: #333 !important; }
       .audit-item strong { color: #000 !important; }
-      #view-sitrep, #view-intake, #view-info { display: none !important; }
+      #view-sitrep, #view-intake, #view-info, #view-mine { display: none !important; }
       #view-admin, #adminBox { display: block !important; }
     }
   </style>
@@ -488,7 +487,8 @@
         </p>
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Direct een melding doen</button>
-          <button class="btn ok" data-go="sitrep">Open SITREP Hub</button>
+          <button class="btn ok" data-go="mine">Mijn Meldingen</button>
+          <button class="btn" data-go="sitrep">Open SITREP Hub</button>
           <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
       </div>
@@ -610,9 +610,10 @@
           <li><strong>Toestemming / vrijwillige aanlevering (Art. 6(1)(a)):</strong> het vrijwillig indienen van een melding en bijlagen via het intakeformulier.</li>
         </ul>
 
-        <h3>Opslag, beveiliging &amp; bewaartermijnen</h3>
+        <h3>Opslag, beveiliging, accounts &amp; bewaartermijnen</h3>
         <ul class="info-list">
           <li><strong>Infrastructuur:</strong> dossiers worden opgeslagen in Supabase Postgres en bijlagen in een private Storage-bucket (<code>evidence</code>), uitsluitend toegankelijk via server-side authenticatie (Supabase Auth JWT), beheerde Edge Functions en tijdelijke <strong>Signed URLs</strong>.</li>
+          <li><strong>Bezoekersaccounts (optioneel):</strong> als je een account aanmaakt en ingelogd meldt, wordt je <code>user_id</code> aan het dossier en de bijlagenmap gekoppeld zodat je eigen meldingen kunt inzien. Dergelijke meldingen zijn niet strikt anoniem.</li>
           <li><strong>Bewaartermijn:</strong> dossiers en bijlagen worden niet langer bewaard dan noodzakelijk voor onderzoek, verificatie of verantwoording, waarna ze worden verwijderd of geanonimiseerd.</li>
           <li><strong>Geen openbare publicatie van privégegevens:</strong> woonadressen, telefoonnummers, burgerservicenummers of identiteitsbewijzen worden niet gevraagd en horen niet in een melding.</li>
         </ul>
@@ -626,6 +627,7 @@
 
         <div class="btn-row" style="margin-top:14px;">
           <button class="btn pri" data-go="intake">Direct een melding doen</button>
+          <button class="btn ok" data-go="mine">Mijn Meldingen</button>
           <button class="btn" data-go="sitrep">Open SITREP Hub</button>
         </div>
       </div>
@@ -638,7 +640,8 @@
         <h1>MELDINGEN INTAKE &amp; ONDERZOEK</h1>
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Nieuwe Melding</button>
-          <button class="btn ok" data-go="info">Info, Uploadbeleid &amp; GDPR</button>
+          <button class="btn ok" data-go="mine">Mijn Meldingen</button>
+          <button class="btn" data-go="info">Info, Uploadbeleid &amp; GDPR</button>
           <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
       </div>
@@ -674,6 +677,9 @@
     <section id="view-intake" class="view">
       <div class="panel">
         <div class="panel-hdr"><span>INTAKE // UITGEBREIDE MELDING</span><span>FORM-02B</span></div>
+        <p class="muted" id="intakeAuthHint" style="margin-bottom:10px;">
+          Modus: <strong>Anonieme melding</strong> (geen account gekoppeld). Log in via <strong>MIJN</strong> om meldingen aan je eigen account te koppelen.
+        </p>
         <form id="intakeForm">
           <div class="sub-hdr" style="margin-top:0; padding-top:0; border-top:none;">1. Doel &amp; Identiteit</div>
           <div class="row-3">
@@ -812,6 +818,47 @@
       <div class="site-footer">powered by humanized intelligence</div>
     </section>
 
+    <section id="view-mine" class="view">
+      <div id="mineAuthBox" class="panel">
+        <div class="panel-hdr"><span>MIJN MELDINGEN // BEZOEKERSACCOUNT</span><span>USER-AUTH</span></div>
+        <p class="muted" style="margin-bottom:12px;">
+          Maak een account aan of log in om meldingen te koppelen aan je account en alleen jouw eigen dossiers terug te zien.
+          Interne beheernotities en het volledige auditlog blijven verborgen.
+        </p>
+        <form id="userAuthForm" class="auth-box">
+          <div class="field">
+            <label for="userEmailInput">E-mailadres</label>
+            <input class="input" id="userEmailInput" type="email" autocomplete="email" required placeholder="jij@domein.nl" />
+          </div>
+          <div class="field">
+            <label for="userPasswordInput">Wachtwoord (min. 8 tekens)</label>
+            <input class="input" id="userPasswordInput" type="password" autocomplete="current-password" minlength="8" required placeholder="••••••••" />
+          </div>
+          <div class="btn-row">
+            <button class="btn pri" id="userLoginBtn" type="submit" style="flex:1;">Inloggen</button>
+            <button class="btn ok" id="userSignupBtn" type="button" style="flex:1;">Account aanmaken</button>
+          </div>
+          <div id="userAuthMsg" class="muted" style="font-family:var(--mono); font-size:0.74rem; margin-top:8px; min-height:18px;"></div>
+        </form>
+      </div>
+
+      <div id="mineListBox" style="display:none;">
+        <div class="panel">
+          <div class="panel-hdr"><span>MIJN MELDINGEN // OVERZICHT</span><span id="mineUserBadge">USER</span></div>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn sm pri" type="button" data-go="intake">Nieuwe Melding</button>
+            <button class="btn sm ok" type="button" id="mineRefreshBtn">Ververs</button>
+            <button class="btn sm" type="button" id="userLogoutBtn">Uitloggen</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-hdr"><span>JOUW INGEZONDEN DOSSIERS</span><span id="mineCount">0</span></div>
+          <div id="mineDossierList"></div>
+        </div>
+      </div>
+      <div class="site-footer">powered by humanized intelligence</div>
+    </section>
+
     <section id="view-admin" class="view">
       <div id="loginBox" class="panel crit" style="text-align:center;">
         <div class="panel-hdr" style="justify-content:center;"><span>SERVER-SIDE AUTH // BEHEERDERSLOGIN</span><span>JWT-AUTH</span></div>
@@ -884,6 +931,7 @@
     <button class="active" data-tab="info">INFO</button>
     <button data-tab="sitrep">SITREP</button>
     <button data-tab="intake">INTAKE</button>
+    <button data-tab="mine">MIJN</button>
     <button data-tab="admin">ADMIN</button>
   </nav>
 
@@ -896,7 +944,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
     const VERIFY_PIN_URL = `${SUPABASE_URL}/functions/v1/verify-pin`;
     const ADMIN_DOSSIERS_URL = `${SUPABASE_URL}/functions/v1/admin-dossiers`;
-    const MALWARE_SCAN_URL = ""; // Optionele Edge Function / AV-scan endpoint (bijv. `${SUPABASE_URL}/functions/v1/scan-evidence`)
+    const MALWARE_SCAN_URL = "";
     const VIDEO_SRC = "./briefing.mp4";
 
     const SS_FAILS = "dm1119_auth_fails_v1";
@@ -1010,6 +1058,7 @@
     let authSession = null;
     let isAdmin = false;
     let cachedDossiers = [];
+    let myDossiers = [];
     let netActive = sessionStorage.getItem(SS_NET) === "1";
     let busy = false;
     let pendingDeleteId = "";
@@ -1078,6 +1127,20 @@
         throw new Error(data.error || `Admin API fout (${res.status})`);
       }
       return data;
+    }
+
+    async function checkAdminRole(session) {
+      if (!session?.user?.id) return false;
+      const metaRole = String(session.user.app_metadata?.role || "").toLowerCase();
+      if (metaRole === "admin" || metaRole === "superadmin") return true;
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      if (error) return false;
+      const role = String(data?.role || "").toLowerCase();
+      return role === "admin" || role === "superadmin";
     }
 
     const hudCanvas = document.getElementById("hudCanvas");
@@ -1191,6 +1254,30 @@
       }
     }
 
+    function syncUserUI() {
+      const loggedIn = Boolean(authSession?.user?.id);
+      const mineAuthBox = document.getElementById("mineAuthBox");
+      const mineListBox = document.getElementById("mineListBox");
+      const badge = document.getElementById("mineUserBadge");
+      const hint = document.getElementById("intakeAuthHint");
+
+      if (loggedIn) {
+        mineAuthBox.style.display = "none";
+        mineListBox.style.display = "block";
+        if (badge) badge.textContent = authSession.user.email || "USER";
+        if (hint) {
+          hint.innerHTML = `Modus: <strong>Account gekoppeld</strong> (${esc(authSession.user.email || authSession.user.id)}). Je melding en bijlagen verschijnen onder <strong>MIJN</strong>.`;
+        }
+      } else {
+        mineAuthBox.style.display = "block";
+        mineListBox.style.display = "none";
+        myDossiers = [];
+        if (hint) {
+          hint.innerHTML = `Modus: <strong>Anonieme melding</strong> (geen account gekoppeld). Log in via <strong>MIJN</strong> om meldingen aan je eigen account te koppelen.`;
+        }
+      }
+    }
+
     function syncAdminUI() {
       const tag = document.getElementById("modeTag");
       const loginBox = document.getElementById("loginBox");
@@ -1203,6 +1290,12 @@
         adminBox.style.display = "block";
         if (badge) badge.textContent = authSession.user?.email || "LVL-ADMIN";
         renderActionLogs();
+      } else if (authSession?.user?.id) {
+        tag.textContent = "USER";
+        tag.classList.remove("locked");
+        loginBox.style.display = "block";
+        adminBox.style.display = "none";
+        setKpis(null);
       } else {
         tag.textContent = "ANON";
         tag.classList.add("locked");
@@ -1210,6 +1303,7 @@
         adminBox.style.display = "none";
         setKpis(null);
       }
+      syncUserUI();
       syncStatusBanner();
     }
 
@@ -1221,6 +1315,7 @@
       document.querySelector(`.nav button[data-tab="${tab}"]`)?.classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
       ensureBgPlayback();
+      if (tab === "mine" && authSession?.user?.id) loadMyDossiers().catch(() => {});
       if (tab === "admin") {
         updateLockoutUI();
         if (isAdmin && authSession?.access_token) loadDossiers().catch(() => {});
@@ -1241,6 +1336,131 @@
       });
     });
 
+    // Bezoekersaccount: inloggen & registreren
+    document.getElementById("userAuthForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("userEmailInput").value.trim();
+      const password = document.getElementById("userPasswordInput").value;
+      const msgEl = document.getElementById("userAuthMsg");
+      msgEl.textContent = "";
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error || !data?.session) {
+        msgEl.textContent = error?.message || "Inloggen mislukt.";
+        return;
+      }
+      authSession = data.session;
+      isAdmin = await checkAdminRole(data.session);
+      syncAdminUI();
+      toast("Ingelogd als bezoeker");
+      await loadMyDossiers().catch(() => {});
+    });
+
+    document.getElementById("userSignupBtn").addEventListener("click", async () => {
+      const email = document.getElementById("userEmailInput").value.trim();
+      const password = document.getElementById("userPasswordInput").value;
+      const msgEl = document.getElementById("userAuthMsg");
+      msgEl.textContent = "";
+      if (!email || password.length < 8) {
+        msgEl.textContent = "Vul een geldig e-mailadres en wachtwoord (min. 8 tekens) in.";
+        return;
+      }
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        msgEl.textContent = error.message || "Registreren mislukt.";
+        return;
+      }
+      if (data?.session) {
+        authSession = data.session;
+        isAdmin = await checkAdminRole(data.session);
+        syncAdminUI();
+        toast("Account aangemaakt en ingelogd");
+        await loadMyDossiers().catch(() => {});
+      } else {
+        msgEl.textContent = "Account aangemaakt. Bevestig eerst je e-mailadres om in te loggen.";
+      }
+    });
+
+    document.getElementById("userLogoutBtn").addEventListener("click", async () => {
+      try { await supabase.auth.signOut(); } catch {}
+      authSession = null;
+      isAdmin = false;
+      cachedDossiers = [];
+      myDossiers = [];
+      syncAdminUI();
+      toast("Uitgelogd");
+    });
+
+    document.getElementById("mineRefreshBtn").addEventListener("click", async () => {
+      try {
+        await loadMyDossiers();
+        toast("Mijn meldingen ververst");
+      } catch (err) {
+        toast(err.message || "Laden mislukt");
+      }
+    });
+
+    async function loadMyDossiers() {
+      if (!authSession?.user?.id) return;
+      const { data, error } = await supabase
+        .from("dossiers")
+        .select("id, created_at, handle, platform, category, prio, url, evidence_ref, notes, status, attachments")
+        .eq("user_id", authSession.user.id)
+        .order("created_at", { ascending: false });
+      if (error) throw new Error(error.message);
+      myDossiers = Array.isArray(data) ? data : [];
+      renderMyDossiers();
+    }
+
+    function renderMyDossiers() {
+      const listEl = document.getElementById("mineDossierList");
+      document.getElementById("mineCount").textContent = String(myDossiers.length);
+      if (!myDossiers.length) {
+        listEl.innerHTML = `<p class="muted">Je hebt nog geen meldingen aan dit account gekoppeld.</p>`;
+        return;
+      }
+      listEl.innerHTML = myDossiers.map(d => {
+        const atts = Array.isArray(d.attachments) ? d.attachments : [];
+        const pClass = d.prio === "P1" ? "p1" : d.prio === "P2" ? "p2" : "";
+        return `
+          <div class="dossier ${pClass}">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div><strong>${esc(d.id)}</strong> · <span class="tag">${esc(d.prio || "P2")}</span> · <span class="tag warn">${esc(d.status || "NIEUW")}</span></div>
+              <span class="muted" style="font-family:var(--mono); font-size:0.7rem;">${esc(d.created_at || "")}</span>
+            </div>
+            <div style="margin-top:6px; font-family:var(--mono); font-size:0.78rem;">
+              <strong>${esc(d.handle || "")}</strong> · ${esc(d.platform || "")} · ${esc(d.category || "")}
+            </div>
+            ${d.url ? `<div class="muted" style="margin-top:4px; word-break:break-all;">URL: ${esc(d.url)}</div>` : ""}
+            <p style="margin-top:6px; white-space:pre-wrap;">${esc(d.notes || "")}</p>
+            ${atts.length ? `
+              <div class="att-list">
+                ${atts.map(a => `
+                  <div class="att-row">
+                    <strong>${esc(a.name || "bestand")}</strong>
+                    <span class="sha-text">SHA-256: ${esc(a.sha256 || "n/a")}</span>
+                    ${a.path ? `<button class="btn sm ok" type="button" data-mine-signed="${esc(a.path)}">Open Signed URL</button>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("mineDossierList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-mine-signed]");
+      if (!btn) return;
+      const path = btn.dataset.mineSigned;
+      const { data, error } = await supabase.storage.from("evidence").createSignedUrl(path, 120);
+      if (error || !data?.signedUrl) {
+        toast(error?.message || "Geen toegang tot bijlage");
+        return;
+      }
+      window.open(data.signedUrl, "_blank", "noopener");
+    });
+
+    // Admin server-side login
     document.getElementById("authLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (isLockedOut() || busy) return;
@@ -1271,6 +1491,15 @@
           return;
         }
 
+        const adminOk = await checkAdminRole(data.session);
+        if (!adminOk) {
+          document.getElementById("loginErr").textContent = "Dit account heeft geen admin-rol in profiles/metadata.";
+          authSession = data.session;
+          isAdmin = false;
+          syncAdminUI();
+          return;
+        }
+
         sessionStorage.removeItem(SS_FAILS);
         sessionStorage.removeItem(SS_LOCK_UNTIL);
         authSession = data.session;
@@ -1288,9 +1517,9 @@
       }
     });
 
-    supabase.auth.onAuthStateChange((_event, session) => {
+    supabase.auth.onAuthStateChange(async (_event, session) => {
       authSession = session || null;
-      isAdmin = Boolean(session?.access_token);
+      isAdmin = session?.access_token ? await checkAdminRole(session) : false;
       if (!isAdmin) {
         cachedDossiers = [];
         pendingDeleteId = "";
@@ -1299,12 +1528,11 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      try {
-        await supabase.auth.signOut();
-      } catch {}
+      try { await supabase.auth.signOut(); } catch {}
       authSession = null;
       isAdmin = false;
       cachedDossiers = [];
+      myDossiers = [];
       pendingDeleteId = "";
       appendActionLog("AUTH_LOGOUT", "Server-side sessie beëindigd");
       syncAdminUI();
@@ -1465,6 +1693,7 @@
           validated.push({ file: f, sha256, scan });
         }
 
+        const userId = authSession?.user?.id || null;
         const id = "DM-" + Math.random().toString(36).slice(2, 10).toUpperCase();
         const now = new Date().toISOString();
         const attachments = [];
@@ -1472,7 +1701,9 @@
         for (const item of validated) {
           const { file: f, sha256, scan } = item;
           const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          const path = `${id}/${Date.now()}_${safeName}`;
+          const path = userId
+            ? `${userId}/${id}/${Date.now()}_${safeName}`
+            : `${id}/${Date.now()}_${safeName}`;
           const { error: upErr } = await supabase.storage.from("evidence").upload(path, f, {
             upsert: false,
             contentType: f.type || "application/octet-stream"
@@ -1507,6 +1738,7 @@
 
         const dossier = {
           id,
+          user_id: userId,
           created_at: now,
           handle: document.getElementById("fHandle").value.trim(),
           platform: document.getElementById("fPlatform").value,
@@ -1519,7 +1751,7 @@
           admin_notes: "",
           attachments,
           audit_log: [{
-            at: now, by: "INTAKE-V2", action: "CREATED", status: "NIEUW",
+            at: now, by: userId ? "USER-INTAKE" : "INTAKE-V2", action: "CREATED", status: "NIEUW",
             detail: `${attachments.length} bijlage(n), ${extraUrls.length} extra URL(s), impact ${document.getElementById("fImpact").value}`
           }]
         };
@@ -1533,6 +1765,7 @@
         receipt.textContent = [
           `ONTVANGEN // ${id}`,
           `TIJD: ${now}`,
+          `KOPPELING: ${userId ? "ACCOUNT" : "ANONIEM"}`,
           `DOEL: ${dossier.handle} (${dossier.platform})`,
           `PRIO / IMPACT: ${dossier.prio} / ${document.getElementById("fImpact").value}`,
           `EXTRA URLS: ${extraUrls.length}`,
@@ -1543,6 +1776,7 @@
         e.target.reset();
         fileChips.innerHTML = "";
         toast("Uitgebreid dossier opgeslagen: " + id);
+        if (userId) await loadMyDossiers().catch(() => {});
         if (isAdmin && authSession?.access_token) await loadDossiers();
       } catch (err) {
         toast(err.message || "Fout bij opslaan");
@@ -1794,8 +2028,9 @@
     (async () => {
       const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
       authSession = data?.session || null;
-      isAdmin = Boolean(authSession?.access_token);
+      isAdmin = authSession?.access_token ? await checkAdminRole(authSession) : false;
       syncAdminUI();
+      if (authSession?.user?.id) await loadMyDossiers().catch(() => {});
       if (isAdmin) await loadDossiers().catch(() => {});
     })();
 
