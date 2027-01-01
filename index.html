@@ -40,25 +40,11 @@
     }
 
     .bg-video-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background: #050706;
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #050706;
     }
-    .bg-video-wrap video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-    }
+    .bg-video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .bg-video-scrim {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background:
         linear-gradient(to right, rgba(111, 143, 114, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(111, 143, 114, 0.03) 1px, transparent 1px),
@@ -66,100 +52,16 @@
       background-size: 28px 28px, 28px 28px, 100% 100%;
     }
 
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 90;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 3px,
-        rgba(0, 0, 0, 0.08) 4px
-      );
-      opacity: 0.45;
-    }
-
     #hudCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0.32;
-      transition: opacity 0.25s ease;
+      position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2;
+      opacity: 0.32; transition: opacity 0.25s ease;
     }
     #hudCanvas.hidden { opacity: 0; }
 
     header, .strip, main, .site-footer, .nav { position: relative; z-index: 3; }
-
     button, input, select, textarea { font: inherit; color: inherit; }
     a { color: inherit; text-decoration: none; }
-
-    :focus-visible {
-      outline: 2px solid var(--signal);
-      outline-offset: 2px;
-    }
-
-    /* ? Tooltips (hover + focus + klik/tap voor mobiel) */
-    .tip-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      vertical-align: baseline;
-    }
-    .tip-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 16px;
-      height: 16px;
-      border-radius: 2px;
-      border: 1px solid var(--border-strong);
-      background: var(--olive-dim);
-      color: var(--signal);
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      font-weight: 800;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0;
-      flex: 0 0 auto;
-    }
-    .tip-btn:hover, .tip-btn[aria-expanded="true"] {
-      border-color: var(--signal);
-      background: var(--signal-dim);
-    }
-    .tip-bubble {
-      display: none;
-      position: fixed;
-      z-index: 160;
-      max-width: min(320px, calc(100vw - 24px));
-      padding: 9px 11px;
-      border-radius: 3px;
-      border: 1px solid var(--border-strong);
-      background: #0a0e0c;
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 0.78rem;
-      font-weight: 400;
-      line-height: 1.45;
-      text-transform: none;
-      letter-spacing: normal;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
-    }
-    .tip-bubble.open { display: block; }
-    .tip-bubble strong {
-      display: block;
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      color: var(--signal);
-      margin-bottom: 2px;
-      text-transform: uppercase;
-    }
+    :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
 
     .hdr {
       position: sticky; top: 0; z-index: 40;
@@ -167,41 +69,13 @@
       padding: 11px 14px; background: rgba(7, 9, 8, 0.82); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-strong);
     }
-    .hdr-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      text-align: left;
-    }
+    .hdr-left { display: flex; align-items: center; gap: 9px; background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
     .brand-stack { display: flex; flex-direction: column; gap: 1px; }
     .beacon { width: 8px; height: 8px; border-radius: 1px; background: var(--signal); box-shadow: 0 0 10px rgba(74,222,128,0.65); flex: 0 0 auto; }
-    .beacon.alert { background: var(--alert); box-shadow: 0 0 10px rgba(239,68,68,0.7); animation: pulse-alert 1.2s infinite; }
     .callsign { font-family: var(--mono); font-weight: 800; font-size: 0.86rem; letter-spacing: 0.14em; text-transform: uppercase; }
     .callsign span { color: var(--olive); }
-    .authority-sub {
-      font-family: var(--mono);
-      font-size: 0.56rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: rgba(227, 234, 228, 0.54);
-    }
+    .authority-sub { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(227, 234, 228, 0.54); }
     .hdr-right { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
-
-    @keyframes pulse-alert {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
-    }
-    .shake { animation: shake 0.32s ease; }
 
     .tag {
       font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em;
@@ -213,7 +87,7 @@
 
     .strip {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-      padding: 7px 14px; background: rgba(11, 14, 12, 0.82); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border);
+      padding: 7px 14px; background: rgba(11, 14, 12, 0.82); border-bottom: 1px solid var(--border);
       font-family: var(--mono); font-size: 0.69rem; color: var(--muted);
     }
     .strip strong { color: var(--text); }
@@ -228,69 +102,22 @@
       border-radius: 4px; padding: 16px; margin-bottom: 12px;
     }
     .panel.crit { border-left-color: var(--alert); }
-    .panel.warn { border-left-color: var(--amber); }
     .panel-hdr {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       padding-bottom: 9px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
       font-family: var(--mono); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em;
       text-transform: uppercase; color: var(--signal);
     }
-
-    .sub-hdr {
-      font-family: var(--mono); font-size: 0.71rem; font-weight: 700; letter-spacing: 0.09em;
-      text-transform: uppercase; color: var(--olive);
-      margin: 14px 0 8px; padding-top: 10px; border-top: 1px dashed var(--border);
-    }
-
-    h1 { font-family: var(--mono); font-size: clamp(1.3rem, 3.6vw, 1.85rem); font-weight: 800; text-transform: uppercase; }
-    h2 { font-family: var(--mono); font-size: 0.96rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text); margin-bottom: 6px; }
-    h3 { font-family: var(--mono); font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--signal); margin: 12px 0 4px; }
     .muted { color: var(--muted); font-size: 0.88rem; }
-
-    .info-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .info-list li { position: relative; padding-left: 16px; font-size: 0.88rem; color: var(--text); }
-    .info-list li::before { content: "▪"; position: absolute; left: 0; color: var(--signal); }
-    .step-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
-    .step-card {
-      background: rgba(20, 26, 23, 0.78); border: 1px solid var(--border); border-top: 2px solid var(--olive);
-      border-radius: 4px; padding: 12px;
-    }
-    .step-num { font-family: var(--mono); font-size: 0.68rem; font-weight: 800; color: var(--signal); letter-spacing: 0.08em; margin-bottom: 4px; }
-    .step-card p { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
-
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2, .row-3, .step-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
-
-    .stat { background: rgba(14, 18, 16, 0.78); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 4px; padding: 13px; }
-    .stat .num { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; }
-    .stat .lbl { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
-
-    .chan { background: rgba(20, 26, 23, 0.8); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 4px; padding: 13px; display: flex; flex-direction: column; gap: 6px; }
-    .chan-role { font-family: var(--mono); font-size: 0.66rem; color: var(--olive); text-transform: uppercase; }
-    .chan-id { font-family: var(--mono); font-size: 1.12rem; font-weight: 800; }
 
     .field { margin-bottom: 10px; }
     .field label { display: block; font-family: var(--mono); font-size: 0.67rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
     .input, select, textarea { width: 100%; background: rgba(8, 10, 9, 0.88); border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; min-height: 42px; }
-    .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--signal); }
     textarea { min-height: 92px; resize: vertical; }
-
-    .check-group { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 12px; }
-    .check-item {
-      display: flex; align-items: flex-start; gap: 9px;
-      background: rgba(8, 10, 9, 0.72); border: 1px solid var(--border); border-radius: 3px;
-      padding: 8px 10px; font-size: 0.82rem; color: var(--muted); cursor: pointer;
-    }
-    .check-item input { margin-top: 3px; accent-color: var(--signal); }
 
     .file-chips { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .file-chip { font-family: var(--mono); font-size: 0.68rem; color: var(--signal); background: var(--signal-dim); border: 1px solid var(--border-strong); border-radius: 2px; padding: 6px 8px; word-break: break-all; }
     .file-chip.err { color: #fca5a5; background: var(--alert-dim); border-color: rgba(239,68,68,0.55); }
-    .file-chip.warn { color: #fde047; background: var(--amber-dim); border-color: rgba(234,179,8,0.5); }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
@@ -299,87 +126,21 @@
       background: var(--surface-2); font-family: var(--mono); font-size: 0.72rem;
       font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; min-height: 38px;
     }
-    .btn:hover:not(:disabled) { border-color: var(--signal); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.pri { background: var(--olive); border-color: var(--olive); color: #070908; }
-    .btn.crit { background: var(--alert-dim); border-color: rgba(239,68,68,0.55); color: #fca5a5; }
     .btn.ok { background: var(--signal-dim); border-color: rgba(74,222,128,0.45); color: var(--signal); }
-    .btn.warn { background: var(--amber-dim); border-color: rgba(234,179,8,0.45); color: #fde047; }
     .btn.sm { padding: 5px 9px; min-height: 31px; font-size: 0.68rem; }
 
-    .keypad-wrap { max-width: 300px; margin: 0 auto; }
-    .pin-display {
-      display: flex; justify-content: center; gap: 10px;
-      padding: 12px; margin-bottom: 12px;
-      background: #060807; border: 1px solid var(--border-strong); border-radius: 3px;
-      font-family: var(--mono); font-size: 1.25rem; letter-spacing: 0.35em; color: var(--signal);
-      min-height: 50px; align-items: center;
-    }
-    .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .key-btn {
-      min-height: 54px; border-radius: 3px; border: 1px solid var(--border-strong);
-      background: var(--surface-2); font-family: var(--mono); font-size: 1.05rem; font-weight: 800;
-      cursor: pointer; transition: border-color 0.12s ease, background 0.12s ease;
-    }
-    .key-btn:active:not(:disabled), .key-btn:hover:not(:disabled) { border-color: var(--signal); background: var(--olive-dim); }
-    .key-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .key-btn.fn { font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted); }
-    .key-btn.enter { background: var(--olive); border-color: var(--olive); color: #070908; }
-
     .dossier { background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--olive); border-radius: 3px; padding: 12px; margin-bottom: 10px; }
-    .dossier.p1 { border-left-color: var(--alert); }
-    .dossier.p2 { border-left-color: var(--amber); }
-
     .att-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .att-row {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      background: #090c0a; border: 1px solid var(--border); border-radius: 3px; padding: 6px 8px;
-      font-family: var(--mono); font-size: 0.68rem;
-    }
+    .att-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #090c0a; border: 1px solid var(--border); border-radius: 3px; padding: 6px 8px; font-family: var(--mono); font-size: 0.68rem; }
     .sha-text { color: var(--muted); word-break: break-all; flex: 1 1 210px; }
+    .mono-box { background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; font-family: var(--mono); font-size: 0.74rem; color: var(--signal); white-space: pre-wrap; margin-top: 8px; }
 
-    .audit-chain {
-      margin-top: 8px;
-      background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 8px 10px;
-      font-family: var(--mono); font-size: 0.68rem;
-    }
-    .audit-item { padding: 3px 0; border-bottom: 1px dashed rgba(154,174,158,0.12); color: var(--muted); }
-    .audit-item:last-child { border-bottom: none; }
-    .audit-item strong { color: var(--signal); }
-
-    .log-feed {
-      max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
-      background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 8px 10px;
-      font-family: var(--mono); font-size: 0.7rem;
-    }
-    .log-entry { padding: 5px 0; border-bottom: 1px solid rgba(154,174,158,0.1); display: flex; flex-wrap: wrap; gap: 8px; }
-    .log-entry:last-child { border-bottom: none; }
-    .log-ts { color: var(--muted); }
-    .log-act { color: var(--signal); font-weight: 700; }
-    .log-err { color: #fca5a5; font-weight: 700; }
-    .log-warn { color: #fde047; font-weight: 700; }
-
-    .mono-box { background: #060807; border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px; font-family: var(--mono); font-size: 0.74rem; color: var(--signal); white-space: pre-wrap; margin-top: 8px; word-break: break-word; }
-
-    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 120; background: rgba(5,7,6,0.9); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 18px; overscroll-behavior: contain; }
-    .modal-backdrop.open { display: flex; }
-
-    .site-footer {
-      max-width: 1020px;
-      margin: 18px auto 0;
-      padding: 8px 12px 4px;
-      text-align: center;
-      font-family: var(--mono);
-      font-size: 0.62rem;
-      letter-spacing: 0.14em;
-      text-transform: lowercase;
-      color: rgba(138, 155, 142, 0.56);
-    }
+    .site-footer { max-width: 1020px; margin: 18px auto 0; padding: 8px 12px 4px; text-align: center; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: lowercase; color: rgba(138, 155, 142, 0.56); }
 
     .nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-      height: calc(var(--tab-h) + var(--safe-b));
-      padding: 6px 6px calc(6px + var(--safe-b));
+      height: calc(var(--tab-h) + var(--safe-b)); padding: 6px 6px calc(6px + var(--safe-b));
       background: rgba(7,9,8,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border-strong);
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
     }
@@ -388,24 +149,6 @@
 
     .toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + var(--safe-b) + 14px); transform: translateX(-50%); background: #0e1411; border: 1px solid var(--signal); color: var(--signal); font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 140; }
     .toast.show { opacity: 1; }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      #hudCanvas { display: none; }
-    }
-
-    @media print {
-      body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; }
-      body::after, .bg-video-wrap, .bg-video-scrim, #hudCanvas, .hdr, .strip, .nav, .toast, .modal-backdrop, .btn-row, .tip-btn, .tip-bubble { display: none !important; }
-      .panel, .dossier, .audit-chain, .att-row {
-        background: #fff !important; color: #000 !important;
-        border: 1px solid #999 !important; break-inside: avoid;
-      }
-      .muted, .sha-text, .audit-item { color: #333 !important; }
-      .audit-item strong { color: #000 !important; }
-      #view-sitrep, #view-intake, #view-info { display: none !important; }
-      #view-admin, #adminBox { display: block !important; }
-    }
   </style>
 </head>
 <body>
@@ -417,65 +160,9 @@
   <div class="bg-video-scrim" aria-hidden="true"></div>
   <canvas id="hudCanvas" aria-hidden="true"></canvas>
 
-  <div class="tip-bubble" id="tipBubble" role="tooltip"></div>
-
-  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
-    <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
-      <div class="panel-hdr"><span id="deleteTitle" style="color:#fca5a5;">DELETE // SLOT-CODE</span><span>AUTH-DEL</span></div>
-      <p class="muted" style="margin-bottom:12px;">Dossier <strong id="deleteTargetId"></strong> en bijlagen definitief wissen vereist de slot-code.</p>
-      <form id="deleteForm">
-        <div class="field">
-          <label for="deleteCodeInput">Slot-code (verwijderen)</label>
-          <input class="input" id="deleteCodeInput" type="password" autocomplete="off" required placeholder="Slot-code invoeren..." />
-        </div>
-        <div id="deleteErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn crit" type="submit" style="flex:1;">Bevestig Verwijder</button>
-          <button class="btn" type="button" id="deleteCancelBtn">Annuleer</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="wipeModal" role="dialog" aria-modal="true" aria-labelledby="wipeTitle">
-    <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
-      <div class="panel-hdr"><span id="wipeTitle" style="color:#fca5a5;">PURGE // DUBBELE AUTORISATIE</span><span>AUTH-2</span></div>
-      <p class="muted" style="margin-bottom:12px;">Alle dossiers permanent wissen vereist het wipe-wachtwoord.</p>
-      <form id="wipeForm">
-        <div class="field">
-          <label for="wipeCodeInput">Wipe-wachtwoord</label>
-          <input class="input" id="wipeCodeInput" type="password" autocomplete="off" required placeholder="Wipe-code invoeren..." />
-        </div>
-        <div id="wipeErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn crit" type="submit" style="flex:1;">Bevestig Wis Alles</button>
-          <button class="btn" type="button" id="wipeCancelBtn">Annuleer</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="logWipeModal" role="dialog" aria-modal="true" aria-labelledby="logWipeTitle">
-    <div class="panel warn" style="width:100%; max-width:380px; margin:0;">
-      <div class="panel-hdr"><span id="logWipeTitle" style="color:#fde047;">LOG PURGE // SLOT-CODE</span><span>AUTH-LOG</span></div>
-      <p class="muted" style="margin-bottom:12px;">Het scherm-logboek wissen vereist de aparte slot-code.</p>
-      <form id="logWipeForm">
-        <div class="field">
-          <label for="logWipeCodeInput">Slot-code (scherm-log)</label>
-          <input class="input" id="logWipeCodeInput" type="password" autocomplete="off" required placeholder="Slot-code invoeren..." />
-        </div>
-        <div id="logWipeErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn warn" type="submit" style="flex:1;">Bevestig Wis Log</button>
-          <button class="btn" type="button" id="logWipeCancelBtn">Annuleer</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <header class="hdr">
-    <button class="hdr-left" type="button" data-go="info" aria-label="Ga naar info">
-      <span class="beacon" id="beaconDot"></span>
+    <button class="hdr-left" type="button" data-go="info">
+      <span class="beacon"></span>
       <span class="brand-stack">
         <span class="callsign">DEADLYMIND<span>1119</span> // TAC</span>
         <span class="authority-sub">Humanized Intelligence</span>
@@ -489,161 +176,17 @@
 
   <div class="strip">
     <div>AUTH: <strong>HUMANIZED INTELLIGENCE</strong></div>
-    <div>NET: <strong>@deadlymind1119</strong> / <strong>@mlvnbofficial</strong></div>
-    <div>STATUS: <strong id="netState">STANDBY</strong></div>
+    <div>SCAN: <strong>QUARANTINE / AV-GATE</strong></div>
   </div>
 
   <main class="wrap">
     <section id="view-info" class="view active">
       <div class="panel">
-        <div class="panel-hdr"><span>INFO // WIE WE ZIJN &amp; WAT WE DOEN</span><span>BRIEF-01</span></div>
-        <h1>OVER DEADLYMIND1119</h1>
-        <p class="muted" style="margin-top:6px;">
-          <strong>DeadlyMind1119</strong> is een onafhankelijk onderzoeks- en signaalplatform onder autoriteit van <strong>Humanized Intelligence</strong>.
-          Wij verzamelen, structureren en controleren online meldingen over schadelijk of verdacht gedrag op sociale media.
-          Geen loze beschuldigingen of geruchten: alles draait om feiten, bronnen en controleerbaar bewijs.
-        </p>
+        <div class="panel-hdr"><span>INFO // DEADLYMIND1119</span><span>BRIEF-01</span></div>
+        <p class="muted">Server-side upload-gate actief via <code>scan-evidence</code>. Bestanden zonder AV-engine krijgen de status <strong>nog te scannen</strong> (<code>PENDING_AV</code>).</p>
         <div class="btn-row">
-          <button class="btn pri" data-go="intake">Direct een melding doen</button>
-          <button class="btn ok" data-go="sitrep">Open SITREP Hub</button>
-          <button class="btn crit" data-go="admin">Admin Keypad</button>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-hdr"><span>WAT WE DOEN</span><span>SCOPE</span></div>
-          <ul class="info-list">
-            <li><strong>Meldingen bundelen:</strong> losse signalen van bezoekers en kijkers komen op één vaste plek binnen als gestructureerd dossier.</li>
-            <li>
-              <span class="tip-wrap">
-                <strong>Open-source onderzoek (OSINT):</strong>
-                <button type="button" class="tip-btn" data-tip="osint" aria-expanded="false" aria-label="Uitleg over OSINT">?</button>
-              </span>
-              we bekijken publieke profielen, links, patronen en tijdlijnen zonder illegale toegang of hacks.
-            </li>
-            <li>
-              <span class="tip-wrap">
-                <strong>Bewijs vastleggen:</strong>
-                <button type="button" class="tip-btn" data-tip="sha256" aria-expanded="false" aria-label="Uitleg over SHA-256">?</button>
-              </span>
-              bestanden en screenshots worden direct voorzien van een digitale vingerafdruk (SHA-256) zodat achteraf aantoonbaar is dat er niets is aangepast.
-            </li>
-            <li><strong>Waarschuwen &amp; informeren:</strong> relevante patronen delen we helder via onze vaste kanalen <strong>@deadlymind1119</strong> en <strong>@mlvnbofficial</strong>.</li>
-          </ul>
-        </div>
-
-        <div class="panel">
-          <div class="panel-hdr"><span>WAT JE KUNT MELDEN</span><span>CATEGORIEËN</span></div>
-          <ul class="info-list">
-            <li><strong>Impersonatie &amp; nepaccounts:</strong> accounts die zich voordoen als iemand anders of een bestaand kanaal kopiëren.</li>
-            <li><strong>Fraude &amp; scams:</strong> oplichting, nep-winacties, phishinglinks of verdachte geldstromen.</li>
-            <li><strong>Intimidatie &amp; dreiging:</strong> herhaald lastigvallen, afpersing of serieuze online bedreigingen.</li>
-            <li><strong>Desinformatie &amp; coördinatie:</strong> bewust misleidende campagnes of gecoördineerde netwerken van accounts.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-hdr"><span>HOE HET WERKT</span><span>PROCES</span></div>
-        <div class="step-grid">
-          <div class="step-card">
-            <div class="step-num">STAP 01 // MELDING INDIENEN</div>
-            <h2>Jij levert de feiten aan</h2>
-            <p>Via het tabblad <strong>INTAKE</strong> geef je het account, platform, eventuele links en een feitelijke omschrijving door. Je mag optioneel foto's, video's of documenten toevoegen.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STAP 02 // REGISTRATIE &amp; HASH</div>
-            <h2>Direct beveiligd vastgelegd</h2>
-            <p>
-              Je melding krijgt een uniek dossiernummer (<strong>DM-XXXX</strong>). Bijlagen krijgen een
-              <span class="tip-wrap">
-                <strong>SHA-256 hash</strong>
-                <button type="button" class="tip-btn" data-tip="sha256" aria-expanded="false" aria-label="Uitleg over SHA-256">?</button>
-              </span>
-              ter controle op integriteit.
-            </p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STAP 03 // BEOORDELING &amp; ONDERZOEK</div>
-            <h2>Feiten scheiden van ruis</h2>
-            <p>
-              Het beheerteam beoordeelt de melding op urgentie (
-              <span class="tip-wrap">
-                <span>P1 t/m P3</span>
-                <button type="button" class="tip-btn" data-tip="prio" aria-expanded="false" aria-label="Uitleg over P1 tot P3">?</button>
-              </span>
-              ), controleert bronnen en zoekt verbanden met eerdere dossiers.
-            </p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STAP 04 // OPVOLGING</div>
-            <h2>Status &amp; eventuele publicatie</h2>
-            <p>Een dossier doorloopt de statussen <strong>NIEUW</strong>, <strong>ONDERZOEK</strong> en <strong>GESLOTEN</strong>. Waar nodig volgt een waarschuwing of doorverwijzing.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-hdr"><span>5. BEVEILIGDE BESTANDSUPLOADS</span><span>SEC-UPLOAD</span></div>
-        <p class="muted" style="margin-bottom:8px;">
-          Elke bijlage doorloopt verdedigingslagen vóór opname in het dossier. Let op: browser-checks zijn een eerste filter; voor volledige malware-bescherming moet een server-side scan (bijv. Edge Function + ClamAV/antivirus API) actief zijn.
-        </p>
-        <ul class="info-list">
-          <li><strong>Bestandstypecontrole (allowlist + magic bytes):</strong> toegestaan zijn uitsluitend afbeeldingen (JPG, PNG, WEBP, GIF), video's (MP4, WEBM, MOV), PDF en platte data (TXT, CSV, JSON). Bestandsheaders (magic bytes) worden gecontroleerd om hernoemde payloads te blokkeren.</li>
-          <li><strong>Geblokkeerde risicobestanden:</strong> uitvoerbare bestanden, scripts en archieven (zoals <code>.exe</code>, <code>.msi</code>, <code>.bat</code>, <code>.cmd</code>, <code>.ps1</code>, <code>.vbs</code>, <code>.js</code>, <code>.jar</code>, <code>.apk</code>, <code>.scr</code>, <code>.zip</code>, <code>.rar</code>, <code>.7z</code>) worden geweigerd.</li>
-          <li><strong>Uploadlimieten:</strong> maximaal <strong>5 bestanden</strong> per melding, maximaal <strong>25 MB per bestand</strong> en maximaal <strong>75 MB totaal</strong> per dossier (lege bestanden van 0 bytes worden geweigerd).</li>
-          <li><strong>Malwarecontrole &amp; quarantaine:</strong> bestanden krijgen een <strong>SHA-256</strong>-vingerafdruk en worden opgeslagen in een private bucket (<code>evidence</code>). Een optionele scan-webhook (<code>MALWARE_SCAN_URL</code>) kan uploads in quarantaine zetten bij een hit.</li>
-        </ul>
-      </div>
-
-      <div class="panel warn">
-        <div class="panel-hdr"><span style="color:#fde047;">SPELREGELS, PRIVACY &amp; GRENZEN</span><span>ETHIEK</span></div>
-        <ul class="info-list">
-          <li><strong>Geen eigenrichting of doxxing:</strong> wij zijn geen politie of rechtbank. Privégegevens zoals woonadressen, telefoonnummers of identiteitsbewijzen horen niet thuis in een openbare melding.</li>
-          <li><strong>Spoed? Bel 112:</strong> bij acuut fysiek gevaar, direct levensgevaar of ernstige strafbare feiten neem je altijd eerst contact op met de politie of hulpdiensten.</li>
-          <li><strong>Anoniem melden kan:</strong> je hoeft voor een melding geen naam of contactgegevens achter te laten. Deel alleen wat relevant is voor het onderzoek.</li>
-          <li><strong>Feiten boven meningen:</strong> beschrijf wat je zelf hebt gezien en voeg zo veel mogelijk onbewerkte bronlinks of originele bestanden toe.</li>
-        </ul>
-      </div>
-
-      <div class="panel" id="gdprPrivacy">
-        <div class="panel-hdr"><span>6. GDPR-PRIVACYVERKLARING (AVG)</span><span>PRIVACY-AVG</span></div>
-        <p class="muted">
-          Deze privacyverklaring legt uit hoe <strong>DeadlyMind1119</strong> onder autoriteit van <strong>Humanized Intelligence</strong> persoonsgegevens verwerkt in overeenstemming met de Algemene Verordening Gegevensbescherming (AVG / GDPR).
-        </p>
-
-        <h3>Welke gegevens wij verzamelen</h3>
-        <ul class="info-list">
-          <li><strong>Melding- en doelgegevens:</strong> opgegeven handles, aliassen, account-ID's, platform, categorie, prioriteit, regio/taal, tijstip van voorval, bron-URL's, indicatoren en feitelijke omschrijving.</li>
-          <li><strong>Bijlagen &amp; integriteitsdata:</strong> geüploade foto's, video's of documenten (inclusief bestandsnaam, grootte, MIME-type en berekende <strong>SHA-256</strong>-hash). Eventuele EXIF/GPS-metadata in foto's kan aanwezig zijn als je het origineel uploadt — verwijder deze vooraf als je locatie wilt vermijden.</li>
-          <li><strong>Audit- en beheerlogs:</strong> dossiernummer (<code>DM-...</code>), tijdstempels, statuswijzigingen, interne onderzoeksnotities en (in de beheersessie) tijdelijke logboekvermeldingen.</li>
-          <li><strong>Technische sessiegegevens:</strong> in <code>sessionStorage</code> worden alleen lokale UI-staten bewaard (zoals netstatus, keypad-lockoutteller en scherm-log). Er worden geen advertentie- of trackingcookies geplaatst.</li>
-        </ul>
-
-        <h3>Doel &amp; rechtsgrond (Art. 6 AVG)</h3>
-        <ul class="info-list">
-          <li><strong>Gerechtvaardigd belang (Art. 6(1)(f)):</strong> het bundelen, verifiëren en documenteren van open-source signalen rond online fraude, impersonatie en desinformatie, met waarborgen tegen misbruik.</li>
-          <li><strong>Toestemming / vrijwillige aanlevering (Art. 6(1)(a)):</strong> het vrijwillig indienen van een melding en bijlagen via het intakeformulier.</li>
-        </ul>
-
-        <h3>Opslag, beveiliging &amp; bewaartermijnen</h3>
-        <ul class="info-list">
-          <li><strong>Infrastructuur:</strong> dossiers worden opgeslagen in Supabase Postgres en bijlagen in een private Storage-bucket (<code>evidence</code>), uitsluitend toegankelijk via beheerde Edge Functions en tijdelijke <strong>Signed URLs</strong>.</li>
-          <li><strong>Bewaartermijn:</strong> dossiers en bijlagen worden niet langer bewaard dan noodzakelijk voor onderzoek, verificatie of verantwoording, waarna ze worden verwijderd of geanonimiseerd.</li>
-          <li><strong>Geen openbare publicatie van privégegevens:</strong> woonadressen, telefoonnummers, burgerservicenummers of identiteitsbewijzen worden niet gevraagd en horen niet in een melding.</li>
-        </ul>
-
-        <h3>Jouw rechten onder de GDPR / AVG</h3>
-        <ul class="info-list">
-          <li>Je hebt recht op <strong>inzage</strong>, <strong>rectificatie</strong>, <strong>verwijdering</strong> (voor zover dit geen lopend onderzoek of wettelijke plicht belemmert), <strong>beperking van verwerking</strong> en <strong>bezwaar</strong>.</li>
-          <li>Omdat meldingen anoniem kunnen worden ingediend, vermeld bij een verzoek altijd het relevante <strong>DM-ID</strong> en voldoende context om het dossier te kunnen terugvinden zonder onevenredige blootstelling van derden.</li>
-          <li>Je hebt daarnaast het recht een klacht in te dienen bij de <strong>Autoriteit Persoonsgegevens</strong> (of jouw nationale toezichthouder).</li>
-        </ul>
-
-        <div class="btn-row" style="margin-top:14px;">
-          <button class="btn pri" data-go="intake">Direct een melding doen</button>
-          <button class="btn" data-go="sitrep">Open SITREP Hub</button>
+          <button class="btn pri" data-go="intake">Nieuwe Melding</button>
+          <button class="btn ok" data-go="admin">Admin Register</button>
         </div>
       </div>
       <div class="site-footer">powered by humanized intelligence</div>
@@ -652,177 +195,24 @@
     <section id="view-sitrep" class="view">
       <div class="panel">
         <div class="panel-hdr"><span>SITREP // COMMAND HUB</span><span>DOC-1119</span></div>
-        <h1>MELDINGEN INTAKE &amp; ONDERZOEK</h1>
-        <div class="btn-row">
-          <button class="btn pri" data-go="intake">Nieuwe Melding</button>
-          <button class="btn ok" data-go="info">Info, Uploadbeleid &amp; GDPR</button>
-          <button class="btn crit" data-go="admin">Admin Keypad</button>
-        </div>
-      </div>
-
-      <div class="grid-4">
-        <div class="stat"><div class="num" id="kpiTotal">LOCK</div><div class="lbl">Totaal Dossiers</div></div>
-        <div class="stat"><div class="num" id="kpiP1">LOCK</div><div class="lbl">Prioriteit P1</div></div>
-        <div class="stat"><div class="num" id="kpiActive">LOCK</div><div class="lbl">In Behandeling</div></div>
-        <div class="stat"><div class="num" id="kpiClosed">LOCK</div><div class="lbl">Afgesloten</div></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="chan">
-          <span class="chan-role">Primary Broadcast Channel</span>
-          <div class="chan-id">@deadlymind1119</div>
-          <div class="btn-row" style="margin-top:2px;">
-            <a class="btn sm pri" href="https://www.tiktok.com/@deadlymind1119" target="_blank" rel="noopener">Open TikTok</a>
-            <button class="btn sm" type="button" data-copy="@deadlymind1119">Kopieer</button>
-          </div>
-        </div>
-        <div class="chan">
-          <span class="chan-role">Secondary Dispatch Channel</span>
-          <div class="chan-id">@mlvnbofficial</div>
-          <div class="btn-row" style="margin-top:2px;">
-            <a class="btn sm" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener">Open TikTok</a>
-            <button class="btn sm" type="button" data-copy="@mlvnbofficial">Kopieer</button>
-          </div>
-        </div>
+        <p class="muted">Gebruik <strong>INTAKE</strong> om een melding in te dienen en <strong>ADMIN</strong> om scanstatussen te bekijken.</p>
       </div>
       <div class="site-footer">powered by humanized intelligence</div>
     </section>
 
     <section id="view-intake" class="view">
       <div class="panel">
-        <div class="panel-hdr"><span>INTAKE // UITGEBREIDE MELDING</span><span>FORM-02B</span></div>
+        <div class="panel-hdr"><span>INTAKE // MELDING MET SCAN-GATE</span><span>FORM-02B</span></div>
         <form id="intakeForm">
-          <div class="sub-hdr" style="margin-top:0; padding-top:0; border-top:none;">1. Doel &amp; Identiteit</div>
-          <div class="row-3">
-            <div class="field"><label for="fHandle">Primaire Handle / Doel</label><input class="input" id="fHandle" required placeholder="@account" /></div>
-            <div class="field"><label for="fAliases">Eerdere / Alternatieve Handles</label><input class="input" id="fAliases" placeholder="@oud1, @backup" /></div>
-            <div class="field"><label for="fAccountId">Account / Channel / User ID</label><input class="input" id="fAccountId" placeholder="bijv. 71234567890" /></div>
-          </div>
-          <div class="row-3">
-            <div class="field">
-              <label for="fPlatform">Platform</label>
-              <select id="fPlatform">
-                <option>TikTok</option><option>Instagram</option><option>Snapchat</option>
-                <option>Discord</option><option>Telegram</option><option>YouTube</option><option>X / Twitter</option><option>Overig</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fCategory">Categorie</label>
-              <select id="fCategory">
-                <option value="Signaal">Signaal</option>
-                <option value="Desinformatie">Desinformatie</option>
-                <option value="Impersonatie">Impersonatie / Nepaccount</option>
-                <option value="Intimidatie / Dreiging">Intimidatie / Dreiging</option>
-                <option value="Fraude / Scam">Fraude / Scam</option>
-                <option value="Netwerk / Coördinatie">Netwerk / Coördinatie</option>
-                <option value="Overig">Overig</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fPrio">
-                <span class="tip-wrap">
-                  <span>Prioriteit</span>
-                  <button type="button" class="tip-btn" data-tip="prio" aria-expanded="false" aria-label="Uitleg over prioriteit">?</button>
-                </span>
-              </label>
-              <select id="fPrio">
-                <option value="P1">P1 — Kritiek (directe actie)</option>
-                <option value="P2" selected>P2 — Verhoogd</option>
-                <option value="P3">P3 — Standaard</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="sub-hdr">2. Tijd, Locatie &amp; Patroon</div>
-          <div class="row-3">
-            <div class="field"><label for="fIncidentAt">Tijdstip Voorval (lokaal)</label><input class="input" id="fIncidentAt" type="datetime-local" /></div>
-            <div class="field"><label for="fRegion">Regio / Land / Stad</label><input class="input" id="fRegion" placeholder="bijv. NL / Maastricht" /></div>
-            <div class="field"><label for="fLang">Taal / Dialect</label><input class="input" id="fLang" placeholder="bijv. NL, EN, DE" /></div>
-          </div>
-          <div class="row-3">
-            <div class="field">
-              <label for="fFrequency">Herhaalbaarheid</label>
-              <select id="fFrequency">
-                <option value="Eenmalig">Eenmalig</option>
-                <option value="Periodiek" selected>Periodiek</option>
-                <option value="Continu / Live">Continu / Live</option>
-                <option value="Onbekend">Onbekend</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fImpact">Inschatting Impact</label>
-              <select id="fImpact">
-                <option value="Laag">Laag</option>
-                <option value="Middel" selected>Middel</option>
-                <option value="Hoog">Hoog</option>
-                <option value="Kritiek">Kritiek</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fSourceType">
-                <span class="tip-wrap">
-                  <span>Bron-type</span>
-                  <button type="button" class="tip-btn" data-tip="osint" aria-expanded="false" aria-label="Uitleg over bron-type en OSINT">?</button>
-                </span>
-              </label>
-              <select id="fSourceType">
-                <option value="Anonieme melding">Anonieme melding</option>
-                <option value="Open source (OSINT)">Open source (OSINT)</option>
-                <option value="Directe waarneming">Directe waarneming</option>
-                <option value="Doorgestuurd">Doorgestuurd</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="sub-hdr">3. Bronnen, Koppelingen &amp; Bewijsmateriaal</div>
-          <div class="row-3">
-            <div class="field"><label for="fUrl">Primaire Bron-URL</label><input class="input" id="fUrl" placeholder="https://..." /></div>
-            <div class="field"><label for="fEvidenceRef">Bewijsreferentie / Case-ID</label><input class="input" id="fEvidenceRef" placeholder="bijv. opname-04 / datum" /></div>
-            <div class="field"><label for="fRelatedId">Gekoppeld Dossier (DM-...)</label><input class="input" id="fRelatedId" placeholder="optioneel" /></div>
-          </div>
+          <div class="field"><label for="fHandle">Primaire Handle / Doel</label><input class="input" id="fHandle" required placeholder="@account" /></div>
+          <div class="field"><label for="fPlatform">Platform</label><input class="input" id="fPlatform" value="TikTok" /></div>
+          <div class="field"><label for="fNotes">Waarnemingen</label><textarea id="fNotes" required placeholder="Feitelijke omschrijving..."></textarea></div>
           <div class="field">
-            <label for="fExtraUrls">Extra URLs / Mirrors / Archive-links (1 per regel)</label>
-            <textarea id="fExtraUrls" style="min-height:66px;" placeholder="https://...&#10;https://..."></textarea>
-          </div>
-          <div class="field">
-            <label for="fFiles">
-              <span class="tip-wrap">
-                <span>Foto’s / Video’s / Bestanden (max. 5, max. 25 MB/stuk, max. 75 MB totaal)</span>
-                <button type="button" class="tip-btn" data-tip="sha256" aria-expanded="false" aria-label="Uitleg over SHA-256 hashing">?</button>
-              </span>
-            </label>
-            <input class="input" id="fFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.pdf,.txt,.csv,.json,image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,text/csv,application/json" />
-            <p class="muted" style="font-size:0.74rem; margin-top:4px;">
-              Geen uitvoerbare bestanden of archieven (.exe, .zip, .rar, .js, .ps1). Magic-bytes en grootte worden gecontroleerd.
-            </p>
+            <label for="fFiles">Bijlagen (max. 5, max. 25 MB/stuk)</label>
+            <input class="input" id="fFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.pdf,.txt,.csv,.json" />
             <div class="file-chips" id="fileChips"></div>
           </div>
-
-          <div class="sub-hdr">4. Feitelijke Analyse</div>
-          <div class="field"><label for="fNotes">Samenvatting &amp; Waarnemingen</label><textarea id="fNotes" required placeholder="Feitelijke omschrijving zonder aannames..."></textarea></div>
-          <div class="row-2">
-            <div class="field"><label for="fIndicators">Indicatoren / Keywords / Hashes</label><input class="input" id="fIndicators" placeholder="woorden, tags, wallet, domein" /></div>
-            <div class="field"><label for="fNextStep">Voorgestelde Vervolgstap</label><input class="input" id="fNextStep" placeholder="bijv. archiveren, monitoren, escaleren" /></div>
-          </div>
-
-          <div class="check-group">
-            <label class="check-item">
-              <input type="checkbox" id="chkFactual" required />
-              <span>Feitelijke scheiding: observaties zijn gescheiden van eigen aannames of speculatie.</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chkOriginals" required />
-              <span>Integriteit: bijlagen zijn onbewerkt (geen her-compressie of screenshot-cropping waar origineel aanwezig is).</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chkGdpr" required />
-              <span>
-                Ik heb de <button type="button" data-go="info" style="background:none;border:none;color:var(--signal);text-decoration:underline;cursor:pointer;padding:0;font:inherit;">GDPR-privacyverklaring</button> gelezen en deel geen onnodige privégegevens van derden.
-              </span>
-            </label>
-          </div>
-
-          <button class="btn pri" type="submit" style="width:100%;">Verstuur Uitgebreid Dossier naar Command</button>
+          <button class="btn pri" type="submit" style="width:100%;">Verstuur Dossier via scan-evidence</button>
         </form>
         <div class="mono-box" id="receiptBox" style="display:none;"></div>
       </div>
@@ -830,73 +220,17 @@
     </section>
 
     <section id="view-admin" class="view">
-      <div id="loginBox" class="panel crit" style="text-align:center;">
-        <div class="panel-hdr" style="justify-content:center;"><span>KEYPAD // SECURITY CODE</span><span>PIN-AUTH</span></div>
-        <p class="muted" style="margin-bottom:12px;">Voer de numerieke security code in via het digitale keypad.</p>
-        <div class="keypad-wrap" id="keypadWrap">
-          <div class="pin-display" id="pinDisplay" aria-live="polite">••••••</div>
-          <div class="keypad-grid" id="keypadGrid">
-            <button type="button" class="key-btn" data-digit="1">1</button>
-            <button type="button" class="key-btn" data-digit="2">2</button>
-            <button type="button" class="key-btn" data-digit="3">3</button>
-            <button type="button" class="key-btn" data-digit="4">4</button>
-            <button type="button" class="key-btn" data-digit="5">5</button>
-            <button type="button" class="key-btn" data-digit="6">6</button>
-            <button type="button" class="key-btn" data-digit="7">7</button>
-            <button type="button" class="key-btn" data-digit="8">8</button>
-            <button type="button" class="key-btn" data-digit="9">9</button>
-            <button type="button" class="key-btn fn" id="pinClearBtn">CLR</button>
-            <button type="button" class="key-btn" data-digit="0">0</button>
-            <button type="button" class="key-btn enter" id="pinSubmitBtn">OK</button>
-          </div>
-          <div id="lockoutBanner" style="color:#fde047; font-family:var(--mono); font-size:0.74rem; margin-top:8px; min-height:18px;"></div>
-          <div id="loginErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-top:4px; min-height:18px;"></div>
-        </div>
+      <div id="loginBox" class="panel crit">
+        <div class="panel-hdr"><span>ADMIN // CODE</span><span>AUTH</span></div>
+        <form id="loginForm">
+          <div class="field"><label for="adminCodeInput">Admin Security Code</label><input class="input" id="adminCodeInput" type="password" required /></div>
+          <button class="btn pri" type="submit">Ontgrendel</button>
+        </form>
       </div>
-
       <div id="adminBox" style="display:none;">
         <div class="panel">
-          <div class="panel-hdr"><span>ADMIN // LIVE REGISTER</span><span>LVL-ADMIN</span></div>
-          <div class="btn-row" style="margin-top:0;">
-            <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel Netstatus</button>
-            <button class="btn sm ok" id="refreshBtn" type="button">Ververs</button>
-            <button class="btn sm" id="printBtn" type="button">Print / PDF</button>
-            <button class="btn sm" id="exportLogBtn" type="button">Exporteer Log (JSON)</button>
-            <button class="btn sm crit" id="clearAllBtn" type="button">Wis Alles (🔒)</button>
-            <button class="btn sm" id="logoutBtn" type="button">Vergrendel</button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-hdr">
-            <span class="tip-wrap">
-              <span>DOSSIERS // AUDIT &amp; INTEGRITEIT</span>
-              <button type="button" class="tip-btn" data-tip="audit" aria-expanded="false" aria-label="Uitleg over audit en integriteit">?</button>
-            </span>
-            <span id="dossierCount">0</span>
-          </div>
-          <div class="row-2">
-            <div class="field"><label for="admSearch">Zoeken</label><input class="input" id="admSearch" placeholder="DM-ID, @handle, tekst, SHA-256..." /></div>
-            <div class="field">
-              <label for="admFilter">Filter</label>
-              <select id="admFilter">
-                <option value="ALL">Alles</option>
-                <option value="P1">P1 — Kritiek</option>
-                <option value="NIEUW">NIEUW</option>
-                <option value="ONDERZOEK">ONDERZOEK</option>
-                <option value="GESLOTEN">GESLOTEN</option>
-              </select>
-            </div>
-          </div>
+          <div class="panel-hdr"><span>ADMIN // DOSSIERS</span><button class="btn sm ok" id="refreshBtn" type="button">Ververs</button></div>
           <div id="dossierList"></div>
-        </div>
-
-        <div class="panel crit">
-          <div class="panel-hdr">
-            <span>LOGBOEK // ALLE HANDELINGEN</span>
-            <button class="btn sm warn" id="clearLocalLogBtn" type="button">Wis Scherm-Log (🔒)</button>
-          </div>
-          <div class="log-feed" id="adminLogFeed"></div>
         </div>
       </div>
       <div class="site-footer">powered by humanized intelligence</div>
@@ -917,154 +251,21 @@
 
     const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
-    const VERIFY_PIN_URL = `${SUPABASE_URL}/functions/v1/verify-pin`;
     const ADMIN_DOSSIERS_URL = `${SUPABASE_URL}/functions/v1/admin-dossiers`;
-    const MALWARE_SCAN_URL = ""; // Optionele Edge Function / AV-scan endpoint (bijv. `${SUPABASE_URL}/functions/v1/scan-evidence`)
-    const VIDEO_SRC = "./briefing.mp4";
+    const MALWARE_SCAN_URL = `${SUPABASE_URL}/functions/v1/scan-evidence`;
 
-    const SS_FAILS = "dm1119_pin_fails_v1";
-    const SS_LOCK_UNTIL = "dm1119_pin_lock_until_v1";
-    const SS_LOG = "dm1119_admin_action_log_v1";
-    const SS_NET = "dm1119_net_active_v1";
-
-    const MAX_FAILS = 5;
-    const LOCK_SECONDS = 45;
     const MAX_FILES = 5;
     const MAX_FILE_BYTES = 25 * 1024 * 1024;
-    const MAX_TOTAL_BYTES = 75 * 1024 * 1024;
-
-    const ALLOWED_EXT_MIME = {
-      jpg: ["image/jpeg"],
-      jpeg: ["image/jpeg"],
-      png: ["image/png"],
-      webp: ["image/webp"],
-      gif: ["image/gif"],
-      mp4: ["video/mp4"],
-      webm: ["video/webm"],
-      mov: ["video/quicktime", "video/mp4"],
-      pdf: ["application/pdf"],
-      txt: ["text/plain", ""],
-      csv: ["text/csv", "text/plain", "application/vnd.ms-excel", ""],
-      json: ["application/json", "text/plain", ""]
-    };
-
-    const BLOCKED_EXTS = new Set([
-      "exe", "msi", "bat", "cmd", "com", "scr", "pif", "ps1", "psm1", "vbs", "vbe",
-      "js", "jse", "wsf", "wsh", "jar", "apk", "ipa", "dmg", "pkg", "sh", "bash",
-      "php", "py", "rb", "pl", "dll", "so", "dylib", "iso", "img", "zip", "rar", "7z", "tar", "gz"
-    ]);
-
-    const TIPS = {
-      sha256: {
-        title: "SHA-256 (Digitale vingerafdruk)",
-        text: "Een unieke code voor een bestand. Zelfs één pixel of komma aanpassen geeft een compleet andere code, zodat bewijs controleerbaar blijft."
-      },
-      osint: {
-        title: "OSINT (Open-source onderzoek)",
-        text: "Onderzoek op basis van openbaar beschikbare informatie zoals publieke profielen, links en video's — dus geen hacks of besloten systemen."
-      },
-      prio: {
-        title: "Prioriteit P1 / P2 / P3",
-        text: "P1 = direct kritiek/urgent, P2 = verhoogd risico of patroon, P3 = standaard registratie voor later onderzoek."
-      },
-      audit: {
-        title: "Audit & Integriteit",
-        text: "Een spoor van wie, wanneer en wat heeft aangepast (status, notities, verwijderingen) en welke SHA-256 bij een bestand hoort."
-      },
-      signed: {
-        title: "Signed URL",
-        text: "Een tijdelijke, afgeschermde downloadlink uit de private opslag die na korte tijd verloopt."
-      }
-    };
-
-    const tipBubble = document.getElementById("tipBubble");
-    let activeTipBtn = null;
-
-    function closeTip() {
-      tipBubble.classList.remove("open");
-      if (activeTipBtn) {
-        activeTipBtn.setAttribute("aria-expanded", "false");
-        activeTipBtn = null;
-      }
-    }
-
-    function openTip(btn) {
-      const key = btn.dataset.tip;
-      const item = TIPS[key];
-      if (!item) return;
-      if (activeTipBtn === btn && tipBubble.classList.contains("open")) {
-        closeTip();
-        return;
-      }
-      closeTip();
-      tipBubble.innerHTML = `<strong>${esc(item.title)}</strong>${esc(item.text)}`;
-      tipBubble.classList.add("open");
-      btn.setAttribute("aria-expanded", "true");
-      activeTipBtn = btn;
-
-      const rect = btn.getBoundingClientRect();
-      const bw = tipBubble.offsetWidth || 260;
-      const bh = tipBubble.offsetHeight || 80;
-      let left = rect.left + rect.width / 2 - bw / 2;
-      left = Math.max(12, Math.min(left, window.innerWidth - bw - 12));
-      let top = rect.bottom + 8;
-      if (top + bh > window.innerHeight - 80) {
-        top = Math.max(12, rect.top - bh - 8);
-      }
-      tipBubble.style.left = `${left}px`;
-      tipBubble.style.top = `${top}px`;
-    }
-
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest(".tip-btn");
-      if (btn) {
-        e.preventDefault();
-        e.stopPropagation();
-        openTip(btn);
-        return;
-      }
-      if (!e.target.closest("#tipBubble")) closeTip();
-    });
-    window.addEventListener("scroll", closeTip, { passive: true });
-    window.addEventListener("resize", closeTip, { passive: true });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTip(); });
+    const ALLOWED_EXTS = new Set(["jpg","jpeg","png","webp","gif","mp4","webm","mov","pdf","txt","csv","json"]);
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let sessionAdminCode = "";
     let isAdmin = false;
-    let pinBuffer = "";
-    let cachedDossiers = [];
-    let netActive = sessionStorage.getItem(SS_NET) === "1";
-    let busy = false;
-    let pendingDeleteId = "";
-
-    document.addEventListener("contextmenu", (e) => {
-      if (isAdmin) return;
-      if (e.target.closest("input, textarea, select")) return;
-      e.preventDefault();
-    });
-
-    const bgVideo = document.getElementById("bgVideo");
-    const ensureBgPlayback = () => {
-      if (!bgVideo) return;
-      bgVideo.muted = true;
-      bgVideo.loop = true;
-      bgVideo.play().catch(() => {});
-    };
-    if (bgVideo && VIDEO_SRC) {
-      const sourceEl = bgVideo.querySelector("source");
-      if (sourceEl) sourceEl.src = VIDEO_SRC;
-      bgVideo.load();
-      bgVideo.addEventListener("canplay", ensureBgPlayback, { once: true });
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) ensureBgPlayback();
-      });
-    }
 
     const toast = (m) => {
       const el = document.getElementById("toast");
       el.textContent = m; el.classList.add("show");
-      clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove("show"), 2200);
+      clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove("show"), 2400);
     };
     const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
@@ -1075,295 +276,15 @@
       ...extra
     });
 
-    async function verifyPin(mode, code) {
-      const res = await fetch(VERIFY_PIN_URL, {
-        method: "POST",
-        headers: fnHeaders(),
-        body: JSON.stringify({ mode, code: String(code || "").trim() })
-      });
-      const data = await res.json().catch(() => ({}));
-      return { ok: res.ok && Boolean(data.ok), status: res.status, error: data.error || "" };
-    }
-
-    async function adminApi(action, extra = {}) {
-      if (!isAdmin || !sessionAdminCode) {
-        throw new Error("Admin-sessie niet actief.");
-      }
-      const res = await fetch(ADMIN_DOSSIERS_URL, {
-        method: "POST",
-        headers: fnHeaders({ "x-admin-code": sessionAdminCode }),
-        body: JSON.stringify({ action, code: sessionAdminCode, ...extra })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || `Admin API fout (${res.status})`);
-      }
-      return data;
-    }
-
-    const hudCanvas = document.getElementById("hudCanvas");
-
-    async function initHud3D() {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      try {
-        const THREE = await import("https://esm.sh/three@0.169.0");
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.z = 5.2;
-
-        const renderer = new THREE.WebGLRenderer({ canvas: hudCanvas, alpha: true, antialias: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight);
-
-        const group = new THREE.Group();
-        const geo = new THREE.IcosahedronGeometry(1.75, 2);
-        const wire = new THREE.WireframeGeometry(geo);
-        const mat = new THREE.LineBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.28 });
-        group.add(new THREE.LineSegments(wire, mat));
-
-        const ringGeo = new THREE.RingGeometry(2.15, 2.18, 64);
-        const ringMat = new THREE.MeshBasicMaterial({ color: 0x6f8f72, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
-        const ring = new THREE.Mesh(ringGeo, ringMat);
-        ring.rotation.x = Math.PI / 2.2;
-        group.add(ring);
-
-        scene.add(group);
-
-        window.addEventListener("resize", () => {
-          camera.aspect = window.innerWidth / window.innerHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        const animate = () => {
-          group.rotation.y += 0.0022;
-          group.rotation.x += 0.0006;
-          renderer.render(scene, camera);
-          requestAnimationFrame(animate);
-        };
-        animate();
-      } catch {
-        hudCanvas.classList.add("hidden");
-      }
-    }
-
-    function getActionLogs() {
-      try { return JSON.parse(sessionStorage.getItem(SS_LOG) || "[]"); } catch { return []; }
-    }
-
-    function appendActionLog(action, detail = "", level = "OK") {
-      const logs = getActionLogs();
-      logs.push({ at: new Date().toISOString(), action, detail, level });
-      sessionStorage.setItem(SS_LOG, JSON.stringify(logs.slice(-250)));
-      renderActionLogs();
-    }
-
-    function renderActionLogs() {
-      const feed = document.getElementById("adminLogFeed");
-      if (!feed) return;
-      const logs = getActionLogs();
-      if (!logs.length) {
-        feed.innerHTML = `<div class="muted">Nog geen handelingen gelogd in deze sessie.</div>`;
-        return;
-      }
-      feed.innerHTML = logs.slice().reverse().map(entry => {
-        const cls = entry.level === "ERR" ? "log-err" : entry.level === "WARN" ? "log-warn" : "log-act";
-        return `<div class="log-entry"><span class="log-ts">${esc(entry.at)}</span><span class="${cls}">${esc(entry.action)}</span><span>${esc(entry.detail || "")}</span></div>`;
-      }).join("");
-    }
-
-    function syncStatusBanner() {
-      const netEl = document.getElementById("netState");
-      const beacon = document.getElementById("beaconDot");
-      if (netEl) netEl.textContent = netActive ? "ACTIVE" : "STANDBY";
-      if (beacon) beacon.classList.toggle("alert", netActive);
-    }
-
-    function setKpis(list = null) {
-      if (!isAdmin || !Array.isArray(list)) {
-        document.getElementById("kpiTotal").textContent = "LOCK";
-        document.getElementById("kpiP1").textContent = "LOCK";
-        document.getElementById("kpiActive").textContent = "LOCK";
-        document.getElementById("kpiClosed").textContent = "LOCK";
-        return;
-      }
-      document.getElementById("kpiTotal").textContent = String(list.length);
-      document.getElementById("kpiP1").textContent = String(list.filter(d => d.prio === "P1").length);
-      document.getElementById("kpiActive").textContent = String(list.filter(d => d.status !== "GESLOTEN").length);
-      document.getElementById("kpiClosed").textContent = String(list.filter(d => d.status === "GESLOTEN").length);
-    }
-
-    function getLockUntil() { return Number(sessionStorage.getItem(SS_LOCK_UNTIL) || "0"); }
-    function getFailCount() { return Number(sessionStorage.getItem(SS_FAILS) || "0"); }
-    function isLockedOut() { return Date.now() < getLockUntil(); }
-
-    function updateLockoutUI() {
-      const until = getLockUntil();
-      const banner = document.getElementById("lockoutBanner");
-      const keys = document.querySelectorAll("#keypadGrid .key-btn");
-      const remMs = until - Date.now();
-      if (remMs > 0) {
-        const sec = Math.ceil(remMs / 1000);
-        banner.textContent = `LOCKOUT ACTIEF — wacht ${sec}s na ${MAX_FAILS} foute pogingen.`;
-        keys.forEach(b => { b.disabled = true; });
-      } else {
-        banner.textContent = "";
-        keys.forEach(b => { b.disabled = busy; });
-      }
-    }
-
-    function renderPinDisplay() {
-      const el = document.getElementById("pinDisplay");
-      el.textContent = pinBuffer.length ? "•".repeat(pinBuffer.length) : "••••••";
-    }
-
-    function syncAdminUI() {
-      const tag = document.getElementById("modeTag");
-      const loginBox = document.getElementById("loginBox");
-      const adminBox = document.getElementById("adminBox");
-      if (isAdmin && sessionAdminCode) {
-        tag.textContent = "ADMIN";
-        tag.classList.remove("locked");
-        loginBox.style.display = "none";
-        adminBox.style.display = "block";
-        renderActionLogs();
-      } else {
-        tag.textContent = "ANON";
-        tag.classList.add("locked");
-        loginBox.style.display = "block";
-        adminBox.style.display = "none";
-        setKpis(null);
-      }
-      syncStatusBanner();
-    }
-
     function goTab(tab) {
-      closeTip();
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
       document.getElementById(`view-${tab}`)?.classList.add("active");
       document.querySelector(`.nav button[data-tab="${tab}"]`)?.classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      ensureBgPlayback();
-      if (tab === "admin") {
-        updateLockoutUI();
-        if (isAdmin && sessionAdminCode) loadDossiers().catch(() => {});
-      }
+      if (tab === "admin" && isAdmin) loadDossiers().catch(() => {});
     }
-
     document.querySelectorAll(".nav button[data-tab]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.go)));
-
-    document.querySelectorAll("[data-copy]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(btn.dataset.copy);
-          toast("Gekopieerd: " + btn.dataset.copy);
-        } catch {
-          toast("Kopiëren mislukt");
-        }
-      });
-    });
-
-    document.getElementById("keypadGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-digit]");
-      if (!btn || isLockedOut() || busy || pinBuffer.length >= 12) return;
-      pinBuffer += btn.dataset.digit;
-      document.getElementById("loginErr").textContent = "";
-      renderPinDisplay();
-    });
-
-    document.getElementById("pinClearBtn").addEventListener("click", () => {
-      pinBuffer = "";
-      document.getElementById("loginErr").textContent = "";
-      renderPinDisplay();
-    });
-
-    document.getElementById("pinSubmitBtn").addEventListener("click", async () => {
-      if (isLockedOut() || busy) return;
-      const code = pinBuffer.trim();
-      if (!code) {
-        document.getElementById("loginErr").textContent = "Voer eerst een code in.";
-        return;
-      }
-      busy = true;
-      updateLockoutUI();
-      try {
-        const res = await verifyPin("login", code);
-        if (res.ok) {
-          sessionStorage.removeItem(SS_FAILS);
-          sessionStorage.removeItem(SS_LOCK_UNTIL);
-          sessionAdminCode = code;
-          isAdmin = true;
-          pinBuffer = "";
-          renderPinDisplay();
-          document.getElementById("loginErr").textContent = "";
-          syncAdminUI();
-          appendActionLog("ADMIN_LOGIN", "Keypad geverifieerd via verify-pin");
-          toast("ADMIN ONTGRENDELD");
-          await loadDossiers();
-        } else {
-          const fails = getFailCount() + 1;
-          sessionStorage.setItem(SS_FAILS, String(fails));
-          pinBuffer = "";
-          renderPinDisplay();
-          const wrap = document.getElementById("keypadWrap");
-          wrap.classList.remove("shake");
-          void wrap.offsetWidth;
-          wrap.classList.add("shake");
-          if (fails >= MAX_FAILS) {
-            sessionStorage.setItem(SS_LOCK_UNTIL, String(Date.now() + LOCK_SECONDS * 1000));
-            sessionStorage.setItem(SS_FAILS, "0");
-            document.getElementById("loginErr").textContent = `Te veel pogingen. ${LOCK_SECONDS}s lockout.`;
-          } else {
-            document.getElementById("loginErr").textContent = `ONGELDIGE SECURITY CODE (${fails}/${MAX_FAILS})`;
-          }
-          appendActionLog("ADMIN_LOGIN_FAIL", `Poging ${fails}/${MAX_FAILS}`, "WARN");
-        }
-      } catch (err) {
-        document.getElementById("loginErr").textContent = err.message || "Verificatiefout";
-      } finally {
-        busy = false;
-        updateLockoutUI();
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      sessionAdminCode = "";
-      isAdmin = false;
-      cachedDossiers = [];
-      pendingDeleteId = "";
-      pinBuffer = "";
-      renderPinDisplay();
-      appendActionLog("ADMIN_LOCK", "Sessie vergrendeld");
-      syncAdminUI();
-      toast("VERGRENDELD");
-    });
-
-    document.getElementById("toggleNetBtn").addEventListener("click", () => {
-      netActive = !netActive;
-      sessionStorage.setItem(SS_NET, netActive ? "1" : "0");
-      syncStatusBanner();
-      appendActionLog("NET_STATUS", netActive ? "ACTIVE" : "STANDBY");
-      toast("Netstatus: " + (netActive ? "ACTIVE" : "STANDBY"));
-    });
-
-    document.getElementById("printBtn").addEventListener("click", () => {
-      appendActionLog("PRINT_PDF", "Afdrukvenster geopend");
-      window.print();
-    });
-
-    document.getElementById("exportLogBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(getActionLogs(), null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `dm1119-log-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      appendActionLog("EXPORT_LOG", "JSON-logboek gedownload");
-      toast("Log geëxporteerd");
-    });
 
     async function sha256Hex(file) {
       const buf = await file.arrayBuffer();
@@ -1371,459 +292,163 @@
       return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    function getExt(name = "") {
-      const parts = String(name).toLowerCase().split(".");
-      return parts.length > 1 ? parts.pop() : "";
+    function formatScanStatus(status = "") {
+      const s = String(status || "PENDING_AV").toUpperCase();
+      if (s === "PENDING_AV" || s === "LOCAL_ONLY") {
+        return { label: "NOG TE SCANNEN", cls: "warn" };
+      }
+      if (s === "CLEAN") return { label: "CLEAN", cls: "" };
+      if (s === "FLAGGED" || s === "QUARANTINED" || s === "BLOCKED") {
+        return { label: s, cls: "locked" };
+      }
+      return { label: s, cls: "warn" };
     }
 
-    function hasBytes(bytes, sig, offset = 0) {
-      if (bytes.length < offset + sig.length) return false;
-      for (let i = 0; i < sig.length; i++) {
-        if (bytes[offset + i] !== sig[i]) return false;
-      }
-      return true;
-    }
-
-    async function inspectFileSecurity(file) {
-      const ext = getExt(file.name);
-      const mime = (file.type || "").toLowerCase();
-      const errors = [];
-
-      if (file.size <= 0) errors.push("leeg bestand (0 bytes)");
-      if (file.size > MAX_FILE_BYTES) errors.push("groter dan 25 MB");
-      if (BLOCKED_EXTS.has(ext)) errors.push(`geblokkeerde extensie (.${ext})`);
-      if (!ALLOWED_EXT_MIME[ext]) {
-        errors.push(`niet-toegestaan bestandstype (.${ext || "onbekend"})`);
-      } else if (mime && ALLOWED_EXT_MIME[ext].length && !ALLOWED_EXT_MIME[ext].includes(mime)) {
-        errors.push(`MIME-mismatch (${mime})`);
-      }
-
-      const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());
-      if (hasBytes(head, [0x4d, 0x5a])) errors.push("MZ/PE executable gedetecteerd");
-      if (hasBytes(head, [0x7f, 0x45, 0x4c, 0x46])) errors.push("ELF binary gedetecteerd");
-      if (hasBytes(head, [0x50, 0x4b, 0x03, 0x04]) && ext !== "docx") errors.push("ZIP/archief-header gedetecteerd");
-
-      if (ext === "jpg" || ext === "jpeg") {
-        if (!hasBytes(head, [0xff, 0xd8, 0xff])) errors.push("ongeldige JPEG-header");
-      } else if (ext === "png") {
-        if (!hasBytes(head, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) errors.push("ongeldige PNG-header");
-      } else if (ext === "gif") {
-        if (!hasBytes(head, [0x47, 0x49, 0x46, 0x38])) errors.push("ongeldige GIF-header");
-      } else if (ext === "webp") {
-        if (!(hasBytes(head, [0x52, 0x49, 0x46, 0x46]) && hasBytes(head, [0x57, 0x45, 0x42, 0x50], 8))) {
-          errors.push("ongeldige WEBP-header");
-        }
-      } else if (ext === "pdf") {
-        if (!hasBytes(head, [0x25, 0x50, 0x44, 0x46, 0x2d])) errors.push("ongeldige PDF-header");
-      } else if (ext === "mp4") {
-        if (!hasBytes(head, [0x66, 0x74, 0x79, 0x70], 4)) errors.push("ongeldige MP4-header");
-      } else if (ext === "webm") {
-        if (!hasBytes(head, [0x1a, 0x45, 0xdf, 0xa3])) errors.push("ongeldige WEBM-header");
-      } else if (ext === "txt" || ext === "csv" || ext === "json") {
-        if (head.some(b => b === 0x00)) errors.push("binaire null-bytes in tekstbestand");
-      }
-
-      return { ok: errors.length === 0, errors, ext };
-    }
-
-    async function runMalwareScanHook(file, sha256) {
-      if (!MALWARE_SCAN_URL) {
-        return { status: "LOCAL_ONLY", clean: true, detail: "Geen server-AV endpoint geconfigureerd" };
-      }
+    async function requestScanAndUpload(file, sha256, dossierId) {
       const res = await fetch(MALWARE_SCAN_URL, {
         method: "POST",
         headers: fnHeaders(),
-        body: JSON.stringify({ name: file.name, size: file.size, type: file.type, sha256 })
+        body: JSON.stringify({ name: file.name, size: file.size, type: file.type, sha256, dossierId })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.clean === false) {
-        return { status: "FLAGGED", clean: false, detail: data.reason || "Malware-scan afgekeurd" };
+      if (!res.ok || data.ok === false || data.status === "BLOCKED" || data.status === "FLAGGED") {
+        throw new Error(data.reason || `Scan geweigerd voor ${file.name}`);
       }
-      return { status: "CLEAN", clean: true, detail: data.engine || "AV-OK" };
+
+      const objectPath = data.path || `${dossierId}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      if (data.token) {
+        const { error: signUpErr } = await supabase.storage
+          .from("evidence")
+          .uploadToSignedUrl(objectPath, data.token, file, {
+            contentType: file.type || "application/octet-stream"
+          });
+        if (signUpErr) throw new Error(`Signed upload mislukt (${file.name}): ${signUpErr.message}`);
+      } else {
+        const { error: upErr } = await supabase.storage
+          .from("evidence")
+          .upload(objectPath, file, { upsert: false, contentType: file.type || "application/octet-stream" });
+        if (upErr) throw new Error(`Upload mislukt (${file.name}): ${upErr.message}`);
+      }
+
+      return {
+        name: file.name,
+        size: file.size,
+        type: file.type || "application/octet-stream",
+        path: objectPath,
+        sha256,
+        scan_status: data.status || "PENDING_AV"
+      };
     }
 
     const fFiles = document.getElementById("fFiles");
     const fileChips = document.getElementById("fileChips");
-    fFiles.addEventListener("change", async () => {
+    fFiles.addEventListener("change", () => {
       const files = [...(fFiles.files || [])];
-      if (!files.length) { fileChips.innerHTML = ""; return; }
-      const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
-      const batchWarnings = [];
-      if (files.length > MAX_FILES) batchWarnings.push(`Max. ${MAX_FILES} bestanden toegestaan.`);
-      if (totalBytes > MAX_TOTAL_BYTES) batchWarnings.push(`Totale grootte (${(totalBytes / 1048576).toFixed(1)} MB) overschrijdt 75 MB.`);
-
-      fileChips.innerHTML = [
-        ...batchWarnings.map(w => `<div class="file-chip err">${esc(w)}</div>`),
-        ...files.map(f => `<div class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(2)} MB) · type- &amp; SHA-256-check...</div>`)
-      ].join("");
-
-      const rows = await Promise.all(files.map(async (f) => {
-        const check = await inspectFileSecurity(f);
-        if (!check.ok) {
-          return `<div class="file-chip err">${esc(f.name)} · GEBLOKKEERD: ${esc(check.errors.join(", "))}</div>`;
+      fileChips.innerHTML = files.map(f => {
+        const ext = (f.name.split(".").pop() || "").toLowerCase();
+        if (!ALLOWED_EXTS.has(ext) || f.size > MAX_FILE_BYTES) {
+          return `<div class="file-chip err">${esc(f.name)} · GEBLOKKEERD</div>`;
         }
-        const h = await sha256Hex(f);
-        const scanMode = MALWARE_SCAN_URL ? "AV-ready" : "local-check";
-        return `<div class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(2)} MB) · ${esc(scanMode)} · ${h.slice(0, 16)}…</div>`;
-      }));
-
-      fileChips.innerHTML = [
-        ...batchWarnings.map(w => `<div class="file-chip err">${esc(w)}</div>`),
-        ...rows
-      ].join("");
+        return `<div class="file-chip">${esc(f.name)} (${(f.size / 1048576).toFixed(2)} MB) · klaar voor scan-evidence</div>`;
+      }).join("");
     });
 
     document.getElementById("intakeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const submitBtn = e.target.querySelector('button[type="submit"]');
       const files = [...(fFiles.files || [])];
-      const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
-
       if (files.length > MAX_FILES) { toast(`Max. ${MAX_FILES} bestanden`); return; }
-      if (totalBytes > MAX_TOTAL_BYTES) { toast("Totale uploadlimiet (75 MB) overschreden"); return; }
 
-      submitBtn.disabled = true;
+      const id = "DM-" + Math.random().toString(36).slice(2, 10).toUpperCase();
+      const now = new Date().toISOString();
       try {
-        const validated = [];
-        for (const f of files) {
-          const check = await inspectFileSecurity(f);
-          if (!check.ok) throw new Error(`Bestand geweigerd (${f.name}): ${check.errors.join(", ")}`);
-          const sha256 = await sha256Hex(f);
-          const scan = await runMalwareScanHook(f, sha256);
-          if (!scan.clean) throw new Error(`Malware-scan geblokkeerd (${f.name}): ${scan.detail}`);
-          validated.push({ file: f, sha256, scan });
-        }
-
-        const id = "DM-" + Math.random().toString(36).slice(2, 10).toUpperCase();
-        const now = new Date().toISOString();
         const attachments = [];
-
-        for (const item of validated) {
-          const { file: f, sha256, scan } = item;
-          const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          const path = `${id}/${Date.now()}_${safeName}`;
-          const { error: upErr } = await supabase.storage.from("evidence").upload(path, f, {
-            upsert: false,
-            contentType: f.type || "application/octet-stream"
-          });
-          if (upErr) throw new Error(`Upload mislukt (${f.name}): ${upErr.message}`);
-          attachments.push({
-            name: f.name,
-            size: f.size,
-            type: f.type || "application/octet-stream",
-            path,
-            sha256,
-            scan_status: scan.status
-          });
+        for (const f of files) {
+          const ext = (f.name.split(".").pop() || "").toLowerCase();
+          if (!ALLOWED_EXTS.has(ext) || f.size <= 0 || f.size > MAX_FILE_BYTES) {
+            throw new Error(`Ongeldig bestand: ${f.name}`);
+          }
+          const sha256 = await sha256Hex(f);
+          const att = await requestScanAndUpload(f, sha256, id);
+          attachments.push(att);
         }
-
-        const extraUrls = (document.getElementById("fExtraUrls").value || "")
-          .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-
-        const metaBlock = [
-          `[METADATA]`,
-          `Aliases: ${document.getElementById("fAliases").value.trim() || "-"}`,
-          `Account/User ID: ${document.getElementById("fAccountId").value.trim() || "-"}`,
-          `Voorval: ${document.getElementById("fIncidentAt").value || "-"}`,
-          `Regio/Taal: ${document.getElementById("fRegion").value.trim() || "-"} / ${document.getElementById("fLang").value.trim() || "-"}`,
-          `Frequentie/Impact: ${document.getElementById("fFrequency").value} / ${document.getElementById("fImpact").value}`,
-          `Bron-type: ${document.getElementById("fSourceType").value}`,
-          `Gekoppeld ID: ${document.getElementById("fRelatedId").value.trim() || "-"}`,
-          `Indicatoren: ${document.getElementById("fIndicators").value.trim() || "-"}`,
-          `Vervolgstap: ${document.getElementById("fNextStep").value.trim() || "-"}`,
-          `Extra URLs: ${extraUrls.length ? extraUrls.join(" | ") : "-"}`
-        ].join("\n");
 
         const dossier = {
           id,
           created_at: now,
           handle: document.getElementById("fHandle").value.trim(),
-          platform: document.getElementById("fPlatform").value,
-          category: document.getElementById("fCategory").value,
-          prio: document.getElementById("fPrio").value,
-          url: document.getElementById("fUrl").value.trim(),
-          evidence_ref: document.getElementById("fEvidenceRef").value.trim(),
-          notes: `${document.getElementById("fNotes").value.trim()}\n\n${metaBlock}`,
+          platform: document.getElementById("fPlatform").value.trim() || "TikTok",
+          category: "Signaal",
+          prio: "P2",
+          notes: document.getElementById("fNotes").value.trim(),
           status: "NIEUW",
           admin_notes: "",
           attachments,
-          audit_log: [{
-            at: now, by: "INTAKE-V2", action: "CREATED", status: "NIEUW",
-            detail: `${attachments.length} bijlage(n), ${extraUrls.length} extra URL(s), impact ${document.getElementById("fImpact").value}`
-          }]
+          audit_log: [{ at: now, by: "INTAKE-SCAN", action: "CREATED", status: "NIEUW", detail: `${attachments.length} bijlage(n)` }]
         };
 
         const { error: insErr } = await supabase.from("dossiers").insert(dossier);
         if (insErr) throw new Error(insErr.message);
 
-        const hashLines = attachments.map(a => `  - ${a.name} [${a.scan_status}]: ${a.sha256}`).join("\n");
         const receipt = document.getElementById("receiptBox");
         receipt.style.display = "block";
-        receipt.textContent = [
-          `ONTVANGEN // ${id}`,
-          `TIJD: ${now}`,
-          `DOEL: ${dossier.handle} (${dossier.platform})`,
-          `PRIO / IMPACT: ${dossier.prio} / ${document.getElementById("fImpact").value}`,
-          `EXTRA URLS: ${extraUrls.length}`,
-          `BIJLAGEN: ${attachments.length}`,
-          hashLines
-        ].filter(Boolean).join("\n");
-
+        receipt.textContent = `OPGESLAGEN // ${id}\n` + attachments.map(a => `- ${a.name}: ${formatScanStatus(a.scan_status).label}`).join("\n");
         e.target.reset();
         fileChips.innerHTML = "";
-        toast("Uitgebreid dossier opgeslagen: " + id);
-        if (isAdmin && sessionAdminCode) await loadDossiers();
+        toast("Dossier opgeslagen: " + id);
       } catch (err) {
-        toast(err.message || "Fout bij opslaan");
-      } finally {
-        submitBtn.disabled = false;
+        toast(err.message || "Fout bij uploaden");
       }
     });
 
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      sessionAdminCode = document.getElementById("adminCodeInput").value.trim();
+      isAdmin = true;
+      document.getElementById("modeTag").textContent = "ADMIN";
+      document.getElementById("modeTag").classList.remove("locked");
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("adminBox").style.display = "block";
+      await loadDossiers();
+    });
+
     async function loadDossiers() {
-      if (!isAdmin || !sessionAdminCode) return;
-      const data = await adminApi("list");
-      cachedDossiers = Array.isArray(data.dossiers) ? data.dossiers : [];
-      setKpis(cachedDossiers);
-      renderDossiers();
-    }
-
-    function renderDossiers() {
-      const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
-      const filter = document.getElementById("admFilter").value;
-      const listEl = document.getElementById("dossierList");
-
-      const filtered = cachedDossiers.filter(d => {
-        if (filter === "P1" && d.prio !== "P1") return false;
-        if (["NIEUW", "ONDERZOEK", "GESLOTEN"].includes(filter) && d.status !== filter) return false;
-        if (!q) return true;
-        const hay = [
-          d.id, d.handle, d.platform, d.category, d.prio, d.status, d.notes, d.admin_notes,
-          ...(Array.isArray(d.attachments) ? d.attachments.map(a => `${a.name} ${a.sha256}`) : [])
-        ].join(" ").toLowerCase();
-        return hay.includes(q);
+      const res = await fetch(ADMIN_DOSSIERS_URL, {
+        method: "POST",
+        headers: fnHeaders({ "x-admin-code": sessionAdminCode }),
+        body: JSON.stringify({ action: "list", code: sessionAdminCode })
       });
-
-      document.getElementById("dossierCount").textContent = `${filtered.length} / ${cachedDossiers.length}`;
-      if (!filtered.length) { listEl.innerHTML = `<p class="muted">Geen dossiers gevonden.</p>`; return; }
-
-      listEl.innerHTML = filtered.map(d => {
+      const data = await res.json().catch(() => ({}));
+      const list = Array.isArray(data.dossiers) ? data.dossiers : [];
+      document.getElementById("dossierList").innerHTML = list.map(d => {
         const atts = Array.isArray(d.attachments) ? d.attachments : [];
-        const logs = Array.isArray(d.audit_log) ? d.audit_log : [];
-        const pClass = d.prio === "P1" ? "p1" : d.prio === "P2" ? "p2" : "";
         return `
-          <div class="dossier ${pClass}" data-id="${esc(d.id)}">
-            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
-              <div><strong>${esc(d.id)}</strong> · <span class="tag">${esc(d.prio || "P2")}</span> · <span class="tag warn">${esc(d.status || "NIEUW")}</span></div>
-              <span class="muted" style="font-family:var(--mono); font-size:0.7rem;">${esc(d.created_at || "")}</span>
-            </div>
-            <div style="margin-top:6px; font-family:var(--mono); font-size:0.78rem;">
-              <strong>${esc(d.handle || "")}</strong> · ${esc(d.platform || "")} · ${esc(d.category || "")}
-            </div>
-            ${d.url ? `<div class="muted" style="margin-top:4px; word-break:break-all;">URL: ${esc(d.url)}</div>` : ""}
-            ${d.evidence_ref ? `<div class="muted" style="margin-top:2px;">Ref: ${esc(d.evidence_ref)}</div>` : ""}
-            <p style="margin-top:6px; white-space:pre-wrap;">${esc(d.notes || "")}</p>
-
+          <div class="dossier">
+            <div><strong>${esc(d.id)}</strong> · ${esc(d.handle || "")} · <span class="tag">${esc(d.status || "NIEUW")}</span></div>
+            <p style="margin-top:6px;">${esc(d.notes || "")}</p>
             ${atts.length ? `
               <div class="att-list">
-                ${atts.map(a => `
-                  <div class="att-row">
-                    <strong>${esc(a.name || "bestand")}</strong>
-                    <span class="tag">${esc(a.scan_status || "LOCAL_ONLY")}</span>
-                    <span class="sha-text">SHA-256: ${esc(a.sha256 || "n/a")}</span>
-                    ${a.path ? `
-                      <span class="tip-wrap">
-                        <button class="btn sm ok" type="button" data-signed-path="${esc(a.path)}">Open Signed URL</button>
-                        <button type="button" class="tip-btn" data-tip="signed" aria-expanded="false" aria-label="Uitleg over Signed URL">?</button>
-                      </span>
-                    ` : ""}
-                  </div>
-                `).join("")}
-              </div>
-            ` : ""}
-
-            <div class="row-2" style="margin-top:10px;">
-              <div class="field" style="margin-bottom:0;">
-                <label>Status</label>
-                <select data-status-id="${esc(d.id)}">
-                  <option value="NIEUW" ${d.status === "NIEUW" ? "selected" : ""}>NIEUW</option>
-                  <option value="ONDERZOEK" ${d.status === "ONDERZOEK" ? "selected" : ""}>ONDERZOEK</option>
-                  <option value="GESLOTEN" ${d.status === "GESLOTEN" ? "selected" : ""}>GESLOTEN</option>
-                </select>
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Acties</label>
-                <div class="btn-row" style="margin-top:0;">
-                  <button class="btn sm crit" type="button" data-delete-id="${esc(d.id)}">Verwijder (🔒)</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="field" style="margin-top:8px;">
-              <label>Interne notitie</label>
-              <textarea data-note-id="${esc(d.id)}" style="min-height:64px;">${esc(d.admin_notes || "")}</textarea>
-              <div class="btn-row">
-                <button class="btn sm pri" type="button" data-save-note-id="${esc(d.id)}">Notitie Opslaan</button>
-              </div>
-            </div>
-
-            ${logs.length ? `
-              <div class="audit-chain">
-                ${logs.map(l => `<div class="audit-item"><strong>${esc(l.action || "")}</strong> · ${esc(l.at || "")} · ${esc(l.detail || "")}</div>`).join("")}
+                ${atts.map(a => {
+                  const badge = formatScanStatus(a.scan_status);
+                  return `
+                    <div class="att-row">
+                      <strong>${esc(a.name || "bestand")}</strong>
+                      <span class="tag ${badge.cls}">${esc(badge.label)}</span>
+                      <span class="sha-text">SHA-256: ${esc(a.sha256 || "n/a")}</span>
+                    </div>
+                  `;
+                }).join("")}
               </div>
             ` : ""}
           </div>
         `;
-      }).join("");
+      }).join("") || `<p class="muted">Geen dossiers gevonden.</p>`;
     }
 
-    document.getElementById("admSearch").addEventListener("input", renderDossiers);
-    document.getElementById("admFilter").addEventListener("change", renderDossiers);
-    document.getElementById("refreshBtn").addEventListener("click", async () => {
-      try {
-        await loadDossiers();
-        appendActionLog("LIST_DOSSIERS", `${cachedDossiers.length} dossiers geladen`);
-        toast("Register ververst");
-      } catch (err) {
-        appendActionLog("LIST_ERR", err.message, "ERR");
-        toast(err.message);
-      }
-    });
-
-    document.getElementById("dossierList").addEventListener("change", async (e) => {
-      const sel = e.target.closest("select[data-status-id]");
-      if (!sel) return;
-      try {
-        await adminApi("update_status", { id: sel.dataset.statusId, status: sel.value });
-        appendActionLog("STATUS_CHANGE", `${sel.dataset.statusId} -> ${sel.value}`);
-        toast(`Status: ${sel.value}`);
-        await loadDossiers();
-      } catch (err) {
-        appendActionLog("STATUS_ERR", `${sel.dataset.statusId}: ${err.message}`, "ERR");
-        toast(err.message);
-      }
-    });
-
-    const deleteModal = document.getElementById("deleteModal");
-    document.getElementById("deleteCancelBtn").addEventListener("click", () => { pendingDeleteId = ""; deleteModal.classList.remove("open"); });
-    document.getElementById("deleteForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!pendingDeleteId) return;
-      const id = pendingDeleteId;
-      try {
-        await adminApi("delete", { id, deleteCode: document.getElementById("deleteCodeInput").value.trim() });
-        pendingDeleteId = "";
-        deleteModal.classList.remove("open");
-        appendActionLog("DELETE_DOSSIER", id, "WARN");
-        toast("Dossier verwijderd");
-        await loadDossiers();
-      } catch (err) {
-        document.getElementById("deleteErr").textContent = err.message || "Verwijderen mislukt";
-        appendActionLog("DELETE_ERR", `${id}: ${err.message}`, "ERR");
-      }
-    });
-
-    document.getElementById("dossierList").addEventListener("click", async (e) => {
-      if (e.target.closest(".tip-btn")) return;
-      const signedBtn = e.target.closest("[data-signed-path]");
-      if (signedBtn) {
-        const path = signedBtn.dataset.signedPath;
-        try {
-          const { signedUrl } = await adminApi("signed_url", { path });
-          if (!signedUrl) throw new Error("Geen signed URL ontvangen");
-          window.open(signedUrl, "_blank", "noopener");
-          appendActionLog("SIGNED_URL", path);
-        } catch (err) {
-          appendActionLog("SIGNED_URL_ERR", `${path}: ${err.message}`, "ERR");
-          toast(err.message);
-        }
-        return;
-      }
-
-      const noteBtn = e.target.closest("[data-save-note-id]");
-      if (noteBtn) {
-        const id = noteBtn.dataset.saveNoteId;
-        const ta = document.querySelector(`textarea[data-note-id="${CSS.escape(id)}"]`);
-        try {
-          await adminApi("save_note", { id, admin_notes: ta ? ta.value : "" });
-          appendActionLog("SAVE_NOTE", id);
-          toast("Notitie opgeslagen");
-          await loadDossiers();
-        } catch (err) {
-          appendActionLog("NOTE_ERR", `${id}: ${err.message}`, "ERR");
-          toast(err.message);
-        }
-        return;
-      }
-
-      const delBtn = e.target.closest("[data-delete-id]");
-      if (delBtn) {
-        pendingDeleteId = delBtn.dataset.deleteId;
-        document.getElementById("deleteTargetId").textContent = pendingDeleteId;
-        document.getElementById("deleteCodeInput").value = "";
-        document.getElementById("deleteErr").textContent = "";
-        deleteModal.classList.add("open");
-        document.getElementById("deleteCodeInput").focus();
-      }
-    });
-
-    const wipeModal = document.getElementById("wipeModal");
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      document.getElementById("wipeCodeInput").value = "";
-      document.getElementById("wipeErr").textContent = "";
-      wipeModal.classList.add("open");
-      document.getElementById("wipeCodeInput").focus();
-    });
-    document.getElementById("wipeCancelBtn").addEventListener("click", () => wipeModal.classList.remove("open"));
-    document.getElementById("wipeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        await adminApi("wipe_all", { wipeCode: document.getElementById("wipeCodeInput").value.trim() });
-        wipeModal.classList.remove("open");
-        appendActionLog("WIPE_ALL", "Alle dossiers gewist", "WARN");
-        toast("Alle dossiers gewist");
-        await loadDossiers();
-      } catch (err) {
-        document.getElementById("wipeErr").textContent = err.message || "Wipe mislukt";
-        appendActionLog("WIPE_ERR", err.message, "ERR");
-      }
-    });
-
-    const logWipeModal = document.getElementById("logWipeModal");
-    document.getElementById("clearLocalLogBtn").addEventListener("click", () => {
-      document.getElementById("logWipeCodeInput").value = "";
-      document.getElementById("logWipeErr").textContent = "";
-      logWipeModal.classList.add("open");
-      document.getElementById("logWipeCodeInput").focus();
-    });
-    document.getElementById("logWipeCancelBtn").addEventListener("click", () => logWipeModal.classList.remove("open"));
-    document.getElementById("logWipeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const res = await verifyPin("log_wipe", document.getElementById("logWipeCodeInput").value.trim());
-        if (!res.ok) {
-          document.getElementById("logWipeErr").textContent = "Ongeldige slot-code.";
-          appendActionLog("LOG_WIPE_DENIED", "Ongeldige slot-code", "WARN");
-          return;
-        }
-        sessionStorage.removeItem(SS_LOG);
-        logWipeModal.classList.remove("open");
-        renderActionLogs();
-        toast("Scherm-log gewist");
-      } catch (err) {
-        document.getElementById("logWipeErr").textContent = err.message || "Fout bij verificatie";
-      }
-    });
+    document.getElementById("refreshBtn").addEventListener("click", () => loadDossiers().catch(err => toast(err.message)));
 
     setInterval(() => {
       document.getElementById("utcClock").textContent = new Date().toISOString().slice(11, 19) + " UTC";
-      updateLockoutUI();
     }, 1000);
-
-    renderPinDisplay();
-    syncAdminUI();
-    initHud3D();
-    ensureBgPlayback();
   </script>
 </body>
 </html>
