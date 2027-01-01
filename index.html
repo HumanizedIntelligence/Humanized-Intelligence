@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
@@ -414,24 +413,6 @@
         <div class="btn-row" style="margin-top:0;">
           <button class="btn crit" type="submit" style="flex:1;">Bevestig Verwijder</button>
           <button class="btn" type="button" id="deleteCancelBtn">Annuleer</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="wipeModal" role="dialog" aria-modal="true" aria-labelledby="wipeTitle">
-    <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
-      <div class="panel-hdr"><span id="wipeTitle" style="color:#fca5a5;">PURGE // DUBBELE AUTORISATIE</span><span>AUTH-2</span></div>
-      <p class="muted" style="margin-bottom:12px;">Alle dossiers permanent wissen vereist het wipe-wachtwoord.</p>
-      <form id="wipeForm">
-        <div class="field">
-          <label for="wipeCodeInput">Wipe-wachtwoord</label>
-          <input class="input" id="wipeCodeInput" type="password" autocomplete="off" required placeholder="Wipe-code invoeren..." />
-        </div>
-        <div id="wipeErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn crit" type="submit" style="flex:1;">Bevestig Wis Alles</button>
-          <button class="btn" type="button" id="wipeCancelBtn">Annuleer</button>
         </div>
       </form>
     </div>
@@ -889,7 +870,6 @@
             <button class="btn sm ok" id="refreshBtn" type="button">Ververs</button>
             <button class="btn sm" id="printBtn" type="button">Print / PDF</button>
             <button class="btn sm" id="exportLogBtn" type="button">Exporteer Log (JSON)</button>
-            <button class="btn sm crit" id="clearAllBtn" type="button">Wis Alles (🔒)</button>
             <button class="btn sm" id="logoutBtn" type="button">Uitloggen</button>
           </div>
         </div>
@@ -2004,28 +1984,6 @@
       }
     });
 
-    const wipeModal = document.getElementById("wipeModal");
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      document.getElementById("wipeCodeInput").value = "";
-      document.getElementById("wipeErr").textContent = "";
-      wipeModal.classList.add("open");
-      document.getElementById("wipeCodeInput").focus();
-    });
-    document.getElementById("wipeCancelBtn").addEventListener("click", () => wipeModal.classList.remove("open"));
-    document.getElementById("wipeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        await adminApi("wipe_all", { wipeCode: document.getElementById("wipeCodeInput").value.trim() });
-        wipeModal.classList.remove("open");
-        appendActionLog("WIPE_ALL", "Alle dossiers gewist", "WARN");
-        toast("Alle dossiers gewist");
-        await loadDossiers();
-      } catch (err) {
-        document.getElementById("wipeErr").textContent = err.message || "Wipe mislukt";
-        appendActionLog("WIPE_ERR", err.message, "ERR");
-      }
-    });
-
     const logWipeModal = document.getElementById("logWipeModal");
     document.getElementById("clearLocalLogBtn").addEventListener("click", () => {
       document.getElementById("logWipeCodeInput").value = "";
@@ -2071,4 +2029,3 @@
   </script>
 </body>
 </html>
-```[cite: 17]
