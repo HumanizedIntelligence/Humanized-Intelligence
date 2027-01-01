@@ -185,13 +185,29 @@
     }
 
     h1 { font-family: var(--mono); font-size: clamp(1.3rem, 3.6vw, 1.85rem); font-weight: 800; text-transform: uppercase; }
+    h2 { font-family: var(--mono); font-size: 0.96rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text); margin-bottom: 6px; }
     .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .info-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .info-list li {
+      position: relative; padding-left: 16px; font-size: 0.88rem; color: var(--text);
+    }
+    .info-list li::before {
+      content: "▪"; position: absolute; left: 0; color: var(--signal);
+    }
+    .step-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .step-card {
+      background: rgba(20, 26, 23, 0.78); border: 1px solid var(--border); border-top: 2px solid var(--olive);
+      border-radius: 4px; padding: 12px;
+    }
+    .step-num { font-family: var(--mono); font-size: 0.68rem; font-weight: 800; color: var(--signal); letter-spacing: 0.08em; margin-bottom: 4px; }
+    .step-card p { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
 
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2, .row-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2, .row-3, .step-grid { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
 
     .stat { background: rgba(14, 18, 16, 0.78); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 4px; padding: 13px; }
@@ -296,7 +312,7 @@
       height: calc(var(--tab-h) + var(--safe-b));
       padding: 6px 6px calc(6px + var(--safe-b));
       background: rgba(7,9,8,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border-strong);
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
     }
     .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; cursor: pointer; }
     .nav button.active { background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700; }
@@ -318,7 +334,7 @@
       }
       .muted, .sha-text, .audit-item { color: #333 !important; }
       .audit-item strong { color: #000 !important; }
-      #view-sitrep, #view-intake { display: none !important; }
+      #view-sitrep, #view-intake, #view-info { display: none !important; }
       #view-admin, #adminBox { display: block !important; }
     }
   </style>
@@ -413,11 +429,9 @@
       <div class="panel">
         <div class="panel-hdr"><span>SITREP // COMMAND HUB</span><span>DOC-1119</span></div>
         <h1>MELDINGEN INTAKE &amp; ONDERZOEK</h1>
-        <p class="muted" style="margin-top:6px;">
-          Meldingen, video's en bewijsbestanden worden direct op Supabase opgeslagen met automatische SHA-256 hashing en volledige audit-logging.
-        </p>
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Nieuwe Melding</button>
+          <button class="btn ok" data-go="info">Uitleg &amp; Over Ons</button>
           <button class="btn crit" data-go="admin">Admin Keypad</button>
         </div>
       </div>
@@ -445,6 +459,80 @@
             <a class="btn sm" href="https://www.tiktok.com/@mlvnbofficial" target="_blank" rel="noopener">Open TikTok</a>
             <button class="btn sm" type="button" data-copy="@mlvnbofficial">Kopieer</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-info" class="view">
+      <div class="panel">
+        <div class="panel-hdr"><span>INFO // WIE WE ZIJN &amp; WAT WE DOEN</span><span>BRIEF-01</span></div>
+        <h1>OVER DEADLY MINDS 1119</h1>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Deadly Minds 1119</strong> is een onafhankelijk onderzoeks- en signaalplatform onder <strong>Humanized Intelligence</strong>.
+          Wij verzamelen, structureren en controleren online meldingen over schadelijk of verdacht gedrag op sociale media.
+          Geen loze beschuldigingen of geruchten: alles draait om feiten, bronnen en controleerbaar bewijs.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-hdr"><span>WAT WE DOEN</span><span>SCOPE</span></div>
+          <ul class="info-list">
+            <li><strong>Meldingen bundelen:</strong> losse signalen van bezoekers en kijkers komen op één vaste plek binnen als gestructureerd dossier.</li>
+            <li><strong>Open-source onderzoek (OSINT):</strong> we bekijken publieke profielen, links, patronen en tijdlijnen zonder illegale toegang of hacks.</li>
+            <li><strong>Bewijs vastleggen:</strong> bestanden en screenshots worden direct voorzien van een digitale vingerafdruk (SHA-256) zodat achteraf aantoonbaar is dat er niets is aangepast.</li>
+            <li><strong>Waarschuwen &amp; informeren:</strong> relevante patronen delen we helder via onze vaste kanalen <strong>@deadlymind1119</strong> en <strong>@mlvnbofficial</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-hdr"><span>WAT JE KUNT MELDEN</span><span>CATEGORIEËN</span></div>
+          <ul class="info-list">
+            <li><strong>Impersonatie &amp; nepaccounts:</strong> accounts die zich voordoen als iemand anders of een bestaand kanaal kopiëren.</li>
+            <li><strong>Fraude &amp; scams:</strong> oplichting, nep-winacties, phishinglinks of verdachte geldstromen.</li>
+            <li><strong>Intimidatie &amp; dreiging:</strong> herhaald lastigvallen, afpersing of serieuze online bedreigingen.</li>
+            <li><strong>Desinformatie &amp; coördinatie:</strong> bewust misleidende campagnes of gecoördineerde netwerken van accounts.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><span>HOE HET WERKT</span><span>PROCES</span></div>
+        <div class="step-grid">
+          <div class="step-card">
+            <div class="step-num">STAP 01 // MELDING INDIENEN</div>
+            <h2>Jij levert de feiten aan</h2>
+            <p>Via het tabblad <strong>INTAKE</strong> geef je het account, platform, eventuele links en een feitelijke omschrijving door. Je mag optioneel foto's, video's of documenten toevoegen.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STAP 02 // REGISTRATIE &amp; HASH</div>
+            <h2>Direct beveiligd vastgelegd</h2>
+            <p>Je melding krijgt een uniek dossiernummer (bijv. <strong>DM-XXXX</strong>). Bijgevoegde bestanden krijgen automatisch een SHA-256 hash ter controle op integriteit.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STAP 03 // BEOORDELING &amp; ONDERZOEK</div>
+            <h2>Feiten scheiden van ruis</h2>
+            <p>Het beheerteam beoordeelt de melding op urgentie (P1 t/m P3), controleert de aangeleverde bronnen en kijkt of er verband is met eerdere dossiers.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STAP 04 // OPVOLGING</div>
+            <h2>Status &amp; eventuele publicatie</h2>
+            <p>Een dossier doorloopt de statussen <strong>NIEUW</strong>, <strong>ONDERZOEK</strong> en <strong>GESLOTEN</strong>. Waar nodig volgt een waarschuwing of doorverwijzing.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel warn">
+        <div class="panel-hdr"><span style="color:#fde047;">SPELREGELS, PRIVACY &amp; GRENZEN</span><span>ETHIEK</span></div>
+        <ul class="info-list">
+          <li><strong>Geen eigenrichting of doxxing:</strong> wij zijn geen politie of rechtbank. Privégegevens zoals woonadressen, telefoonnummers of identiteitsbewijzen horen niet thuis in een openbare melding.</li>
+          <li><strong>Spoed? Bel 112:</strong> bij acuut fysiek gevaar, direct levensgevaar of ernstige strafbare feiten neem je altijd eerst contact op met de politie of hulpdiensten.</li>
+          <li><strong>Anoniem melden kan:</strong> je hoeft voor een melding geen naam of contactgegevens achter te laten. Deel alleen wat relevant is voor het onderzoek.</li>
+          <li><strong>Feiten boven meningen:</strong> beschrijf wat je zelf hebt gezien en voeg zo veel mogelijk onbewerkte bronlinks of originele bestanden toe.</li>
+        </ul>
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn pri" data-go="intake">Direct een melding doen</button>
+          <button class="btn" data-go="sitrep">Terug naar home</button>
         </div>
       </div>
     </section>
@@ -635,6 +723,7 @@
 
   <nav class="nav">
     <button class="active" data-tab="sitrep">SITREP</button>
+    <button data-tab="info">INFO</button>
     <button data-tab="intake">INTAKE</button>
     <button data-tab="admin">ADMIN</button>
   </nav>
