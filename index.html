@@ -381,11 +381,11 @@
       <div class="panel">
         <div class="panel-hdr"><span>BRIEFING // DIRECTE VIDEO</span><span>FEED-01</span></div>
         <p class="muted">
-          Ingesloten briefing-video (<code>C:\Users\MB\Downloads\3130182-uhd_3840_2160_30fps.mp4</code> — voor GitHub Pages/browser best naast <code>index.html</code> plaatsen of via lokale server openen).
+          Ingesloten briefing-video (<code>./briefing.mp4</code> naast <code>index.html</code> in de repository)[cite: 8].
         </p>
         <div class="video-frame" id="briefingFrame">
           <video id="briefingVideo" controls playsinline preload="metadata" poster="">
-            <source src="file:///C:/Users/MB/Downloads/3130182-uhd_3840_2160_30fps.mp4" type="video/mp4" />
+            <source src="./briefing.mp4" type="video/mp4" />
             Je browser ondersteunt geen HTML5-video.
           </video>
         </div>
@@ -538,7 +538,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
     const VERIFY_PIN_URL = `${SUPABASE_URL}/functions/v1/verify-pin`;
     const ADMIN_DOSSIERS_URL = `${SUPABASE_URL}/functions/v1/admin-dossiers`;
-    const VIDEO_SRC = "file:///C:/Users/MB/Downloads/3130182-uhd_3840_2160_30fps.mp4";
+    const VIDEO_SRC = "./briefing.mp4";
 
     const SS_FAILS = "dm1119_pin_fails_v1";
     const SS_LOCK_UNTIL = "dm1119_pin_lock_until_v1";
