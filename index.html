@@ -288,6 +288,24 @@
 <body>
   <canvas id="hudCanvas" aria-hidden="true"></canvas>
 
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
+      <div class="panel-hdr"><span id="deleteTitle" style="color:#fca5a5;">DELETE // SLOT-CODE</span><span>AUTH-DEL</span></div>
+      <p class="muted" style="margin-bottom:12px;">Dossier <strong id="deleteTargetId"></strong> en bijlagen definitief wissen vereist de slot-code.</p>
+      <form id="deleteForm">
+        <div class="field">
+          <label for="deleteCodeInput">Slot-code (verwijderen)</label>
+          <input class="input" id="deleteCodeInput" type="password" autocomplete="off" required placeholder="Slot-code invoeren..." />
+        </div>
+        <div id="deleteErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn crit" type="submit" style="flex:1;">Bevestig Verwijder</button>
+          <button class="btn" type="button" id="deleteCancelBtn">Annuleer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="wipeModal" role="dialog" aria-modal="true" aria-labelledby="wipeTitle">
     <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
       <div class="panel-hdr"><span id="wipeTitle" style="color:#fca5a5;">PURGE // DUBBELE AUTORISATIE</span><span>AUTH-2</span></div>
@@ -544,6 +562,7 @@
     let netActive = sessionStorage.getItem(SS_NET) === "1";
     let ucActive = sessionStorage.getItem(SS_UC) !== "0";
     let busy = false;
+    let pendingDeleteId = "";
 
     const briefingVideo = document.getElementById("briefingVideo");
     if (briefingVideo && VIDEO_SRC) {
@@ -862,6 +881,7 @@
       sessionAdminCode = "";
       isAdmin = false;
       cachedDossiers = [];
+      pendingDeleteId = "";
       pinBuffer = "";
       renderPinDisplay();
       appendActionLog("ADMIN_LOCK", "Sessie vergrendeld");
@@ -1050,7 +1070,7 @@
               <div class="field" style="margin-bottom:0;">
                 <label>Acties</label>
                 <div class="btn-row" style="margin-top:0;">
-                  <button class="btn sm crit" type="button" data-delete-id="${esc(d.id)}">Verwijder</button>
+                  <button class="btn sm crit" type="button" data-delete-id="${esc(d.id)}">Verwijder (🔒)</button>
                 </div>
               </div>
             </div>
@@ -1102,6 +1122,30 @@
       }
     });
 
+    const deleteModal = document.getElementById("deleteModal");
+    document.getElementById("deleteCancelBtn").addEventListener("click", () => {
+      pendingDeleteId = "";
+      deleteModal.classList.remove("open");
+    });
+
+    document.getElementById("deleteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!pendingDeleteId) return;
+      const id = pendingDeleteId;
+      const deleteCode = document.getElementById("deleteCodeInput").value.trim();
+      try {
+        await adminApi("delete", { id, deleteCode });
+        pendingDeleteId = "";
+        deleteModal.classList.remove("open");
+        appendActionLog("DELETE_DOSSIER", id, "WARN");
+        toast("Dossier verwijderd");
+        await loadDossiers();
+      } catch (err) {
+        document.getElementById("deleteErr").textContent = err.message || "Verwijderen mislukt";
+        appendActionLog("DELETE_ERR", `${id}: ${err.message}`, "ERR");
+      }
+    });
+
     document.getElementById("dossierList").addEventListener("click", async (e) => {
       const signedBtn = e.target.closest("[data-signed-path]");
       if (signedBtn) {
@@ -1136,17 +1180,12 @@
 
       const delBtn = e.target.closest("[data-delete-id]");
       if (delBtn) {
-        const id = delBtn.dataset.deleteId;
-        if (!confirm(`Dossier ${id} en bijlagen definitief verwijderen?`)) return;
-        try {
-          await adminApi("delete", { id });
-          appendActionLog("DELETE_DOSSIER", id, "WARN");
-          toast("Dossier verwijderd");
-          await loadDossiers();
-        } catch (err) {
-          appendActionLog("DELETE_ERR", `${id}: ${err.message}`, "ERR");
-          toast(err.message);
-        }
+        pendingDeleteId = delBtn.dataset.deleteId;
+        document.getElementById("deleteTargetId").textContent = pendingDeleteId;
+        document.getElementById("deleteCodeInput").value = "";
+        document.getElementById("deleteErr").textContent = "";
+        deleteModal.classList.add("open");
+        document.getElementById("deleteCodeInput").focus();
       }
     });
 
