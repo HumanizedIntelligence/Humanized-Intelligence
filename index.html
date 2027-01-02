@@ -385,7 +385,7 @@
       height: calc(var(--tab-h) + var(--safe-b));
       padding: 6px 4px calc(6px + var(--safe-b));
       background: rgba(7,9,8,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border-strong);
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
     }
     .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; cursor: pointer; }
     .nav button.active { background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700; }
@@ -397,6 +397,34 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       #hudCanvas { display: none; }
     }
+
+
+    /* CASE FILES — public demonstration archive */
+    .case-intro { border-left-color: var(--signal); background: linear-gradient(135deg, rgba(7,28,44,.94), rgba(8,15,25,.88)); }
+    .case-warning { border: 1px solid rgba(234,179,8,.48); background: rgba(74,54,8,.18); color: #f5d875; padding: 11px 13px; border-radius: 3px; font-size: .82rem; margin-top: 12px; }
+    .case-tools { display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:9px; margin:14px 0; }
+    .case-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .case-card { background:linear-gradient(145deg,rgba(10,27,42,.96),rgba(6,14,24,.94)); border:1px solid var(--border); border-top:2px solid var(--signal); border-radius:4px; padding:15px; min-width:0; }
+    .case-card[hidden] { display:none !important; }
+    .case-card-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    .case-id { color:var(--signal); font:700 .68rem var(--mono); letter-spacing:.12em; }
+    .case-card h2 { font-size:.94rem; line-height:1.4; margin:7px 0; }
+    .case-card p { color:var(--muted); font-size:.84rem; }
+    .case-tags { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+    .case-tag { font:600 .62rem var(--mono); color:#a9dce8; border:1px solid rgba(93,229,242,.23); padding:3px 6px; border-radius:2px; }
+    .case-details { margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
+    .case-details summary { color:var(--signal); font:700 .7rem var(--mono); letter-spacing:.08em; cursor:pointer; padding:5px 0; }
+    .case-detail-body { padding:8px 0 2px; }
+    .case-detail-body h3 { margin-top:13px; }
+    .case-detail-body p,.case-detail-body li { font-size:.83rem; color:var(--muted); }
+    .case-detail-body ul { padding-left:18px; margin-top:6px; }
+    .case-timeline { display:grid; gap:8px; margin-top:8px; }
+    .case-event { border-left:2px solid var(--border-strong); padding:2px 0 5px 10px; }
+    .case-event strong { display:block; font:700 .68rem var(--mono); color:var(--signal); margin-bottom:2px; }
+    .case-result { margin-top:10px; border:1px solid rgba(93,229,242,.2); background:rgba(20,65,78,.15); padding:10px; border-radius:3px; }
+    .case-result strong { display:block; color:var(--signal); font:700 .67rem var(--mono); margin-bottom:4px; }
+    .case-footnote { color:var(--muted); font-size:.72rem; margin-top:10px; }
+    @media(max-width:680px) { .case-grid {grid-template-columns:1fr;} .case-tools {grid-template-columns:1fr;} }
 
     @media print {
       body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; }
@@ -1431,6 +1459,162 @@
       </div>
       <div class="site-footer">powered by humanized intelligence</div>
     </section>
+
+    <section id="view-cases" class="view">
+      <div class="panel case-intro">
+        <div class="panel-hdr"><span>CASE FILES // INVESTIGATIONS</span><span>PUBLIC ARCHIVE · 2027</span></div>
+        <h1>ONDERZOEK IN DE PRAKTIJK</h1>
+        <p class="muted" style="margin-top:8px;">Een transparant overzicht van hoe Humanized Intelligence signalen kan structureren, openbare informatie kan verifiëren en bevindingen zorgvuldig kan rapporteren. Iedere onderstaande zaak is een fictieve demonstratiecasus, gemaakt om onze werkwijze en dossieropbouw te laten zien.</p>
+        <div class="case-warning"><strong>DEMO-ARCHIEF — GEEN ECHTE OPDRACHTEN</strong><br>Deze casussen, namen, gebeurtenissen, tijdlijnen en uitkomsten zijn fictief. Ze zijn geen bewijs van daadwerkelijk door Humanized Intelligence afgeronde onderzoeken. Er worden geen echte personen of organisaties beschuldigd.</div>
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="stat"><div class="num">05</div><div class="lbl">Demonstratiecasussen</div></div>
+          <div class="stat"><div class="num">05</div><div class="lbl">Onderzoeksthema's</div></div>
+          <div class="stat"><div class="num">01</div><div class="lbl">Vaste methodiek</div></div>
+          <div class="stat"><div class="num">0</div><div class="lbl">Echte claims</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><span>ARCHIEF // DOSSIERSELECTIE</span><span id="caseCount">05 / 05</span></div>
+        <div class="case-tools">
+          <input class="input" id="caseSearch" type="search" placeholder="Zoek op onderwerp, methode of dossier..." aria-label="Zoek in voorbeeldcasussen">
+          <select id="caseFilter" aria-label="Filter voorbeeldcasussen">
+            <option value="all">Alle categorieën</option>
+            <option value="fraude">Fraude &amp; misleiding</option>
+            <option value="intimidatie">Online intimidatie</option>
+            <option value="identiteit">Identiteitsmisbruik</option>
+            <option value="desinformatie">Desinformatie</option>
+            <option value="veiligheid">Digitale veiligheid</option>
+          </select>
+        </div>
+        <div class="case-grid" id="caseGrid">
+          <article class="case-card" data-category="fraude" data-search="fraude webwinkel nep webshop consumentenmeldingen betaalverzoek domein">
+            <div class="case-card-top"><span class="case-id">DEMO // HI-CASE-001</span><span class="tag warn">FICTIEF · AFGEROND</span></div>
+            <h2>De verdwijnende webwinkel</h2>
+            <p>Meerdere consumenten melden een webwinkel die na betaling onbereikbaar lijkt. De casus laat zien hoe losse signalen worden vergeleken zonder op basis van één klacht conclusies te trekken.</p>
+            <div class="case-tags"><span class="case-tag">OSINT</span><span class="case-tag">DOMEINCONTROLE</span><span class="case-tag">BRONVERGELIJKING</span></div>
+            <details class="case-details"><summary>OPEN VOLLEDIG DOSSIER +</summary><div class="case-detail-body">
+              <h3>01 // Aanleiding</h3><p>In dit fictieve scenario komen meldingen binnen over niet-geleverde bestellingen, moeilijk bereikbare klantenservice en wisselende bedrijfsgegevens.</p>
+              <h3>02 // Onderzoeksvraag</h3><p>Welke publiek controleerbare aanwijzingen ondersteunen de meldingen, welke spreken ze tegen en welke informatie ontbreekt nog?</p>
+              <h3>03 // Onderzoeksverloop</h3><div class="case-timeline">
+                <div class="case-event"><strong>FASE A · INTAKE</strong><p>Meldingen ontdubbelen, data vastleggen en onderscheid maken tussen waarneming en interpretatie.</p></div>
+                <div class="case-event"><strong>FASE B · BRONCONTROLE</strong><p>Publieke bedrijfsvermeldingen, algemene voorwaarden, contactgegevens en domeinmetadata vergelijken.</p></div>
+                <div class="case-event"><strong>FASE C · CORROBORATIE</strong><p>Datums en terugkerende patronen vergelijken. Niet-bevestigde claims apart houden.</p></div>
+                <div class="case-event"><strong>FASE D · RAPPORTAGE</strong><p>Bronnenlijst, onzekerheden en mogelijke vervolgstappen documenteren.</p></div>
+              </div>
+              <h3>04 // Bewijsregister (illustratief)</h3><ul><li>E-001: schermafbeelding van een bestelstatus — voorbeeldmateriaal.</li><li>E-002: openbare bedrijfsvermelding — verificatie vereist.</li><li>E-003: twee geanonimiseerde meldingssamenvattingen — fictief.</li></ul>
+              <div class="case-result"><strong>DEMO-UITKOMST</strong><p>De fictieve analyse vindt meerdere inconsistenties die nader onderzoek rechtvaardigen, maar stelt geen strafbaar feit vast. Advies: bewaar betaalbewijzen, neem contact op met de betaaldienst en meld vermoedelijke fraude bij de bevoegde instantie.</p></div>
+              <p class="case-footnote">Geen echte webshop, URL, ondernemer of melder is onderdeel van deze casus.</p>
+            </div></details>
+          </article>
+
+          <article class="case-card" data-category="intimidatie" data-search="intimidatie stalking bedreiging sociale media accounts berichten patroon">
+            <div class="case-card-top"><span class="case-id">DEMO // HI-CASE-002</span><span class="tag warn">FICTIEF · AFGEROND</span></div>
+            <h2>Een patroon van online intimidatie</h2>
+            <p>Een fictieve melder ervaart herhaaldelijk ongewenste berichten vanaf verschillende accounts. De focus ligt op veilig documenteren, patroonherkenning en het vermijden van overhaaste attributie.</p>
+            <div class="case-tags"><span class="case-tag">TIJDLIJN</span><span class="case-tag">OPENBARE BRONNEN</span><span class="case-tag">VEILIGHEID</span></div>
+            <details class="case-details"><summary>OPEN VOLLEDIG DOSSIER +</summary><div class="case-detail-body">
+              <h3>01 // Aanleiding</h3><p>De fictieve melder rapporteert terugkerende ongewenste contactpogingen en berichten met vergelijkbare formuleringen.</p>
+              <h3>02 // Onderzoeksvraag</h3><p>Kunnen de meldingen op basis van tijd, inhoud en openbare context als één patroon worden beschreven zonder de identiteit van een afzender te veronderstellen?</p>
+              <h3>03 // Onderzoeksverloop</h3><div class="case-timeline">
+                <div class="case-event"><strong>FASE A · VEILIGSTELLEN</strong><p>Originele berichten bewaren met datum, tijd, platformcontext en URL waar beschikbaar.</p></div>
+                <div class="case-event"><strong>FASE B · STRUCTUREREN</strong><p>Gebeurtenissen chronologisch ordenen en herhaling onderscheiden van losse incidenten.</p></div>
+                <div class="case-event"><strong>FASE C · CONTEXT</strong><p>Alleen publiek zichtbare informatie beoordelen; geen contact zoeken, lokmiddelen gebruiken of privégegevens achterhalen.</p></div>
+                <div class="case-event"><strong>FASE D · RISICOBEOORDELING</strong><p>Acute dreiging apart markeren en passende meld- en ondersteuningsroutes benoemen.</p></div>
+              </div>
+              <h3>04 // Bewijsregister (illustratief)</h3><ul><li>E-001: tijdlijn met vijf fictieve contactmomenten.</li><li>E-002: originele berichtexports — fictief voorbeeld.</li><li>E-003: platformmeldingsreferentie — placeholder, niet echt ingediend.</li></ul>
+              <div class="case-result"><strong>DEMO-UITKOMST</strong><p>De gebeurtenissen vormen in het scenario een gedocumenteerd patroon van ongewenst contact. De afzender(s) zijn niet geïdentificeerd. Bij direct gevaar: neem contact op met hulpdiensten; meld bedreigingen bij de politie en gebruik de veiligheidsfuncties van het platform.</p></div>
+              <p class="case-footnote">De casus demonstreert documentatie en veiligheid, niet het identificeren of confronteren van personen.</p>
+            </div></details>
+          </article>
+
+          <article class="case-card" data-category="identiteit" data-search="identiteit impersonatie nepaccount profiel identiteitsmisbruik social media">
+            <div class="case-card-top"><span class="case-id">DEMO // HI-CASE-003</span><span class="tag warn">FICTIEF · AFGEROND</span></div>
+            <h2>Misbruik van een online identiteit</h2>
+            <p>Een fictief profiel gebruikt naam en beeldmateriaal dat sterk lijkt op dat van een bestaande persoon. De casus toont hoe gelijkenis zorgvuldig wordt vastgelegd zonder te claimen wie achter een account zit.</p>
+            <div class="case-tags"><span class="case-tag">PROFIELANALYSE</span><span class="case-tag">HERKOMST</span><span class="case-tag">PLATFORMMELDING</span></div>
+            <details class="case-details"><summary>OPEN VOLLEDIG DOSSIER +</summary><div class="case-detail-body">
+              <h3>01 // Aanleiding</h3><p>Een fictieve betrokkene meldt een account dat zich online voordoet als diegene en berichten verstuurt aan derden.</p>
+              <h3>02 // Onderzoeksvraag</h3><p>Welke zichtbare profielkenmerken wijzen op mogelijke imitatie en welke informatie kan alleen door het platform worden vastgesteld?</p>
+              <h3>03 // Onderzoeksverloop</h3><div class="case-timeline">
+                <div class="case-event"><strong>FASE A · REFERENTIE</strong><p>Met toestemming vastleggen welke officiële profielen door de betrokkene worden beheerd.</p></div>
+                <div class="case-event"><strong>FASE B · VERGELIJKING</strong><p>Publieke profielnaam, bio, beeldgebruik en accountclaims naast elkaar zetten.</p></div>
+                <div class="case-event"><strong>FASE C · BEPERKINGEN</strong><p>Geen gezichtsherkenning, doxxing of technische deanonymisering toepassen. Account-eigenaarschap blijft onbevestigd.</p></div>
+                <div class="case-event"><strong>FASE D · MELDING</strong><p>Een helder overzicht voorbereiden voor de officiële impersonation-procedure van het platform.</p></div>
+              </div>
+              <h3>04 // Bewijsregister (illustratief)</h3><ul><li>E-001: openbare profiel-URL's — fictieve placeholders.</li><li>E-002: screenshots met zichtbare datum en context.</li><li>E-003: verklaring van de profielhouder — fictief.</li></ul>
+              <div class="case-result"><strong>DEMO-UITKOMST</strong><p>In het scenario is voldoende materiaal verzameld om een impersonation-melding te onderbouwen. Alleen het platform kan interne accountgegevens beoordelen. Er wordt geen identiteit achter het account vastgesteld.</p></div>
+            </div></details>
+          </article>
+
+          <article class="case-card" data-category="desinformatie" data-search="desinformatie nepnieuws gemanipuleerde afbeelding context verificatie virale claim">
+            <div class="case-card-top"><span class="case-id">DEMO // HI-CASE-004</span><span class="tag warn">FICTIEF · AFGEROND</span></div>
+            <h2>Een virale claim uit context gehaald</h2>
+            <p>Een veel gedeelde post koppelt een oude afbeelding aan een nieuwe gebeurtenis. De casus laat zien hoe herkomst, datum en context worden gecontroleerd voordat iets als misleidend wordt bestempeld.</p>
+            <div class="case-tags"><span class="case-tag">BEELDVERIFICATIE</span><span class="case-tag">BRONKRITIEK</span><span class="case-tag">CONTEXTCHECK</span></div>
+            <details class="case-details"><summary>OPEN VOLLEDIG DOSSIER +</summary><div class="case-detail-body">
+              <h3>01 // Aanleiding</h3><p>Een fictieve post verspreidt een afbeelding met een bijschrift dat een actuele gebeurtenis suggereert.</p>
+              <h3>02 // Onderzoeksvraag</h3><p>Is de afbeelding authentiek, wanneer verscheen deze eerder en ondersteunt het oorspronkelijke materiaal de claim?</p>
+              <h3>03 // Onderzoeksverloop</h3><div class="case-timeline">
+                <div class="case-event"><strong>FASE A · CLAIM SPLITSEN</strong><p>Feitelijke beweringen afzonderlijk formuleren en toetsbaar maken.</p></div>
+                <div class="case-event"><strong>FASE B · HERKOMST</strong><p>Openbare eerdere publicaties en context vergelijken; metadata alleen als aanwijzing behandelen.</p></div>
+                <div class="case-event"><strong>FASE C · TWEEDE BRON</strong><p>Onafhankelijke bronnen zoeken en tegenstrijdige informatie expliciet opnemen.</p></div>
+                <div class="case-event"><strong>FASE D · OORDEEL</strong><p>Conclusie begrenzen tot wat de beschikbare bronnen daadwerkelijk ondersteunen.</p></div>
+              </div>
+              <h3>04 // Bewijsregister (illustratief)</h3><ul><li>E-001: oorspronkelijke post en publicatiedatum.</li><li>E-002: oudere openbare publicatie van dezelfde afbeelding.</li><li>E-003: onafhankelijke contextbron — fictieve referentie.</li></ul>
+              <div class="case-result"><strong>DEMO-UITKOMST</strong><p>Het scenario toont dat de afbeelding ouder is dan de gebeurtenis in het bijschrift. De conclusie luidt daarom: misleidende context, niet automatisch een gemanipuleerde afbeelding of opzettelijke desinformatie.</p></div>
+            </div></details>
+          </article>
+
+          <article class="case-card" data-category="veiligheid" data-search="digitale veiligheid phishing datalek wachtwoord accountbeveiliging incidentrespons">
+            <div class="case-card-top"><span class="case-id">DEMO // HI-CASE-005</span><span class="tag warn">FICTIEF · AFGEROND</span></div>
+            <h2>Een verdachte phishingcampagne</h2>
+            <p>Een fictieve organisatie ontvangt berichten die zich voordoen als een bekende dienst. De analyse richt zich op berichtkenmerken, veilige bewijsbewaring en praktische incidentrespons.</p>
+            <div class="case-tags"><span class="case-tag">PHISHING</span><span class="case-tag">URL-ANALYSE</span><span class="case-tag">INCIDENTRESPONS</span></div>
+            <details class="case-details"><summary>OPEN VOLLEDIG DOSSIER +</summary><div class="case-detail-body">
+              <h3>01 // Aanleiding</h3><p>Medewerkers ontvangen een reeks berichten met een dringende oproep om via een link in te loggen.</p>
+              <h3>02 // Onderzoeksvraag</h3><p>Welke kenmerken duiden op phishing en welke beheersmaatregelen verkleinen het risico?</p>
+              <h3>03 // Onderzoeksverloop</h3><div class="case-timeline">
+                <div class="case-event"><strong>FASE A · VEILIGHEID</strong><p>Links niet openen; berichten als origineel bestand of met volledige headers veilig bewaren.</p></div>
+                <div class="case-event"><strong>FASE B · ANALYSE</strong><p>Afzenderdomein, zichtbare linktekst, taalgebruik en verzoek om gegevens vergelijken met officiële communicatie.</p></div>
+                <div class="case-event"><strong>FASE C · IMPACT</strong><p>Vaststellen of iemand heeft geklikt of gegevens heeft ingevoerd; geen test uitvoeren op live infrastructuur.</p></div>
+                <div class="case-event"><strong>FASE D · HERSTEL</strong><p>Wachtwoorden via officiële kanalen wijzigen, sessies intrekken, MFA controleren en IT/security informeren.</p></div>
+              </div>
+              <h3>04 // Bewijsregister (illustratief)</h3><ul><li>E-001: origineel phishingbericht met headers — fictief.</li><li>E-002: domein- en URL-observaties — fictief.</li><li>E-003: geanonimiseerde incidentregistratie — fictief.</li></ul>
+              <div class="case-result"><strong>DEMO-UITKOMST</strong><p>De berichten vertonen in dit scenario meerdere phishingkenmerken. De casus adviseert containment en accountbeveiliging; er wordt geen aanvaller geïdentificeerd en geen systeeminbraak geclaimd.</p></div>
+            </div></details>
+          </article>
+        </div>
+        <p class="empty-state" id="caseEmpty" hidden>Geen casussen gevonden. Pas je zoekterm of filter aan.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-hdr"><span>WERKWIJZE // VAN SIGNAAL TOT RAPPORT</span><span>PROTOCOL</span></div>
+          <div class="step-grid" style="grid-template-columns:1fr;">
+            <div class="step-card"><div class="step-num">01 / INTAKE</div><strong>Ontvangst &amp; afbakening</strong><p>Wat is gemeld, wat is de onderzoeksvraag en wat valt buiten scope?</p></div>
+            <div class="step-card"><div class="step-num">02 / VALIDATIE</div><strong>Bronnen &amp; context</strong><p>Herkomst, datum, betrouwbaarheid en onafhankelijke bevestiging beoordelen.</p></div>
+            <div class="step-card"><div class="step-num">03 / ANALYSE</div><strong>Patronen &amp; alternatieven</strong><p>Feiten, verklaringen, aannames en onzekerheden gescheiden houden.</p></div>
+            <div class="step-card"><div class="step-num">04 / RAPPORT</div><strong>Bevindingen &amp; vervolg</strong><p>Een navolgbaar verslag met bronverwijzingen, beperkingen en proportionele vervolgstappen.</p></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-hdr"><span>KWALITEIT // ONDERZOEKSPRINCIPES</span><span>GUARDRAILS</span></div>
+          <ul class="info-list">
+            <li><strong>Geen schuldvaststelling:</strong> een signaal of patroon is geen bewijs van strafbaarheid.</li>
+            <li><strong>Brontransparantie:</strong> elke bevinding moet terug te voeren zijn op een bron en datum.</li>
+            <li><strong>Wederhoor &amp; nuance:</strong> alternatieve verklaringen en ontlastende informatie worden niet genegeerd.</li>
+            <li><strong>Privacy:</strong> geen doxxing, ongeoorloofde toegang of onnodige persoonsgegevens.</li>
+            <li><strong>Proportionaliteit:</strong> alleen onderzoek dat past bij het doel en de beschikbare bevoegdheden.</li>
+            <li><strong>Herleidbaarheid:</strong> conclusies worden gescheiden van ruwe waarnemingen en aannames.</li>
+          </ul>
+          <div class="case-warning">Een echte casus wordt pas gepubliceerd na controle van de feiten, verwijdering van onnodige persoonsgegevens en expliciete toestemming waar vereist.</div>
+          <div class="btn-row"><button class="btn pri" data-go="intake">EEN SIGNAAL MELDEN</button><button class="btn" data-go="articles">NAAR PUBLICATIES</button></div>
+        </div>
+      </div>
+      <div class="site-footer">CASE FILES // FICTIONAL DEMONSTRATION ARCHIVE</div>
+    </section>
+
   </main>
 
   <nav class="nav">
@@ -1439,6 +1623,7 @@
     <button data-tab="intake">INTAKE</button>
     <button data-tab="mine">MIJN</button>
     <button data-tab="articles">BLOG</button>
+    <button data-tab="cases">CASES</button>
     <button data-tab="admin">ADMIN</button>
   </nav>
 
@@ -1912,6 +2097,28 @@
         }
       }
     }
+
+
+    // Public demonstration case archive: client-side search and category filter.
+    const caseSearch = document.getElementById("caseSearch");
+    const caseFilter = document.getElementById("caseFilter");
+    function filterCaseFiles() {
+      if (!caseSearch || !caseFilter) return;
+      const q = caseSearch.value.trim().toLowerCase();
+      const category = caseFilter.value;
+      const cards = [...document.querySelectorAll("#caseGrid .case-card")];
+      let visible = 0;
+      cards.forEach(card => {
+        const matches = (category === "all" || card.dataset.category === category)
+          && (!q || (card.dataset.search + " " + card.textContent).toLowerCase().includes(q));
+        card.hidden = !matches;
+        if (matches) visible++;
+      });
+      document.getElementById("caseCount").textContent = String(visible).padStart(2, "0") + " / " + String(cards.length).padStart(2, "0");
+      document.getElementById("caseEmpty").hidden = visible !== 0;
+    }
+    caseSearch?.addEventListener("input", filterCaseFiles);
+    caseFilter?.addEventListener("change", filterCaseFiles);
 
     document.querySelectorAll(".nav button[data-tab]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.go)));
