@@ -1121,7 +1121,7 @@
         <button id="hiConsentDecline" type="button">Niet akkoord</button>
       </div>
       <p id="hiConsentDeclined" role="status">Zonder akkoord wordt geen toegang tot de website verleend. Je kunt dit venster sluiten of later terugkomen.</p>
-      <p class="hi-consent-note">Je keuze wordt lokaal in deze browser onthouden. Deze klik is een elektronische akkoordhandeling en geen gekwalificeerde elektronische handtekening. Er wordt via dit scherm geen identiteit geverifieerd of centraal ondertekend bewijs opgeslagen.</p>
+      <p class="hi-consent-note">Bij akkoord registreert Humanized Intelligence je IP-adres zoals waargenomen door de server, het tijdstip (UTC), browserinformatie en de versie van deze verklaring. Deze gegevens worden maximaal 24 maanden bewaard en daarna verwijderd. De registratie dient uitsluitend als bewijs van de akkoordhandeling en is niet openbaar. Deze klik is een elektronische akkoordhandeling, geen gekwalificeerde elektronische handtekening en verifieert niet je wettelijke identiteit. Raadpleeg de privacyverklaring voor meer informatie over je rechten en de verwerking.</p>
     </div>
   </section>
 
@@ -3927,16 +3927,33 @@ hiRender();
         return;
       }
       checkbox.addEventListener("change", function () { accept.disabled = !checkbox.checked; });
-      accept.addEventListener("click", function () {
-        if (!checkbox.checked) return;
-        try { localStorage.setItem("hi_access_consent_v1", "accepted"); }
-        catch (e) {
-          declined.textContent = "Je browser kan de keuze niet opslaan. Schakel lokale opslag in om verder te gaan.";
+      accept.addEventListener("click", async function () {
+        if (!checkbox.checked || accept.disabled) return;
+        accept.disabled = true;
+        accept.textContent = "REGISTRATIE BEZIG...";
+        declined.style.display = "none";
+        try {
+          var response = await fetch("https://pbpecgwrifptkuoierdd.supabase.co/functions/v1/register-access-consent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "apikey": "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO" },
+            body: JSON.stringify({ action: "accept", accepted: true, terms_version: "2027-01-02-v3" }),
+            cache: "no-store"
+          });
+          var result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "De registratie is niet gelukt.");
+          try { localStorage.setItem("hi_access_consent_v1", "accepted"); } catch (e) {}
+          document.documentElement.classList.remove("hi-consent-required");
+          gate.remove();
+          alert("Akkoord geregistreerd.\nRegistratienummer: " + result.receipt +
+            "\nTijdstip (UTC): " + new Date(result.accepted_at).toISOString() +
+            "\nVastgesteld IP-adres: " + result.ip_address +
+            "\nBewaartermijn: maximaal 24 maanden.");
+        } catch (error) {
+          accept.disabled = false;
+          accept.textContent = "Opnieuw proberen";
+          declined.textContent = error && error.message ? error.message : "De akkoordverklaring kon niet worden geregistreerd. Probeer het opnieuw.";
           declined.style.display = "block";
-          return;
         }
-        document.documentElement.classList.remove("hi-consent-required");
-        gate.remove();
       });
       decline.addEventListener("click", function () { declined.style.display = "block"; });
     })();
