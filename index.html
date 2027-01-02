@@ -2374,7 +2374,7 @@
     function paintGlobalResults(matches, q, runId) {
       if(runId!==globalSearchRunId) return;
       globalSearchResults.replaceChildren();
-      globalSearchCount.textContent = matches.length+" resultaat/resultaten gevonden; servergegevens zijn live opgevraagd binnen je toegangsrechten.";
+      globalSearchCount.textContent = matches.length+" resultaat/resultaten gevonden.";
       for(const m of matches.slice(0,80)){
         const card=document.createElement("div");card.className="global-result";
         const meta=document.createElement("div");meta.className="global-result-meta";
@@ -2450,7 +2450,7 @@
             const detail=[d.id,d.handle,d.platform,d.category,d.prio,d.status,d.notes,d.admin_notes,d.url,
               ...(Array.isArray(d.attachments)?d.attachments.flatMap(a=>[a.name,a.sha256]):[])].filter(Boolean).join(" · ");
             const node=[...document.querySelectorAll("#view-mine .dossier,#view-admin .dossier")].find(n=>n.textContent.includes(d.id));
-            addGlobalResult("DOSSIER",d.id,detail,"mine",node||null);
+            addGlobalResult(matches,"DOSSIER",d.id,detail,"mine",node||null);
           }
         }catch(err){if(runId===globalSearchRunId)globalSearchCount.textContent="Dossiers konden niet worden doorzocht: "+(err.message||"API-fout");}
       }
