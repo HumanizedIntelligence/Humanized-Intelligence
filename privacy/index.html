@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070908">
-  <meta name="description" content="Privacyverklaring van Humanized Intelligence over de verwerking van IP-adressen en akkoordregistraties, bewaartermijnen en AVG-rechten.">
+  <meta name="description" content="Informatie over gegevensverwerking door Humanized Intelligence: meldingen, accounts, bewijsbestanden, akkoordregistraties, externe inhoud en AVG-rechten.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://humanizedintelligence.github.io/Humanized-Intelligence/privacy/">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="nl_NL">
   <meta property="og:site_name" content="Humanized Intelligence">
   <meta property="og:title" content="Privacyverklaring | Humanized Intelligence">
-  <meta property="og:description" content="Informatie over IP-adressen, akkoordregistraties, bewaartermijnen en privacyrechten.">
+  <meta property="og:description" content="Welke gegevens Humanized Intelligence verwerkt, waarom, waar ze worden opgeslagen en welke rechten je hebt.">
   <meta property="og:url" content="https://humanizedintelligence.github.io/Humanized-Intelligence/privacy/">
   <title>Privacyverklaring | Humanized Intelligence</title>
   <style>
-    :root{color-scheme:dark;--bg:#070908;--panel:#101912;--line:#29382e;--text:#e7eee8;--muted:#a8b5aa;--accent:#9ab79e}
+    :root{color-scheme:dark;--bg:#070908;--panel:#101912;--line:#29382e;--text:#e7eee8;--muted:#a8b5aa;--accent:#9ab79e;--warn:#eab308}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
     .wrap{width:min(920px,calc(100% - 36px));margin:0 auto;padding:54px 0 76px}
     .eyebrow{font-size:11px;letter-spacing:.2em;color:var(--accent);font-weight:700}
@@ -25,6 +25,7 @@
     section{padding:8px 0 18px}h2{font-size:21px;line-height:1.3;margin:10px 0;color:#e5eee6}
     p,li{color:#c1ccc3}ul{padding-left:22px}li{padding:4px 0}strong{color:#edf4ee}
     .note{border:1px solid rgba(154,183,158,.28);background:rgba(16,25,18,.72);border-radius:12px;padding:18px 20px;margin:26px 0}
+    .warning{border:1px solid rgba(234,179,8,.55);border-left:4px solid var(--warn);background:rgba(234,179,8,.09);border-radius:8px;padding:18px 20px;margin:24px 0}
     a{color:#b7d1bb;text-underline-offset:3px}a:hover{color:#e1eee3}
     .back{display:inline-block;margin-bottom:32px;text-decoration:none;font-size:13px;color:var(--muted)}
     .meta{font-size:13px;color:var(--muted)}footer{border-top:1px solid var(--line);margin-top:42px;padding-top:20px;font-size:13px;color:var(--muted)}
@@ -35,63 +36,106 @@
     <a class="back" href="../">← Terug naar Humanized Intelligence</a>
     <div class="eyebrow">HUMANIZED INTELLIGENCE · PRIVACY</div>
     <h1>Privacyverklaring</h1>
-    <p class="intro">Deze verklaring beschrijft in het bijzonder hoe Humanized Intelligence gegevens verwerkt wanneer een bezoeker de voorafgaande akkoordverklaring accepteert.</p>
+    <p class="intro">Deze pagina beschrijft de gegevensverwerking die technisch op het platform is ingericht. Ze is nog niet definitief: de juridische identiteit en contactgegevens van de verwerkingsverantwoordelijke, de bewaartermijnen voor dossiers en de volledige juridische beoordeling moeten vóór ingebruikname worden aangevuld.</p>
+
+    <div class="warning">
+      <strong>Voorbereidingsfase — nog niet gebruiken voor echte of vertrouwelijke meldingen</strong>
+      <p style="margin:6px 0 0">De website staat volgens de beheerdersconfiguratie in voorbereidingsmodus. Deel voorlopig geen bijzondere persoonsgegevens, gegevens over minderjarigen, strafrechtelijke gegevens of vertrouwelijke bewijsbestanden. Deze pagina is algemene informatie en geen juridisch advies.</p>
+    </div>
+
     <div class="rule"></div>
 
     <section>
       <h2>1. Verwerkingsverantwoordelijke</h2>
-      <p>De website wordt beheerd onder de naam <strong>Humanized Intelligence</strong>. Voor vragen over deze verklaring of een verzoek op grond van de AVG kun je het officiële contactkanaal gebruiken dat op de <a href="../">hoofdpagina</a> van Humanized Intelligence wordt vermeld. Deze pagina vermeldt geen afzonderlijke vestigings- of registratiegegevens; raadpleeg daarvoor de actuele informatie die via het officiële contactkanaal wordt verstrekt.</p>
+      <p>De website wordt beheerd onder de naam <strong>Humanized Intelligence</strong>. De volledige juridische naam van de verwerkingsverantwoordelijke, het vestigings- of postadres en een rechtstreeks privacycontact zijn nog niet op deze pagina ingevuld. Een handels- of projectnaam alleen is niet voldoende om de verantwoordelijke volledig te identificeren. Dit onderdeel moet vóór publieke ingebruikname worden aangevuld.</p>
     </section>
 
     <section>
-      <h2>2. Welke gegevens worden bij akkoord geregistreerd?</h2>
-      <p>Wanneer je op de knop voor akkoord klikt, wordt via een beveiligde serverfunctie een registratie aangemaakt met:</p>
+      <h2>2. Welke gegevens kunnen worden verwerkt?</h2>
       <ul>
-        <li>het IP-adres dat de server uit de inkomende netwerkheaders kan vaststellen;</li>
-        <li>datum en tijd van registratie in UTC;</li>
-        <li>de user-agent / browserinformatie die je browser meestuurt;</li>
-        <li>de versie en URL van de akkoordverklaring;</li>
-        <li>een SHA-256-controlehash van de tekstversie en een uniek registratienummer;</li>
-        <li>de website-origin vanwaar het verzoek is verzonden.</li>
+        <li><strong>Meldingen en dossiers:</strong> accountnamen, aliassen, platform, account-ID's, categorie, prioriteit, regio/taal, datum/tijd van een voorval, URL's, indicatoren, omschrijvingen, notities, dossierstatus en auditgegevens.</li>
+        <li><strong>Bezoekersaccounts:</strong> e-mailadres, Supabase-gebruikers-ID, authenticatie- en sessiegegevens en de koppeling tussen een account en eigen meldingen. Google-aanmelding kan aanvullende accountgegevens van Google doorgeven.</li>
+        <li><strong>Bijlagen:</strong> originele bestanden, bestandsnaam, bestandsgrootte, MIME-type, opslagpad en SHA-256-hash. Foto's en video's kunnen ingebedde metadata bevatten, zoals datum, apparaat- of locatiegegevens.</li>
+        <li><strong>Akkoordregistraties:</strong> serverwaargenomen IP-adres, tijdstip in UTC, user-agent/browserinformatie, origin, URL en versie van de verklaring, hash van de tekst en een uniek ontvangstnummer.</li>
+        <li><strong>Technische gegevens:</strong> gegevens die nodig zijn om de website, authenticatie, beveiliging en hosting te laten werken. Hosting- en netwerkleveranciers kunnen eigen technische logs bijhouden.</li>
       </ul>
-      <p>De registratie wordt niet publiek getoond. De bezoeker krijgt na een geslaagde registratie het eigen IP-adres, tijdstip en registratienummer te zien. Het IP-adres wordt niet door de bezoeker zelf in het registratieformulier ingevoerd.</p>
     </section>
 
     <section>
-      <h2>3. Doeleinden en rechtsgrond</h2>
-      <p>De gegevens worden gebruikt om vast te leggen welke versie van de akkoordverklaring op welk moment is geaccepteerd, om de integriteit van die registratie controleerbaar te maken en om misbruik van het registratie-eindpunt te beperken.</p>
-      <p>De beoogde rechtsgrond voor deze beperkte bewijs- en beveiligingsverwerking is het gerechtvaardigd belang van de beheerder bij het kunnen aantonen van de akkoordhandeling en het beschermen van het platform (artikel 6 lid 1 onder f AVG). Daarbij moet een belangenafweging worden gemaakt en blijven je rechten en redelijke verwachtingen meewegen. De akkoordknop zelf is geen afzonderlijke AVG-toestemming voor iedere mogelijke verwerking.</p>
+      <h2>3. Doeleinden</h2>
+      <ul>
+        <li>Het ontvangen, registreren, structureren en beoordelen van meldingen.</li>
+        <li>Het beheren van bezoekersaccounts en het tonen van meldingen aan het gekoppelde account.</li>
+        <li>Het opslaan van bijlagen in afgeschermde opslag en het controleren van bestandsintegriteit met SHA-256.</li>
+        <li>Het vastleggen van de akkoordhandeling en het beveiligen van het registratie-eindpunt.</li>
+        <li>Het beheren en publiceren van artikelen en algemene informatie.</li>
+      </ul>
+      <p>Een melding is een signaal en geen bewezen feit. De website is geen politie- of hulpdienst en biedt geen noodhulp. Bij acuut gevaar bel je 112.</p>
     </section>
 
     <section>
-      <h2>4. Bewaartermijn</h2>
-      <p>Akkoordregistraties worden maximaal <strong>24 maanden</strong> na het registratiemoment bewaard. Een geautomatiseerde dagelijkse opschoontaak verwijdert registraties waarvan de bewaartermijn is verstreken. Back-ups en technische logs van de hostingprovider kunnen eigen, afzonderlijke bewaartermijnen hebben die door de aanbieder worden bepaald.</p>
+      <h2>4. Rechtsgrond en gevoelige gegevens</h2>
+      <p>Voor de beperkte registratie van de akkoordhandeling is gerechtvaardigd belang (artikel 6 lid 1 onder f AVG) als beoogde rechtsgrond beschreven: het kunnen aantonen van de registratie en het beschermen van het platform. De noodzakelijke belangenafweging moet door de verwerkingsverantwoordelijke worden vastgelegd en beoordeeld.</p>
+      <p>Voor dossierinhoud, accounts, bewijsbestanden en eventuele gegevens over strafbare feiten of bijzondere categorieën persoonsgegevens moet de toepasselijke rechtsgrond afzonderlijk worden vastgesteld. Het vrijwillig insturen van een melding is op zichzelf niet automatisch AVG-toestemming. Ook moet worden beoordeeld of aanvullende voorwaarden uit artikel 9 en 10 AVG van toepassing zijn. Deze juridische beoordeling is nog niet afgerond; daarom staat het platform in voorbereidingsmodus.</p>
     </section>
 
     <section>
-      <h2>5. Ontvangers en opslag</h2>
-      <p>De registratie wordt opgeslagen in de Supabase-database die voor dit platform is ingericht in de EU-regio Frankfurt. Supabase treedt voor de hosting en database-infrastructuur op als dienstverlener. Toegang tot de registratietabel is beperkt tot de server-side servicefunctie en bevoegde beheerprocessen; de publieke websitebezoeker heeft geen rechtstreekse lees- of schrijfrechten op deze tabel.</p>
-      <p>De website wordt aangeboden via GitHub Pages. De hosting- en netwerkleveranciers kunnen daarnaast eigen technische toegangslogs verwerken volgens hun eigen voorwaarden en privacydocumentatie.</p>
+      <h2>5. Akkoordregistratie en bewaartermijn</h2>
+      <p>Wanneer je de akkoordverklaring accepteert, maakt een serverfunctie een registratie aan met het IP-adres dat de server uit de inkomende netwerkheaders kan vaststellen, het tijdstip, browserinformatie, de origin, de versie en URL van de verklaring, een SHA-256-hash en een uniek ontvangstnummer. Het IP-adres wordt niet door de bezoeker zelf in het verzoek ingevuld.</p>
+      <p>Akkoordregistraties worden maximaal <strong>24 maanden</strong> bewaard. Een dagelijkse geautomatiseerde opschoontaak verwijdert verlopen registraties. De tabel is niet rechtstreeks leesbaar of schrijfbaar voor anonieme bezoekers of gewone accounts. Back-ups en technische logs van leveranciers kunnen afzonderlijke bewaartermijnen hebben.</p>
     </section>
 
     <section>
-      <h2>6. Jouw rechten</h2>
-      <p>Afhankelijk van de omstandigheden kun je op grond van de AVG verzoeken om inzage, rectificatie, verwijdering, beperking van de verwerking of bezwaar maken tegen verwerking op basis van gerechtvaardigd belang. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens. Verzoeken kunnen worden ingediend via het officiële contactkanaal op de <a href="../">hoofdpagina</a>. Om een registratie te kunnen terugvinden, kan worden gevraagd om het ontvangstnummer en de datum van registratie. We kunnen aanvullende informatie vragen om te voorkomen dat gegevens aan de verkeerde persoon worden verstrekt.</p>
+      <h2>6. Dossiers, accounts en bewijsbestanden: bewaartermijn nog vast te stellen</h2>
+      <p>Dossiers en bijlagen worden in Supabase opgeslagen. Op dit moment is voor deze gegevens nog geen automatische algemene bewaartermijn of periodieke verwijdertaak ingericht. Dossiers kunnen door een bevoegde eigenaar worden verwijderd; de bijbehorende bewijsbestanden worden daarbij via de beheerfunctie verwijderd. Voor accounts is evenmin een automatische verwijdertermijn ingesteld.</p>
+      <p>De verwerkingsverantwoordelijke moet vóór publieke ingebruikname concrete bewaartermijnen, periodieke controle en een procedure voor verwijderverzoeken vastleggen. De termijn van 24 maanden geldt uitsluitend voor akkoordregistraties en mag niet worden gelezen als bewaartermijn voor dossiers of bijlagen.</p>
     </section>
 
     <section>
-      <h2>7. Geen identiteitscontrole of gekwalificeerde handtekening</h2>
-      <p>De registratie bewijst dat een verzoek met bepaalde technische kenmerken op een bepaald tijdstip is ontvangen en opgeslagen. Het IP-adres en de browserinformatie identificeren niet met zekerheid een natuurlijke persoon. Deze werkwijze is geen gekwalificeerde elektronische handtekening en vormt op zichzelf geen sluitend bewijs van de wettelijke identiteit van de bezoeker.</p>
+      <h2>7. Opslag, beveiliging en leveranciers</h2>
+      <ul>
+        <li><strong>Supabase:</strong> database, authenticatie en private bestandsopslag zijn ingericht in de EU-regio Frankfurt. Row Level Security beperkt toegang tot dossiers en bestanden. De akkoordregistratietabel is alleen toegankelijk via de serverfunctie en bevoegde beheerprocessen.</li>
+        <li><strong>GitHub Pages:</strong> levert de statische website. GitHub en betrokken netwerkleveranciers kunnen technische toegangsgegevens verwerken volgens hun eigen voorwaarden.</li>
+        <li><strong>Private bestanden:</strong> de bucket <code>evidence</code> is niet openbaar. Gekoppelde gebruikers kunnen alleen hun eigen bestanden benaderen; beheerders gebruiken gecontroleerde toegang en tijdelijke ondertekende links.</li>
+        <li><strong>Bestandscontrole:</strong> SHA-256 controleert of de opgeslagen bytes overeenkomen met de aangeleverde hash. Dit is geen antiviruscontrole. Er is nog geen antivirusengine actief; bijlagen blijven gemarkeerd als <code>PENDING_AV</code> en vereisen menselijke beoordeling.</li>
+      </ul>
+      <p>De contractuele afspraken, verwerkersovereenkomsten, internationale doorgiften en actuele bewaartermijnen van alle leveranciers moeten door de verwerkingsverantwoordelijke worden gecontroleerd. De precieze doorgiftebeoordeling voor leveranciers buiten de EER is nog niet vastgelegd.</p>
     </section>
 
     <section>
-      <h2>8. Wijzigingen</h2>
-      <p>Deze verklaring kan worden aangepast wanneer de verwerking of toepasselijke regels veranderen. De datum onderaan geeft aan wanneer deze pagina voor het laatst is bijgewerkt.</p>
+      <h2>8. Browseropslag, lokale hulpmiddelen en externe inhoud</h2>
+      <ul>
+        <li><strong>Browseropslag:</strong> de akkoordstatus en Supabase-authenticatiesessie kunnen in <code>localStorage</code> worden bewaard. Tijdelijke interfacegegevens, zoals de schermstatus en lokale log, staan in <code>sessionStorage</code>.</li>
+        <li><strong>Lokale HI-hulpmiddelen:</strong> de ingebouwde tekst-, hash-, JSON- en andere hulpfuncties verwerken de ingevoerde inhoud in de browser. Ze zijn geen live VirusTotal-, Shodan-, HIBP- of WHOIS-dienst en sturen de ingevoerde tekst niet naar zulke analyseproviders.</li>
+        <li><strong>TikTok:</strong> de ingebedde TikTok-inhoud wordt pas geladen nadat je op de knop voor externe inhoud klikt. Na die keuze kan TikTok technische gegevens, zoals IP-adres en browserinformatie, verwerken volgens het eigen privacybeleid.</li>
+        <li><strong>Externe links:</strong> wanneer je zelf een externe website of RSSHub opent, valt de verdere verwerking onder de privacyvoorwaarden van die externe aanbieder.</li>
+      </ul>
+      <p>De website plaatst zelf geen advertentiecookies. Dit betekent niet dat een externe dienst die je bewust opent of laadt geen eigen cookies of vergelijkbare technieken kan gebruiken.</p>
+    </section>
+
+    <section>
+      <h2>9. Jouw rechten</h2>
+      <p>Afhankelijk van de omstandigheden kun je op grond van de AVG verzoeken om inzage, rectificatie, verwijdering, beperking van verwerking of bezwaar maken. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens. Een verzoek moet kunnen worden ingediend via een rechtstreeks privacycontact; dat contact moet nog op deze pagina worden ingevuld. Bij een anonieme melding kan het dossiernummer helpen om de juiste registratie terug te vinden. Er kan aanvullende informatie worden gevraagd om gegevens niet aan de verkeerde persoon te verstrekken.</p>
+    </section>
+
+    <section>
+      <h2>10. Geen identiteitscontrole of gekwalificeerde handtekening</h2>
+      <p>Een akkoordregistratie toont dat een verzoek met bepaalde technische kenmerken op een bepaald tijdstip is ontvangen en opgeslagen. Een IP-adres en browserinformatie identificeren niet met zekerheid een natuurlijke persoon. Deze werkwijze is geen gekwalificeerde elektronische handtekening en vormt op zichzelf geen sluitend bewijs van de wettelijke identiteit van de bezoeker.</p>
+    </section>
+
+    <section>
+      <h2>11. Wijzigingen</h2>
+      <p>Deze verklaring moet worden bijgewerkt zodra de verwerkingsverantwoordelijke, gegevensstromen, leveranciers, rechtsgronden of bewaartermijnen wijzigen. De datum onderaan geeft aan wanneer deze pagina voor het laatst is bijgewerkt.</p>
     </section>
 
     <div class="note">
-      <strong>Belangrijk</strong>
-      <p style="margin:6px 0 0">Een IP-adres kan een persoonsgegeven zijn. Het wordt daarom beperkt gebruikt, afgeschermd opgeslagen en volgens de vermelde termijn verwijderd. Deze privacyverklaring is algemene informatie en geen juridisch advies.</p>
+      <strong>Wat nog nodig is vóór publieke ingebruikname</strong>
+      <ul>
+        <li>Volledige juridische identiteit, postadres en rechtstreeks privacycontact van de verwerkingsverantwoordelijke.</li>
+        <li>Een vastgelegde rechtsgrond en belangenafweging voor iedere gegevenscategorie, inclusief eventuele gegevens onder artikel 9 en 10 AVG.</li>
+        <li>Concrete bewaartermijnen en verwijderprocedures voor dossiers, accounts en bewijsbestanden.</li>
+        <li>Controle van verwerkersovereenkomsten en eventuele internationale doorgiften.</li>
+      </ul>
     </div>
 
     <footer>
