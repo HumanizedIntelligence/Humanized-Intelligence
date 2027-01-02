@@ -385,7 +385,7 @@
       height: calc(var(--tab-h) + var(--safe-b));
       padding: 6px 4px calc(6px + var(--safe-b));
       background: rgba(7,9,8,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border-strong);
-      display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px;
+      display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px;
     }
     .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; cursor: pointer; }
     .nav button.active { background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700; }
