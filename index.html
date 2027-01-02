@@ -1183,7 +1183,7 @@
         <p class="muted" style="margin-top:6px;">
           <strong>Humanized Intelligence</strong> is een onafhankelijk onderzoeks- en signaalplatform onder autoriteit van <strong>Humanized Intelligence</strong>.
           Wij verzamelen, structureren en controleren online meldingen over schadelijk of verdacht gedrag op sociale media.
-          Geen loze beschuldigingen of geruchten: alles draait om feiten, bronnen en <strong>controleerbaar</strong> bewijs.
+          We streven naar broncontrole, context en controleerbare documentatie. Een melding of vermoeden is nooit automatisch een vastgesteld feit.
         </p>
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Direct een melding doen</button>
@@ -1258,12 +1258,12 @@
             <div class="step-num">STAP 02 // REGISTRATIE &amp; HASH</div>
             <h2>Direct beveiligd vastgelegd</h2>
             <p>
-              Je melding krijgt een uniek dossiernummer (<strong>DM-XXXX</strong>). Bijlagen krijgen een
+              Je melding krijgt een uniek dossiernummer (<strong>DM-XXXXXXXXXXXX</strong>). Bijlagen krijgen een
               <span class="tip-wrap">
                 <strong>SHA-256 hash</strong>
                 <button type="button" class="tip-btn" data-tip="sha256" aria-expanded="false" aria-label="Uitleg over SHA-256">?</button>
               </span>
-              ter controle op integriteit.
+              om latere wijzigingen te kunnen signaleren; een hash bewijst niet wie het bestand maakte of dat de inhoud waar is.
             </p>
           </div>
           <div class="step-card">
@@ -1302,7 +1302,7 @@
         <div class="panel-hdr"><span style="color:#fde047;">SPELREGELS, PRIVACY &amp; GRENZEN</span><span>ETHIEK</span></div>
         <ul class="info-list">
           <li><strong>Spoed? Bel 112:</strong> bij acuut fysiek gevaar, direct levensgevaar of ernstige strafbare feiten neem je altijd eerst contact op met de politie of hulpdiensten.</li>
-          <li><strong>Anoniem melden kan:</strong> je hoeft voor een melding geen naam of contactgegevens achter te laten. Deel alleen wat relevant is voor het onderzoek.</li>
+          <li><strong>Zonder account melden kan:</strong> je hoeft geen naam of account aan een dossier te koppelen. Dit is niet volledig anoniem: de afzonderlijke akkoordregistratie bevat het door de server waargenomen IP-adres en browserinformatie.</li>
           <li><strong>Feiten boven meningen:</strong> beschrijf wat je zelf hebt gezien en voeg zo veel mogelijk onbewerkte bronlinks of originele bestanden toe.</li>
         </ul>
       </div>
@@ -1540,7 +1540,7 @@
       <div class="panel">
         <div class="panel-hdr"><span>INTAKE // UITGEBREIDE MELDING</span><span>FORM-02B</span></div>
         <p class="muted" id="intakeAuthHint" style="margin-bottom:10px;">
-          Modus: <strong>Anonieme melding</strong> (geen account gekoppeld). Log in via <strong>MIJN</strong> om meldingen aan je eigen account te koppelen.
+          Modus: <strong>Melding zonder account</strong> (geen account gekoppeld). De afzonderlijke akkoordregistratie bevat IP-adres en browserinformatie. Log in via <strong>MIJN</strong> om meldingen aan je eigen account te koppelen.
         </p>
         <form id="intakeForm">
           <div class="sub-hdr" style="margin-top:0; padding-top:0; border-top:none;">1. Doel &amp; Identiteit</div>
@@ -2566,7 +2566,7 @@
         mineListBox.style.display = "none";
         myDossiers = [];
         if (hint) {
-          hint.innerHTML = `Modus: <strong>Anonieme melding</strong> (geen account gekoppeld). Log in via <strong>MIJN</strong> om meldingen aan je eigen account te koppelen.`;
+          hint.innerHTML = `Modus: <strong>Melding zonder account</strong> (geen account gekoppeld). De afzonderlijke akkoordregistratie bevat IP-adres en browserinformatie. Log in via <strong>MIJN</strong> om meldingen aan je eigen account te koppelen.`;
         }
       }
     }
