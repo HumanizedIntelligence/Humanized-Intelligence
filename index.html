@@ -1476,22 +1476,23 @@
       <div class="panel hi-tiktok-wall" style="margin-top:14px;">
         <div class="panel-hdr"><span>MEDIA WALL // TIKTOK</span><span>4 POSTS · @MLVNBOFFICIAL</span></div>
         <h2 style="margin-bottom:6px;">RECENTE UITINGEN</h2>
-        <p class="muted">Vier geselecteerde TikTok-posts, rechtstreeks geladen vanuit TikTok. Gebruik de bediening in elke tegel om af te spelen of door de fotopost te bladeren.</p>
+        <p class="muted">Vier geselecteerde TikTok-posts. Externe TikTok-inhoud wordt pas geladen nadat je daar hieronder bewust voor kiest; TikTok kan daarna technische gegevens zoals IP-adres en browserinformatie verwerken.</p>
+        <div class="btn-row"><button class="btn sm warn" id="loadTikTokEmbedsBtn" type="button">Laad externe TikTok-inhoud</button><span class="muted" id="tiktokEmbedState">Niet geladen</span></div>
         <div class="hi-tiktok-grid">
           <article class="hi-tiktok-card">
-            <div class="hi-tiktok-frame"><iframe src="https://www.tiktok.com/player/v1/7725359039831346465?music_info=1&amp;description=1" title="TikTok-video 1 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <div class="hi-tiktok-frame"><iframe data-src="https://www.tiktok.com/player/v1/7725359039831346465?music_info=1&amp;description=1" title="TikTok-video 1 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
             <div class="hi-tiktok-meta"><span>VIDEO // 01</span><a href="https://www.tiktok.com/@mlvnbofficial/video/7725359039831346465" target="_blank" rel="noopener noreferrer">Open op TikTok ↗</a></div>
           </article>
           <article class="hi-tiktok-card">
-            <div class="hi-tiktok-frame"><iframe src="https://www.tiktok.com/player/v1/7725549375472028950?music_info=1&amp;description=1" title="TikTok-video 2 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <div class="hi-tiktok-frame"><iframe data-src="https://www.tiktok.com/player/v1/7725549375472028950?music_info=1&amp;description=1" title="TikTok-video 2 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
             <div class="hi-tiktok-meta"><span>VIDEO // 02</span><a href="https://www.tiktok.com/@mlvnbofficial/video/7725549375472028950" target="_blank" rel="noopener noreferrer">Open op TikTok ↗</a></div>
           </article>
           <article class="hi-tiktok-card">
-            <div class="hi-tiktok-frame"><iframe src="https://www.tiktok.com/player/v1/7725532250837699873?music_info=1&amp;description=1" title="TikTok-video 3 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <div class="hi-tiktok-frame"><iframe data-src="https://www.tiktok.com/player/v1/7725532250837699873?music_info=1&amp;description=1" title="TikTok-video 3 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
             <div class="hi-tiktok-meta"><span>VIDEO // 03</span><a href="https://www.tiktok.com/@mlvnbofficial/video/7725532250837699873" target="_blank" rel="noopener noreferrer">Open op TikTok ↗</a></div>
           </article>
           <article class="hi-tiktok-card">
-            <div class="hi-tiktok-frame"><iframe src="https://www.tiktok.com/player/v1/7725226406317165857?music_info=1&amp;description=1" title="TikTok-fotopost van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <div class="hi-tiktok-frame"><iframe data-src="https://www.tiktok.com/player/v1/7725226406317165857?music_info=1&amp;description=1" title="TikTok-fotopost van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
             <div class="hi-tiktok-meta"><span>PHOTO // 04</span><a href="https://www.tiktok.com/@mlvnbofficial/photo/7725226406317165857" target="_blank" rel="noopener noreferrer">Open fotopost ↗</a></div>
           </article>
         </div>
@@ -3966,7 +3967,44 @@ hiRender();
       else setTimeout(() => initHud3D(), 1800);
     }
   </script>
-  <script async src="https://www.tiktok.com/embed.js"></script>
+  <script>
+    (function () {
+      var button = document.getElementById("loadTikTokEmbedsBtn");
+      var state = document.getElementById("tiktokEmbedState");
+      if (!button) return;
+      var loaded = false;
+      function loadTikTok() {
+        if (loaded) return;
+        loaded = true;
+        document.querySelectorAll("iframe[data-src]").forEach(function (frame) {
+          frame.src = frame.dataset.src;
+          frame.removeAttribute("data-src");
+        });
+        var script = document.createElement("script");
+        script.async = true;
+        script.src = "https://www.tiktok.com/embed.js";
+        script.onload = function () {
+          if (state) state.textContent = "TikTok-inhoud geladen";
+          button.textContent = "TikTok-inhoud geladen";
+          button.disabled = true;
+        };
+        script.onerror = function () {
+          loaded = false;
+          if (state) state.textContent = "TikTok kon niet laden; probeer opnieuw";
+          button.disabled = false;
+          button.textContent = "Probeer TikTok opnieuw te laden";
+        };
+        document.body.appendChild(script);
+        try { sessionStorage.setItem("hi_tiktok_embed_choice_v1", "load"); } catch (e) {}
+        if (state) state.textContent = "Externe inhoud wordt geladen…";
+        button.disabled = true;
+      }
+      button.addEventListener("click", loadTikTok);
+      try {
+        if (sessionStorage.getItem("hi_tiktok_embed_choice_v1") === "load") loadTikTok();
+      } catch (e) {}
+    })();
+  </script>
 
 <section aria-labelledby="research-expansion" style="max-width:1100px;margin:36px auto;padding:24px;border:1px solid rgba(110,148,114,.38);border-radius:16px;background:#101912"><h2 id="research-expansion">Uitgebreide kennisbank – veiligheid, cybercrime en online misbruik</h2><p>Verdiepende dossiers over cybercrime, grooming, loverboyproblematiek, stalking, sextortion, online fraude, digitale bewijsvoering, OSINT en vermissingen.</p><ul style="columns:2;gap:28px"><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/cold-cases/uitgebreid/">Cold cases en onopgeloste zaken – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/desinformatie-informatieanalyse/uitgebreid/">Desinformatie en informatieanalyse – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/digitaal-bewijs-incidentanalyse/uitgebreid/">Digitaal bewijs en incidentanalyse – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/digitale-veiligheid/uitgebreid/">Cybercrime en digitale veiligheid – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/identiteit-privacy-reputatie/uitgebreid/">Identiteit, privacy en reputatie – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/online-fraude/uitgebreid/">Online fraude en financieel misbruik – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/online-gedrag-veiligheid/uitgebreid/">Online gedrag, grooming en relationele veiligheid – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/osint-onderzoek/uitgebreid/">OSINT en open-bronnenonderzoek – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/vermissingen/uitgebreid/">Vermiste personen en publieke signalen – alle onderwerpen</a></li></ul></section>
 
