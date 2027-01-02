@@ -2449,15 +2449,17 @@
     }
 
     async function loadSiteConfig() {
-      siteConfigLoaded = false;
-      syncLaunchModeUI();
+      if (!siteConfigLoaded) syncLaunchModeUI();
       const { data, error } = await supabase
         .from("site_config")
         .select("net_active, under_construction, updated_at")
         .eq("id", 1)
         .maybeSingle();
-      if (error) throw new Error(error.message);
-      if (!data) throw new Error("De publieke siteconfiguratie ontbreekt.");
+      if (error || !data) {
+        siteConfigLoaded = false;
+        syncLaunchModeUI();
+        throw new Error(error?.message || "De publieke siteconfiguratie ontbreekt.");
+      }
       siteConfig = data;
       siteConfigLoaded = true;
       netActive = Boolean(siteConfig?.net_active);
