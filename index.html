@@ -1542,6 +1542,10 @@
         <p class="muted" id="intakeAuthHint" style="margin-bottom:10px;">
           Modus: <strong>Melding zonder account</strong> (geen account gekoppeld). De afzonderlijke akkoordregistratie bevat IP-adres en browserinformatie. Log in via <strong>MIJN</strong> om meldingen aan je eigen account te koppelen.
         </p>
+        <div class="panel warn" id="intakePreparationNotice" style="display:none; margin-bottom:14px;">
+          <strong>Intake tijdelijk gesloten</strong>
+          <p class="muted" style="margin:5px 0 0;">De website staat in voorbereidingsmodus. Je kunt de intake pas gebruiken wanneer de juridische gegevens en privacyvoorwaarden zijn afgerond.</p>
+        </div>
         <form id="intakeForm">
           <div class="sub-hdr" style="margin-top:0; padding-top:0; border-top:none;">1. Doel &amp; Identiteit</div>
           <div class="row-3">
@@ -2432,8 +2436,21 @@
       }
     }
 
+    function syncLaunchModeUI() {
+      const closed = !siteConfigLoaded || Boolean(siteConfig?.under_construction);
+      const intakeNotice = document.getElementById("intakePreparationNotice");
+      const intakeForm = document.getElementById("intakeForm");
+      const signupButton = document.getElementById("userSignupBtn");
+      const googleButton = document.getElementById("googleLoginBtn");
+      if (intakeNotice) intakeNotice.style.display = closed ? "block" : "none";
+      if (intakeForm) intakeForm.querySelectorAll("input, select, textarea, button").forEach(el => { el.disabled = closed; });
+      if (signupButton) signupButton.disabled = closed;
+      if (googleButton) googleButton.disabled = closed;
+    }
+
     async function loadSiteConfig() {
       siteConfigLoaded = false;
+      syncLaunchModeUI();
       const { data, error } = await supabase
         .from("site_config")
         .select("net_active, under_construction, updated_at")
@@ -2445,6 +2462,7 @@
       siteConfigLoaded = true;
       netActive = Boolean(siteConfig?.net_active);
       syncStatusBanner();
+      syncLaunchModeUI();
       return siteConfig;
     }
 
