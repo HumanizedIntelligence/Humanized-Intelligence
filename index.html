@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070908" />
   <title>HUMANIZED INTELLIGENCE // HQ</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
   <style>
     :root {
       --bg: #070908;
@@ -177,8 +178,8 @@
       text-align: left;
     }
     .brand-stack { display: flex; flex-direction: column; gap: 1px; }
-    .beacon { width: 8px; height: 8px; border-radius: 1px; background: var(--signal); box-shadow: 0 0 10px rgba(74,222,128,0.65); flex: 0 0 auto; }
-    .beacon.alert { background: var(--alert); box-shadow: 0 0 10px rgba(239,68,68,0.7); animation: pulse-alert 1.2s infinite; }
+    .hdr-logo { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+    .hdr-logo.alert { animation: pulse-alert 1.2s infinite; }
     .callsign { font-family: var(--mono); font-weight: 800; font-size: 0.86rem; letter-spacing: 0.14em; text-transform: uppercase; }
     .callsign span { color: var(--olive); }
     .authority-sub {
@@ -432,7 +433,7 @@
 
   <header class="hdr">
     <button class="hdr-left" type="button" data-go="info" aria-label="Ga naar info">
-      <span class="beacon" id="beaconDot"></span>
+      <img src="./favicon.png" alt="" class="hdr-logo" id="beaconDot" />
       <span class="brand-stack">
         <span class="callsign">HUMANIZED INTELLIGENCE<span> DEPARTMENT</span>
         <span class="authority-sub">ONLINE PROTECTION UNIT</span> OSINT & Digital Intelligence Platform
