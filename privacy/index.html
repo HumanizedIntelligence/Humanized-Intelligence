@@ -96,6 +96,7 @@
       <ul>
         <li><strong>Supabase:</strong> database, authenticatie en private bestandsopslag zijn ingericht in de EU-regio Frankfurt. Row Level Security beperkt toegang tot dossiers en bestanden. De akkoordregistratietabel is alleen toegankelijk via de serverfunctie en bevoegde beheerprocessen.</li>
         <li><strong>GitHub Pages:</strong> levert de statische website. GitHub en betrokken netwerkleveranciers kunnen technische toegangsgegevens verwerken volgens hun eigen voorwaarden.</li>
+        <li><strong>esm.sh:</strong> levert browserbibliotheken die de website nodig heeft voor Supabase en de optionele visuele interface. Bij het ophalen van deze bibliotheken ontvangt de CDN-aanbieder technische verzoekgegevens. De Three.js-bibliotheek wordt alleen geladen wanneer de visuele desktopinterface wordt gestart.</li>
         <li><strong>Private bestanden:</strong> de bucket <code>evidence</code> is niet openbaar. Gekoppelde gebruikers kunnen alleen hun eigen bestanden benaderen; beheerders gebruiken gecontroleerde toegang en tijdelijke ondertekende links.</li>
         <li><strong>Bestandscontrole:</strong> SHA-256 controleert of de opgeslagen bytes overeenkomen met de aangeleverde hash. Dit is geen antiviruscontrole. Er is nog geen antivirusengine actief; bijlagen blijven gemarkeerd als <code>PENDING_AV</code> en vereisen menselijke beoordeling.</li>
       </ul>
