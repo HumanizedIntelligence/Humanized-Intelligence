@@ -945,6 +945,9 @@
     #backendState[data-state="online"], #browserState[data-state="online"] { color: var(--signal); }
     #backendState[data-state="offline"], #browserState[data-state="offline"] { color: var(--alert); }
     #backendState[data-state="checking"], #browserState[data-state="checking"] { color: var(--amber); }
+    .site-mode-notice { display:none; max-width:1020px; margin:10px auto 0; padding:10px 14px; border:1px solid rgba(234,179,8,.55); border-left:3px solid var(--amber); border-radius:4px; background:var(--amber-dim); color:#fde047; font-size:.82rem; }
+    .site-mode-notice.show { display:block; }
+    .site-mode-notice strong { font-family:var(--mono); margin-right:6px; }
     @media (max-width: 640px) { .strip { justify-content: center; gap: 5px 12px; font-size: .62rem; } }
     /* Live dossier meters: values are populated only from the authenticated admin API. */
     .ops-kpi-grid { margin: 0 0 14px; }
@@ -1174,6 +1177,9 @@
     <div>SUPABASE API: <strong id="backendState" aria-live="polite">CHECKING</strong></div>
     <div>NETWERK: <strong id="browserState">CHECKING</strong></div>
   </div>
+  <div id="siteModeNotice" class="site-mode-notice" role="status" aria-live="polite">
+    <strong>VOORBEREIDINGSFASE</strong> Deze omgeving staat nog in voorbereidingsmodus. Gebruik de intake nog niet voor echte, vertrouwelijke of bijzondere persoonsgegevens. Bij acuut gevaar: bel 112.
+  </div>
 
   <main class="wrap">
     <section id="view-info" class="view active">
@@ -1294,7 +1300,7 @@
           <li><strong>Bestandstypecontrole (allowlist + magic bytes):</strong> toegestaan zijn uitsluitend afbeeldingen (JPG, PNG, WEBP, GIF), video's (MP4, WEBM, MOV), PDF en platte data (TXT, CSV, JSON). Bestandsheaders (magic bytes) worden gecontroleerd om hernoemde payloads te blokkeren.</li>
           <li><strong>Geblokkeerde risicobestanden:</strong> uitvoerbare bestanden, scripts en archieven (zoals <code>.exe</code>, <code>.msi</code>, <code>.bat</code>, <code>.cmd</code>, <code>.ps1</code>, <code>.vbs</code>, <code>.js</code>, <code>.jar</code>, <code>.apk</code>, <code>.scr</code>, <code>.zip</code>, <code>.rar</code>, <code>.7z</code>) worden geweigerd.</li>
           <li><strong>Uploadlimieten:</strong> maximaal <strong>5 bestanden</strong> per melding, maximaal <strong>25 MB per bestand</strong> en maximaal <strong>75 MB totaal</strong> per dossier (lege bestanden van 0 bytes worden geweigerd).</li>
-          <li><strong>Server-side integriteit &amp; quarantaine:</strong> bestanden krijgen een <strong>SHA-256</strong>-vingerafdruk en worden opgeslagen in een private bucket (<code>evidence</code>). De Edge Function <code>scan-evidence</code> controleert grootte en SHA-256 en verplaatst afwijkende uploads naar <code>quarantine</code>; een externe AV-scan is nog niet actief.</li>
+          <li><strong>Bestandsintegriteit:</strong> bestandstype, bestandsgrootte en SHA-256 worden gecontroleerd. Bij ingelogde uploads vergelijkt een beveiligde serverfunctie de SHA-256 met het opgeslagen bestand. Anonieme uploads krijgen alleen lokale controles. Alle bijlagen blijven gemarkeerd als <code>PENDING_AV</code>: er is nog geen antivirusengine actief en handmatige beoordeling blijft noodzakelijk. SHA-256 is geen malwarescan.</li>
         </ul>
       </div>
 
@@ -1318,18 +1324,18 @@
           <li><strong>Melding- en doelgegevens:</strong> opgegeven handles, aliassen, account-ID's, platform, categorie, prioriteit, regio/taal, tijstip van voorval, bron-URL's, indicatoren en feitelijke omschrijving.</li>
           <li><strong>Bijlagen &amp; integriteitsdata:</strong> geüploade foto's, video's of documenten (inclusief bestandsnaam, grootte, MIME-type en berekende <strong>SHA-256</strong>-hash). Eventuele EXIF/GPS-metadata in foto's kan aanwezig zijn als je het origineel uploadt — verwijder deze vooraf als je locatie wilt vermijden.</li>
           <li><strong>Audit- en beheerlogs:</strong> dossiernummer (<code>DM-...</code>), tijdstempels, statuswijzigingen, interne onderzoeksnotities en (in de beheersessie) tijdelijke logboekvermeldingen.</li>
-          <li><strong>Technische sessiegegevens:</strong> in <code>sessionStorage</code> worden alleen lokale UI-staten bewaard (zoals netstatus, brute-force-lockoutteller en scherm-log). Er worden geen advertentie- of trackingcookies geplaatst.</li>
+          <li><strong>Technische opslag:</strong> <code>sessionStorage</code> bewaart tijdelijke UI-status en <code>localStorage</code> kan de akkoordstatus en Supabase-authenticatiesessie bewaren. De website plaatst zelf geen advertentiecookies. TikTok-inhoud van derden wordt pas geladen nadat je daar zelf op klikt; TikTok kan daarna eigen technische gegevens verwerken.</li>
         </ul>
 
         <h3>Doel &amp; rechtsgrond (Art. 6 AVG)</h3>
         <ul class="info-list">
           <li><strong>Gerechtvaardigd belang (Art. 6(1)(f)):</strong> het bundelen, verifiëren en documenteren van open-source signalen rond online fraude, impersonatie en desinformatie, met waarborgen tegen misbruik.</li>
-          <li><strong>Toestemming / vrijwillige aanlevering (Art. 6(1)(a)):</strong> het vrijwillig indienen van een melding en bijlagen via het intakeformulier.</li>
+          <li><strong>Vrijwillige aanlevering:</strong> het vrijwillig insturen van een melding is op zichzelf niet automatisch AVG-toestemming. De toepasselijke rechtsgrond voor iedere verwerking moet afzonderlijk worden vastgesteld en in de privacyverklaring worden toegelicht.</li>
         </ul>
 
         <h3>Opslag, beveiliging, accounts &amp; bewaartermijnen</h3>
         <ul class="info-list">
-          <li><strong>Infrastructuur:</strong> dossiers worden (intern) beveiligd opgeslagen en bijlagen in een private Storage. (<code>evidence</code>), uitsluitend toegankelijk via server-side authenticatie.</li>
+          <li><strong>Infrastructuur:</strong> dossiers staan in Supabase met Row Level Security. Bijlagen staan in een private Storage-bucket; toegang is beperkt tot de eigenaar van een gekoppeld account of bevoegde beheerders via toegangscontrole en tijdelijke ondertekende links. De bestanden zijn niet publiek toegankelijk.</li>
           <li><strong>Bezoekersaccounts (optioneel):</strong> als je een account aanmaakt en ingelogd meldt, wordt je <code>user_id</code> aan het dossier en de bijlagenmap gekoppeld zodat je eigen meldingen kunt inzien. Dergelijke meldingen zijn niet strikt anoniem.</li>
           <li><strong>Bewaartermijn:</strong> dossiers en bijlagen worden niet langer bewaard dan noodzakelijk voor onderzoek, verificatie of verantwoording, waarna ze worden verwijderd of geanonimiseerd.</li>
         </ul>
@@ -1643,7 +1649,7 @@
             </label>
             <input class="input" id="fFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.pdf,.txt,.csv,.json,image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,text/csv,application/json" />
             <p class="muted" style="font-size:0.74rem; margin-top:4px;">
-              Geen uitvoerbare bestanden of archieven (.exe, .zip, .rar, .js, .ps1). Magic-bytes, grootte en server-side SHA-256 worden gecontroleerd.
+              Geen uitvoerbare bestanden of archieven (.exe, .zip, .rar, .js, .ps1). Bestandstype en grootte worden lokaal gecontroleerd. Bij ingelogde uploads wordt ook de server-SHA-256 vergeleken. Anonieme uploads blijven PENDING_AV. Er is geen antivirusengine actief; handmatige controle is vereist.
             </p>
             <div class="file-chips" id="fileChips"></div>
           </div>
@@ -2139,7 +2145,6 @@
     const SS_FAILS = "dm1119_auth_fails_v1";
     const SS_LOCK_UNTIL = "dm1119_auth_lock_until_v1";
     const SS_LOG = "dm1119_admin_action_log_v1";
-    const SS_NET = "dm1119_net_active_v1";
 
     const MAX_FAILS = 5;
     const LOCK_SECONDS = 45;
@@ -2251,7 +2256,8 @@
     let myDossiers = [];
     let publicArticles = [];
     let adminArticles = [];
-    let netActive = sessionStorage.getItem(SS_NET) === "1";
+    let netActive = false;
+    let siteConfig = null;
     let busy = false;
 
     document.addEventListener("contextmenu", (e) => {
@@ -2428,8 +2434,23 @@
     function syncStatusBanner() {
       const netEl = document.getElementById("netState");
       const beacon = document.getElementById("beaconDot");
+      const notice = document.getElementById("siteModeNotice");
       if (netEl) netEl.textContent = netActive ? "ACTIVE" : "STANDBY";
       if (beacon) beacon.classList.toggle("alert", netActive);
+      if (notice) notice.classList.toggle("show", Boolean(siteConfig?.under_construction));
+    }
+
+    async function loadSiteConfig() {
+      const { data, error } = await supabase
+        .from("site_config")
+        .select("net_active, under_construction, updated_at")
+        .eq("id", 1)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      siteConfig = data || null;
+      netActive = Boolean(siteConfig?.net_active);
+      syncStatusBanner();
+      return siteConfig;
     }
 
     let backendHealthBusy = false;
@@ -3285,12 +3306,29 @@
       toast("UITGELOGD");
     });
 
-    document.getElementById("toggleNetBtn").addEventListener("click", () => {
-      netActive = !netActive;
-      sessionStorage.setItem(SS_NET, netActive ? "1" : "0");
-      syncStatusBanner();
-      appendActionLog("NET_STATUS", netActive ? "ACTIVE" : "STANDBY");
-      toast("Netstatus: " + (netActive ? "ACTIVE" : "STANDBY"));
+    document.getElementById("toggleNetBtn").addEventListener("click", async (e) => {
+      if (!isAdmin || !authSession?.access_token) { toast("Beheerderslogin vereist."); return; }
+      const button = e.currentTarget;
+      button.disabled = true;
+      try {
+        const next = !netActive;
+        const { data, error } = await supabase
+          .from("site_config")
+          .update({ net_active: next, updated_at: new Date().toISOString() })
+          .eq("id", 1)
+          .select("net_active, under_construction, updated_at")
+          .single();
+        if (error) throw error;
+        siteConfig = data;
+        netActive = Boolean(data.net_active);
+        syncStatusBanner();
+        appendActionLog("NET_STATUS", netActive ? "ACTIVE" : "STANDBY");
+        toast("Netstatus opgeslagen: " + (netActive ? "ACTIVE" : "STANDBY"));
+      } catch (err) {
+        toast("Netstatus niet opgeslagen: " + (err.message || "databasefout"));
+      } finally {
+        button.disabled = false;
+      }
     });
 
     document.getElementById("printBtn").addEventListener("click", () => {
@@ -3913,6 +3951,7 @@ hiRender();
 
     (async () => {
       checkBackendHealth();
+      await loadSiteConfig().catch(() => {});
       await loadPublicArticles().catch(() => {});
       const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
       authSession = data?.session || null;
