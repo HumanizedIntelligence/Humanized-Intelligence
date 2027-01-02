@@ -1294,7 +1294,7 @@
           <li><strong>Bestandstypecontrole (allowlist + magic bytes):</strong> toegestaan zijn uitsluitend afbeeldingen (JPG, PNG, WEBP, GIF), video's (MP4, WEBM, MOV), PDF en platte data (TXT, CSV, JSON). Bestandsheaders (magic bytes) worden gecontroleerd om hernoemde payloads te blokkeren.</li>
           <li><strong>Geblokkeerde risicobestanden:</strong> uitvoerbare bestanden, scripts en archieven (zoals <code>.exe</code>, <code>.msi</code>, <code>.bat</code>, <code>.cmd</code>, <code>.ps1</code>, <code>.vbs</code>, <code>.js</code>, <code>.jar</code>, <code>.apk</code>, <code>.scr</code>, <code>.zip</code>, <code>.rar</code>, <code>.7z</code>) worden geweigerd.</li>
           <li><strong>Uploadlimieten:</strong> maximaal <strong>5 bestanden</strong> per melding, maximaal <strong>25 MB per bestand</strong> en maximaal <strong>75 MB totaal</strong> per dossier (lege bestanden van 0 bytes worden geweigerd).</li>
-          <li><strong>Bestandsintegriteit:</strong> bestandstype, bestandsgrootte en SHA-256 worden gecontroleerd. Bij ingelogde uploads vergelijkt een beveiligde serverfunctie de SHA-256 met het opgeslagen bestand. Anonieme uploads krijgen alleen lokale controles. Alle bijlagen blijven gemarkeerd als <code>PENDING_AV</code>: er is nog geen antivirusengine actief en handmatige beoordeling blijft noodzakelijk. SHA-256 is geen malwarescan.</li>
+          <li><strong>Bestandsintegriteit:</strong> bestandstype, bestandsgrootte en SHA-256 worden gecontroleerd. Bij ingelogde uploads vergelijkt een beveiligde serverfunctie de SHA-256 met het opgeslagen bestand. Uploads zonder account krijgen alleen lokale controles. Alle bijlagen blijven gemarkeerd als <code>PENDING_AV</code>: er is nog geen antivirusengine actief en handmatige beoordeling blijft noodzakelijk. SHA-256 is geen malwarescan.</li>
         </ul>
       </div>
 
@@ -1617,7 +1617,7 @@
                 </span>
               </label>
               <select id="fSourceType">
-                <option value="Anonieme melding">Anonieme melding</option>
+                <option value="Melding zonder account">Melding zonder account</option>
                 <option value="Open source (OSINT)">Open source (OSINT)</option>
                 <option value="Directe waarneming">Directe waarneming</option>
                 <option value="Doorgestuurd">Doorgestuurd</option>
@@ -1644,7 +1644,7 @@
             </label>
             <input class="input" id="fFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.pdf,.txt,.csv,.json,image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,text/csv,application/json" />
             <p class="muted" style="font-size:0.74rem; margin-top:4px;">
-              Geen uitvoerbare bestanden of archieven (.exe, .zip, .rar, .js, .ps1). Bestandstype en grootte worden lokaal gecontroleerd. Bij ingelogde uploads wordt ook de server-SHA-256 vergeleken. Anonieme uploads blijven PENDING_AV. Er is geen antivirusengine actief; handmatige controle is vereist.
+              Geen uitvoerbare bestanden of archieven (.exe, .zip, .rar, .js, .ps1). Bestandstype en grootte worden lokaal gecontroleerd. Bij ingelogde uploads wordt ook de server-SHA-256 vergeleken. Uploads zonder account blijven PENDING_AV. Er is geen antivirusengine actief; handmatige controle is vereist.
             </p>
             <div class="file-chips" id="fileChips"></div>
           </div>
@@ -1796,7 +1796,7 @@
                 </select>
               </div>
               <div class="field"><label for="artTags">Tags (komma-gescheiden)</label><input class="input" id="artTags" placeholder="osint, scam, tiktok" /></div>
-              <div class="field"><label for="artRelatedDossier">Gekoppeld Dossier (optioneel)</label><input class="input" id="artRelatedDossier" placeholder="DM-XXXXXXXX" /></div>
+              <div class="field"><label for="artRelatedDossier">Gekoppeld Dossier (optioneel)</label><input class="input" id="artRelatedDossier" placeholder="DM-XXXXXXXXXXXX" /></div>
             </div>
             <div class="field"><label for="artSummary">Korte samenvatting</label><input class="input" id="artSummary" placeholder="1-2 zinnen voor het overzicht..." /></div>
             <div class="field"><label for="artBody">Artikeltekst</label><textarea id="artBody" required style="min-height:150px;" placeholder="Volledige tekst van het artikel..."></textarea></div>
