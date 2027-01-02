@@ -2438,9 +2438,11 @@
       const netEl = document.getElementById("netState");
       const beacon = document.getElementById("beaconDot");
       const notice = document.getElementById("siteModeNotice");
+      const constructionBtn = document.getElementById("toggleConstructionBtn");
       if (netEl) netEl.textContent = netActive ? "ACTIVE" : "STANDBY";
       if (beacon) beacon.classList.toggle("alert", netActive);
       if (notice) notice.classList.toggle("show", Boolean(siteConfig?.under_construction));
+      if (constructionBtn) constructionBtn.textContent = !siteConfigLoaded ? "Modus laden…" : (siteConfig?.under_construction ? "Voorbereidingsmodus: AAN" : "Voorbereidingsmodus: UIT");
     }
 
     async function loadSiteConfig() {
