@@ -1757,6 +1757,7 @@
           <div class="panel-hdr"><span>ADMIN // LIVE REGISTER</span><span id="authUserBadge">LVL-ADMIN</span></div>
           <div class="btn-row" style="margin-top:0;">
             <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel operatorstatus</button>
+            <button class="btn sm warn" id="toggleConstructionBtn" type="button">Wissel voorbereidingsmodus</button>
             <button class="btn sm ok" id="refreshBtn" type="button">Ververs</button>
             <button class="btn sm" id="printBtn" type="button">Print / PDF</button>
             <button class="btn sm" id="exportLogBtn" type="button">Exporteer Log (JSON)</button>
@@ -2259,6 +2260,7 @@
     let adminArticles = [];
     let netActive = false;
     let siteConfig = null;
+    let siteConfigLoaded = false;
     let busy = false;
 
     document.addEventListener("contextmenu", (e) => {
@@ -2449,6 +2451,7 @@
         .maybeSingle();
       if (error) throw new Error(error.message);
       siteConfig = data || null;
+      siteConfigLoaded = true;
       netActive = Boolean(siteConfig?.net_active);
       syncStatusBanner();
       return siteConfig;
@@ -3081,6 +3084,10 @@
       const password = document.getElementById("userPasswordInput").value;
       const msgEl = document.getElementById("userAuthMsg");
       msgEl.textContent = "";
+      if (!siteConfigLoaded || siteConfig?.under_construction) {
+        msgEl.textContent = "Nieuwe accountregistratie is tijdelijk gesloten zolang de website in voorbereidingsmodus staat.";
+        return;
+      }
       if (!email || password.length < 8) {
         msgEl.textContent = "Vul een geldig e-mailadres en wachtwoord (min. 8 tekens) in.";
         return;
@@ -3108,6 +3115,10 @@
     document.getElementById("googleLoginBtn").addEventListener("click", async () => {
       const msgEl = document.getElementById("userAuthMsg");
       msgEl.textContent = "";
+      if (!siteConfigLoaded || siteConfig?.under_construction) {
+        msgEl.textContent = "Google-accountkoppeling is tijdelijk gesloten zolang de website in voorbereidingsmodus staat.";
+        return;
+      }
       const redirectTo = window.location.origin + window.location.pathname;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -3307,6 +3318,32 @@
       toast("UITGELOGD");
     });
 
+    document.getElementById("toggleConstructionBtn").addEventListener("click", async (e) => {
+      if (!isOwner || !authSession?.access_token) { toast("Alleen de OWNER mag de voorbereidingsmodus wijzigen."); return; }
+      if (!siteConfigLoaded || !siteConfig) { toast("Siteconfiguratie niet beschikbaar."); return; }
+      const next = !Boolean(siteConfig.under_construction);
+      if (!next && !window.confirm("Zet de voorbereidingsmodus alleen uit nadat de juridische identiteit, contactgegevens, bewaartermijnen en privacyverklaring volledig zijn afgerond. Is dit allemaal gecontroleerd?")) return;
+      const button = e.currentTarget;
+      button.disabled = true;
+      try {
+        const { data, error } = await supabase
+          .from("site_config")
+          .update({ under_construction: next, updated_at: new Date().toISOString() })
+          .eq("id", 1)
+          .select("net_active, under_construction, updated_at")
+          .single();
+        if (error) throw error;
+        siteConfig = data;
+        syncStatusBanner();
+        appendActionLog("CONSTRUCTION_MODE", next ? "ENABLED" : "DISABLED", next ? "WARN" : "INFO");
+        toast(next ? "Voorbereidingsmodus ingeschakeld" : "Voorbereidingsmodus uitgeschakeld");
+      } catch (err) {
+        toast("Modus niet opgeslagen: " + (err.message || "databasefout"));
+      } finally {
+        button.disabled = false;
+      }
+    });
+
     document.getElementById("toggleNetBtn").addEventListener("click", async (e) => {
       if (!isAdmin || !authSession?.access_token) { toast("Beheerderslogin vereist."); return; }
       const button = e.currentTarget;
@@ -3482,6 +3519,8 @@
     document.getElementById("intakeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (!siteConfigLoaded) { toast("Site-instellingen nog niet geladen. Probeer het opnieuw."); return; }
+      if (siteConfig?.under_construction) { toast("Intake is gesloten zolang de website in voorbereidingsmodus staat."); return; }
       const files = [...(fFiles.files || [])];
       const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
 
