@@ -1140,19 +1140,13 @@
 
   <div class="modal-backdrop" id="logWipeModal" role="dialog" aria-modal="true" aria-labelledby="logWipeTitle">
     <div class="panel warn" style="width:100%; max-width:380px; margin:0;">
-      <div class="panel-hdr"><span id="logWipeTitle" style="color:#fde047;">LOG PURGE // SLOT-CODE</span><span>AUTH-LOG</span></div>
-      <p class="muted" style="margin-bottom:12px;">Het scherm-logboek wissen vereist de aparte slot-code.</p>
-      <form id="logWipeForm">
-        <div class="field">
-          <label for="logWipeCodeInput">Slot-code (scherm-log)</label>
-          <input class="input" id="logWipeCodeInput" type="password" autocomplete="off" required placeholder="Slot-code invoeren..." />
-        </div>
-        <div id="logWipeErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn warn" type="submit" style="flex:1;">Bevestig Wis Log</button>
-          <button class="btn" type="button" id="logWipeCancelBtn">Annuleer</button>
-        </div>
-      </form>
+      <div class="panel-hdr"><span id="logWipeTitle" style="color:#fde047;">LOG PURGE // LOCAL SESSION</span><span>AUTH-LOG</span></div>
+      <p class="muted" style="margin-bottom:12px;">Dit wist uitsluitend het tijdelijke scherm-logboek van deze browsersessie. Dossiers, bijlagen en serverregistraties worden niet verwijderd.</p>
+      <div id="logWipeErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn warn" type="button" id="logWipeConfirmBtn" style="flex:1;">Bevestig wis scherm-log</button>
+        <button class="btn" type="button" id="logWipeCancelBtn">Annuleer</button>
+      </div>
     </div>
   </div>
 
@@ -2139,7 +2133,6 @@
 
     const SUPABASE_URL = "https://pbpecgwrifptkuoierdd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_G1BOm8XexENd2bdwb4DzUA_xAVDLQNO";
-    const VERIFY_PIN_URL = `${SUPABASE_URL}/functions/v1/verify-pin`;
     const ADMIN_DOSSIERS_URL = `${SUPABASE_URL}/functions/v1/admin-dossiers`;
     const MALWARE_SCAN_URL = `${SUPABASE_URL}/functions/v1/scan-evidence`;
     const VIDEO_SRC = "./briefing.mp4";
@@ -2313,16 +2306,6 @@
       "Authorization": `Bearer ${authSession?.access_token || SUPABASE_ANON_KEY}`,
       ...extra
     });
-
-    async function verifySlotCode(mode, code) {
-      const res = await fetch(VERIFY_PIN_URL, {
-        method: "POST",
-        headers: fnHeaders(),
-        body: JSON.stringify({ mode, code: String(code || "").trim() })
-      });
-      const data = await res.json().catch(() => ({}));
-      return { ok: res.ok && Boolean(data.ok), status: res.status, error: data.error || "" };
-    }
 
     async function adminApi(action, extra = {}) {
       if (!isAdmin || !authSession?.access_token) {
@@ -3845,28 +3828,18 @@
 
     const logWipeModal = document.getElementById("logWipeModal");
     document.getElementById("clearLocalLogBtn").addEventListener("click", () => {
-      document.getElementById("logWipeCodeInput").value = "";
+      if (!isAdmin || !authSession?.access_token) { toast("Beheerderslogin vereist."); return; }
       document.getElementById("logWipeErr").textContent = "";
       logWipeModal.classList.add("open");
-      document.getElementById("logWipeCodeInput").focus();
     });
     document.getElementById("logWipeCancelBtn").addEventListener("click", () => logWipeModal.classList.remove("open"));
-    document.getElementById("logWipeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const res = await verifySlotCode("log_wipe", document.getElementById("logWipeCodeInput").value.trim());
-        if (!res.ok) {
-          document.getElementById("logWipeErr").textContent = "Ongeldige slot-code.";
-          appendActionLog("LOG_WIPE_DENIED", "Ongeldige slot-code", "WARN");
-          return;
-        }
-        sessionStorage.removeItem(SS_LOG);
-        logWipeModal.classList.remove("open");
-        renderActionLogs();
-        toast("Scherm-log gewist");
-      } catch (err) {
-        document.getElementById("logWipeErr").textContent = err.message || "Fout bij verificatie";
-      }
+    document.getElementById("logWipeConfirmBtn").addEventListener("click", () => {
+      if (!isAdmin || !authSession?.access_token) { toast("Beheerderslogin vereist."); return; }
+      if (!window.confirm("Wis alleen het tijdelijke scherm-logboek van deze browsersessie?")) return;
+      sessionStorage.removeItem(SS_LOG);
+      logWipeModal.classList.remove("open");
+      renderActionLogs();
+      toast("Scherm-log gewist");
     });
 
 
