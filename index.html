@@ -401,24 +401,6 @@
 
   <div class="tip-bubble" id="tipBubble" role="tooltip"></div>
 
-  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
-    <div class="panel crit" style="width:100%; max-width:380px; margin:0;">
-      <div class="panel-hdr"><span id="deleteTitle" style="color:#fca5a5;">DELETE // SLOT-CODE</span><span>AUTH-DEL</span></div>
-      <p class="muted" style="margin-bottom:12px;">Dossier <strong id="deleteTargetId"></strong> en bijlagen definitief wissen vereist de slot-code.</p>
-      <form id="deleteForm">
-        <div class="field">
-          <label for="deleteCodeInput">Slot-code (verwijderen)</label>
-          <input class="input" id="deleteCodeInput" type="password" autocomplete="off" required placeholder="Slot-code invoeren..." />
-        </div>
-        <div id="deleteErr" style="color:#fca5a5; font-family:var(--mono); font-size:0.74rem; margin-bottom:8px;"></div>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="btn crit" type="submit" style="flex:1;">Bevestig Verwijder</button>
-          <button class="btn" type="button" id="deleteCancelBtn">Annuleer</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="logWipeModal" role="dialog" aria-modal="true" aria-labelledby="logWipeTitle">
     <div class="panel warn" style="width:100%; max-width:380px; margin:0;">
       <div class="panel-hdr"><span id="logWipeTitle" style="color:#fde047;">LOG PURGE // SLOT-CODE</span><span>AUTH-LOG</span></div>
@@ -1045,7 +1027,6 @@
     let myDossiers = [];
     let netActive = sessionStorage.getItem(SS_NET) === "1";
     let busy = false;
-    let pendingDeleteId = "";
 
     document.addEventListener("contextmenu", (e) => {
       if (isAdmin) return;
@@ -1523,7 +1504,6 @@
       isAdmin = session?.access_token ? await checkAdminRole(session) : false;
       if (!isAdmin) {
         cachedDossiers = [];
-        pendingDeleteId = "";
       }
       syncAdminUI();
 
@@ -1546,7 +1526,6 @@
       isAdmin = false;
       cachedDossiers = [];
       myDossiers = [];
-      pendingDeleteId = "";
       appendActionLog("AUTH_LOGOUT", "Server-side sessie beëindigd");
       syncAdminUI();
       toast("UITGELOGD");
@@ -1888,7 +1867,7 @@
               <div class="field" style="margin-bottom:0;">
                 <label>Acties</label>
                 <div class="btn-row" style="margin-top:0;">
-                  <button class="btn sm crit" type="button" data-delete-id="${esc(d.id)}">Verwijder (🔒)</button>
+                  <button class="btn sm crit" type="button" data-delete-id="${esc(d.id)}">Verwijder</button>
                 </div>
               </div>
             </div>
@@ -1938,52 +1917,6 @@
       }
     });
 
-    const deleteModal = document.getElementById("deleteModal");
-    document.getElementById("deleteCancelBtn").addEventListener("click", () => {
-      pendingDeleteId = "";
-      document.getElementById("deleteCodeInput").value = "";
-      document.getElementById("deleteErr").textContent = "";
-      deleteModal.classList.remove("open");
-    });
-
-    document.getElementById("deleteForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!pendingDeleteId) return;
-
-      const id = pendingDeleteId;
-      const codeInput = document.getElementById("deleteCodeInput");
-      const errEl = document.getElementById("deleteErr");
-      const submitBtn = e.target.querySelector('button[type="submit"]');
-      const deleteCode = codeInput.value.trim();
-
-      errEl.textContent = "";
-      if (!deleteCode) {
-        errEl.textContent = "Slot-code is verplicht.";
-        return;
-      }
-
-      submitBtn.disabled = true;
-      try {
-        const slotCheck = await verifySlotCode("delete", deleteCode);
-        if (!slotCheck.ok) {
-          throw new Error(slotCheck.error || "Ongeldige slot-code.");
-        }
-
-        await adminApi("delete", { id, deleteCode });
-        pendingDeleteId = "";
-        codeInput.value = "";
-        deleteModal.classList.remove("open");
-        appendActionLog("DELETE_DOSSIER", id, "WARN");
-        toast("Dossier verwijderd");
-        await loadDossiers();
-      } catch (err) {
-        errEl.textContent = err.message || "Verwijderen mislukt";
-        appendActionLog("DELETE_ERR", `${id}: ${err.message}`, "ERR");
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
-
     document.getElementById("dossierList").addEventListener("click", async (e) => {
       if (e.target.closest(".tip-btn")) return;
       const signedBtn = e.target.closest("[data-signed-path]");
@@ -2019,12 +1952,18 @@
 
       const delBtn = e.target.closest("[data-delete-id]");
       if (delBtn) {
-        pendingDeleteId = delBtn.dataset.deleteId;
-        document.getElementById("deleteTargetId").textContent = pendingDeleteId;
-        document.getElementById("deleteCodeInput").value = "";
-        document.getElementById("deleteErr").textContent = "";
-        deleteModal.classList.add("open");
-        document.getElementById("deleteCodeInput").focus();
+        const id = delBtn.dataset.deleteId;
+        delBtn.disabled = true;
+        try {
+          await adminApi("delete", { id });
+          appendActionLog("DELETE_DOSSIER", id, "WARN");
+          toast("Dossier verwijderd");
+          await loadDossiers();
+        } catch (err) {
+          appendActionLog("DELETE_ERR", `${id}: ${err.message}`, "ERR");
+          toast(err.message || "Verwijderen mislukt");
+          delBtn.disabled = false;
+        }
       }
     });
 
@@ -2073,4 +2012,3 @@
   </script>
 </body>
 </html>
-```[cite: 7]
