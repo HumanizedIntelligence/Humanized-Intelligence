@@ -575,6 +575,92 @@
       .btn { transition: none; }
     }
 
+
+    /* QUANTUM SOLACE // PREMIUM VISUAL REFINEMENT */
+    html { scroll-behavior: smooth; }
+    ::selection { background: rgba(93,229,242,.24); color: #f3fdff; }
+    body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+    .hdr { min-height: 66px; }
+    .hdr-left { min-width: 0; }
+    .brand-stack { min-width: 0; }
+    .callsign { line-height: 1.25; }
+    .authority-sub { line-height: 1.35; }
+    .strip { min-height: 34px; align-items: center; }
+    .strip > div { display: flex; align-items: center; gap: 5px; }
+    .strip > div:last-child strong { display: inline-flex; align-items: center; gap: 7px; }
+    #netState::before {
+      content: ""; width: 6px; height: 6px; display: inline-block; border-radius: 50%;
+      background: #5de5f2; box-shadow: 0 0 10px rgba(93,229,242,.75);
+      vertical-align: middle; margin-right: 7px;
+    }
+    .wrap { padding-top: clamp(18px, 3vw, 30px); }
+    .panel, .stat, .chan, .article-card, .step-card, .dossier {
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .panel:hover, .article-card:hover {
+      border-color: rgba(93,229,242,.34);
+      box-shadow: 0 18px 48px rgba(0,0,0,.26), 0 0 26px rgba(47,174,201,.055), inset 0 1px 0 rgba(179,240,250,.045);
+    }
+    .grid-2 > .panel, .grid-4 > .stat { min-width: 0; }
+    .stat { position: relative; overflow: hidden; }
+    .stat::after {
+      content: ""; position: absolute; top: 0; right: 0; width: 52px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(93,229,242,.7));
+    }
+    .stat .num { color: #e8fbff; letter-spacing: -.035em; }
+    .stat .lbl { letter-spacing: .12em; }
+    .step-card:hover, .chan:hover, .dossier:hover {
+      border-color: rgba(93,229,242,.38);
+      box-shadow: 0 10px 28px rgba(0,0,0,.2), 0 0 18px rgba(93,229,242,.045);
+    }
+    .panel-hdr { align-items: center; }
+    .panel-hdr > span:last-child { color: #83aebb; font-size: .64rem; }
+    h1, h2, h3 { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    .btn { position: relative; overflow: hidden; }
+    .btn:active:not(:disabled) { transform: translateY(0) scale(.985); }
+    .btn.pri:hover:not(:disabled) {
+      box-shadow: 0 7px 26px rgba(55,185,207,.24), 0 0 0 1px rgba(185,249,255,.18);
+      filter: brightness(1.06);
+    }
+    .tag { white-space: nowrap; }
+    .nav button { min-width: 0; padding: 5px 2px; }
+    .nav button.active { position: relative; }
+    .nav button.active::before {
+      content: ""; position: absolute; top: -7px; left: 22%; right: 22%; height: 2px;
+      background: #68e5f0; box-shadow: 0 0 12px rgba(93,229,242,.8);
+    }
+    :focus-visible { outline: 2px solid #78edf4; outline-offset: 3px; }
+    .input, select, textarea { color-scheme: dark; }
+    .empty-state { background: rgba(4,14,24,.42); }
+    .modal-backdrop { background: rgba(1,5,11,.82); backdrop-filter: blur(12px); }
+    .site-footer { letter-spacing: .18em; }
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #030811; }
+    ::-webkit-scrollbar-thumb { background: rgba(83,181,211,.28); border: 2px solid #030811; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(93,229,242,.48); }
+    @media (max-width: 700px) {
+      .strip { gap: 5px 12px; font-size: .62rem; }
+      .wrap { padding-left: 12px; padding-right: 12px; }
+      .panel { margin-bottom: 10px; }
+      .nav { gap: 2px; }
+      .nav button { font-size: .57rem; letter-spacing: .035em; }
+    }
+    @media (max-width: 420px) {
+      .hdr { gap: 6px; }
+      .hdr-logo { width: 27px; height: 27px; }
+      .callsign { font-size: .68rem; letter-spacing: .08em; }
+      .authority-sub { font-size: .47rem; letter-spacing: .1em; }
+      .hdr-right { gap: 5px; font-size: .59rem; }
+      .hdr-right .tag { padding: 3px 5px; font-size: .57rem; }
+      .strip { font-size: .57rem; }
+      .nav button { font-size: .52rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .panel, .article-card, .step-card, .chan, .dossier, .btn { transition: none !important; }
+    }
+
   </style>
 </head>
 <body>
