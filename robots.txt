@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://humanizedintelligence.github.io/Humanized-Intelligence/sitemap.xml
