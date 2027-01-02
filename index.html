@@ -722,13 +722,25 @@
     #view-info > .panel:first-child::after {
       content: ""; position: absolute; z-index: -1; width: clamp(180px, 28vw, 340px);
       aspect-ratio: 1; right: 4%; top: 50%; transform: translateY(-50%);
-      border: 1px solid rgba(93,229,242,.13); border-radius: 50%;
+      border: 1px solid rgba(93,229,242,.18); border-radius: 50%;
       background:
+        conic-gradient(from 0deg, transparent 0deg 286deg, rgba(93,229,242,.015) 300deg, rgba(93,229,242,.08) 330deg, rgba(93,229,242,.30) 354deg, transparent 360deg),
+        radial-gradient(circle at 50% 50%, rgba(93,229,242,.22) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 72% 28%, rgba(93,229,242,.95) 0 2px, rgba(93,229,242,.25) 3px, transparent 7px),
         radial-gradient(circle, rgba(93,229,242,.10) 0 1px, transparent 2px),
-        radial-gradient(circle, transparent 46%, rgba(93,229,242,.12) 47%, transparent 48%),
-        radial-gradient(circle, transparent 65%, rgba(93,229,242,.08) 65.5%, transparent 66%);
-      box-shadow: 0 0 55px rgba(45,170,205,.08), inset 0 0 42px rgba(45,170,205,.06);
+        radial-gradient(circle, transparent 30%, rgba(93,229,242,.10) 30.5%, transparent 31%),
+        radial-gradient(circle, transparent 46%, rgba(93,229,242,.16) 47%, transparent 48%),
+        radial-gradient(circle, transparent 65%, rgba(93,229,242,.12) 65.5%, transparent 66%);
+      box-shadow: 0 0 55px rgba(45,170,205,.10), inset 0 0 42px rgba(45,170,205,.08);
+      animation: qs-radar-sweep 7s linear infinite;
       pointer-events: none;
+    }
+    @keyframes qs-radar-sweep {
+      from { transform: translateY(-50%) rotate(0deg); }
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #view-info > .panel:first-child::after { animation: none; }
     }
     #view-info > .panel:first-child h1 {
       max-width: 780px;
