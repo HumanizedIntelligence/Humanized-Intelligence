@@ -3467,10 +3467,10 @@
 
         for (const item of validated) {
           const { file: f, sha256 } = item;
-          const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 150);
           const path = userId
-            ? `${userId}/${id}/${Date.now()}_${safeName}`
-            : `${id}/${Date.now()}_${safeName}`;
+            ? `${userId}/${id}/${Date.now()}_${crypto.randomUUID().slice(0, 8)}_${safeName}`
+            : `${id}/${Date.now()}_${crypto.randomUUID().slice(0, 8)}_${safeName}`;
           const { error: upErr } = await supabase.storage.from("evidence").upload(path, f, {
             upsert: false,
             contentType: f.type || "application/octet-stream"
