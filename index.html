@@ -374,7 +374,7 @@
       height: calc(var(--tab-h) + var(--safe-b));
       padding: 6px 4px calc(6px + var(--safe-b));
       background: rgba(7,9,8,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border-strong);
-      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
     }
     .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; cursor: pointer; }
     .nav button.active { background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700; }
@@ -435,7 +435,7 @@
       <span class="beacon" id="beaconDot"></span>
       <span class="brand-stack">
         <span class="callsign">HUMANIZED INTELLIGENCE<span> DEPARTMENT</span>
-        <span class="authority-sub">ONLINE PROTECTION UNIT</span>
+        <span class="authority-sub">ONLINE PROTECTION UNIT</span> OSINT & Digital Intelligence Platform
       </span>
     </button>
     <div class="hdr-right">
@@ -627,30 +627,6 @@
         </div>
       </div>
       <div id="articlesList"></div>
-      <div class="site-footer">powered by humanized intelligence</div>
-    </section>
-
-    <section id="view-radar" class="view">
-      <div class="panel">
-        <div class="panel-hdr"><span>LIVE THREAT RADAR // INTERNAL</span><span id="radarUpdated">WAITING</span></div>
-        <h1>THREAT RADAR</h1>
-        <p class="muted">Geaggregeerd overzicht van geregistreerde meldingen. Dit dashboard is alleen zichtbaar voor bevoegde beheerders. Een melding is geen bewezen feit.</p>
-      </div>
-      <div id="radarLoginNotice" class="panel warn" style="display:none;">
-        <h2>AUTH REQUIRED</h2><p class="muted">Log in via ADMIN om het interne dreigingsoverzicht te bekijken.</p>
-        <div class="btn-row"><button class="btn pri" type="button" data-go="admin">Open Admin Login</button></div>
-      </div>
-      <div id="radarContent" style="display:none;">
-        <div class="grid-4">
-          <div class="stat"><div class="num" id="radarTotal">0</div><div class="lbl">Totaal dossiers</div></div>
-          <div class="stat"><div class="num" id="radarP1">0</div><div class="lbl">Prioriteit P1</div></div>
-          <div class="stat"><div class="num" id="radarOpen">0</div><div class="lbl">Open dossiers</div></div>
-          <div class="stat"><div class="num" id="radarVerified">0</div><div class="lbl">Afgesloten</div></div>
-        </div>
-        <div class="panel"><div class="panel-hdr"><span>INCIDENT CATEGORIES</span><span>AGGREGATED</span></div><div id="radarCategories" class="grid-2"></div></div>
-        <div class="panel"><div class="panel-hdr"><span>RECENT CASE ACTIVITY</span><span>NEWEST FIRST</span></div><div id="radarFeed" class="log-feed"></div></div>
-        <p class="muted">Prioriteit is de ingestelde dossierclassificatie en geen automatische beoordeling van een persoon of account. Controleer altijd de oorspronkelijke bronnen en context.</p>
-      </div>
       <div class="site-footer">powered by humanized intelligence</div>
     </section>
 
@@ -974,7 +950,6 @@
 
   <nav class="nav">
     <button class="active" data-tab="info">INFO</button>
-    <button data-tab="radar">RADAR</button>
     <button data-tab="sitrep">SITREP</button>
     <button data-tab="intake">INTAKE</button>
     <button data-tab="mine">MIJN</button>
@@ -1376,7 +1351,6 @@
       document.querySelector(`.nav button[data-tab="${tab}"]`)?.classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
       ensureBgPlayback();
-      if (tab === "radar") {\n        if (isAdmin && authSession?.access_token) loadDossiers().then(renderRadar).catch(() => renderRadar());\n        else renderRadar();\n      }
       if (tab === "articles") loadPublicArticles().catch(() => {});
       if (tab === "mine" && authSession?.user?.id) loadMyDossiers().catch(() => {});
       if (tab === "admin") {
@@ -2054,40 +2028,6 @@
       cachedDossiers = Array.isArray(data.dossiers) ? data.dossiers : [];
       setKpis(cachedDossiers);
       renderDossiers();
-      renderRadar();
-    }
-
-    function renderRadar() {
-      const notice = document.getElementById("radarLoginNotice");
-      const content = document.getElementById("radarContent");
-      if (!isAdmin || !authSession?.access_token) {
-        notice.style.display = "block";
-        content.style.display = "none";
-        document.getElementById("radarUpdated").textContent = "LOCKED";
-        return;
-      }
-      notice.style.display = "none";
-      content.style.display = "block";
-      const rows = Array.isArray(cachedDossiers) ? cachedDossiers : [];
-      const open = rows.filter(d => d.status !== "GESLOTEN");
-      document.getElementById("radarTotal").textContent = String(rows.length);
-      document.getElementById("radarP1").textContent = String(rows.filter(d => d.prio === "P1").length);
-      document.getElementById("radarOpen").textContent = String(open.length);
-      document.getElementById("radarVerified").textContent = String(rows.filter(d => d.status === "GESLOTEN").length);
-      const counts = new Map();
-      rows.forEach(d => {
-        const category = String(d.category || "Onbekend");
-        counts.set(category, (counts.get(category) || 0) + 1);
-      });
-      const cats = [...counts.entries()].sort((a,b) => b[1]-a[1]);
-      document.getElementById("radarCategories").innerHTML = cats.length
-        ? cats.map(([name,count]) => `<div class="stat"><div class="num">${count}</div><div class="lbl">${esc(name)}</div></div>`).join("")
-        : '<p class="muted">Nog geen meldingen geregistreerd.</p>';
-      const latest = [...rows].sort((a,b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))).slice(0,20);
-      document.getElementById("radarFeed").innerHTML = latest.length
-        ? latest.map(d => `<div class="log-entry"><span class="log-ts">${esc(d.created_at || "Tijd onbekend")}</span><span class="log-act">${esc(d.id || "DOSSIER")}</span><span>${esc(d.prio || "P2")} · ${esc(d.category || "Onbekend")} · ${esc(d.status || "NIEUW")}</span></div>`).join("")
-        : '<p class="muted">Geen recente dossieractiviteit.</p>';
-      document.getElementById("radarUpdated").textContent = "UPDATED " + new Date().toLocaleTimeString("nl-NL");
     }
 
     function renderDossiers() {
