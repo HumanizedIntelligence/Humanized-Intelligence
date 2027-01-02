@@ -388,6 +388,33 @@
       #hudCanvas { display: none; }
     }
 
+
+    .skip-link { position:fixed; top:8px; left:8px; z-index:220; transform:translateY(-160%); padding:10px 14px; background:var(--signal); color:#071009; border-radius:3px; font-weight:800; font-family:var(--mono); }
+    .skip-link:focus { transform:translateY(0); }
+    .orientation-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:16px; }
+    .orientation-card { display:flex; flex-direction:column; gap:5px; min-width:0; padding:12px; border:1px solid var(--border); border-top:2px solid var(--olive); border-radius:4px; background:rgba(8,12,9,.62); }
+    .orientation-kicker { color:var(--signal); font:700 .64rem var(--mono); letter-spacing:.1em; }
+    .orientation-card strong { font:700 .8rem var(--mono); color:var(--text); }
+    .orientation-card p { color:var(--muted); font-size:.78rem; line-height:1.5; }
+    .intake-notice { display:flex; flex-direction:column; gap:4px; margin:0 0 16px; padding:11px 13px; border:1px solid rgba(234,179,8,.35); border-left:3px solid var(--amber); border-radius:3px; background:rgba(234,179,8,.07); color:var(--text); font-size:.82rem; }
+    .intake-notice strong { color:#fde047; font-family:var(--mono); text-transform:uppercase; font-size:.72rem; }
+    .intake-notice span { color:var(--muted); }
+    .mine-filters { display:grid; grid-template-columns:minmax(0,2fr) minmax(150px,1fr); gap:10px; }
+    .nav button { min-width:0; min-height:44px; padding:5px 2px; }
+    .nav button:focus-visible { outline-offset:-3px; }
+    .panel, .article-card, .dossier { overflow-wrap:anywhere; }
+    @media (max-width:640px) {
+      .orientation-grid { grid-template-columns:1fr; }
+      .orientation-card { padding:10px 12px; }
+      .mine-filters { grid-template-columns:1fr; gap:0; }
+      .hdr { gap:6px; padding-inline:10px; }
+      .callsign { font-size:.74rem; letter-spacing:.08em; }
+      .authority-sub { font-size:.5rem; letter-spacing:.1em; }
+      .hdr-right { gap:5px; font-size:.62rem; }
+      .strip { font-size:.62rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto !important; } }
+
     @media print {
       body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; }
       body::after, .bg-video-wrap, .bg-video-scrim, #hudCanvas, .hdr, .strip, .nav, .toast, .modal-backdrop, .btn-row, .tip-btn, .tip-bubble { display: none !important; }
@@ -403,6 +430,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Direct naar inhoud</a>
   <div class="bg-video-wrap" aria-hidden="true">
     <video id="bgVideo" autoplay loop muted playsinline preload="auto" disablepictureinpicture>
       <source src="./briefing.mp4" type="video/mp4" />
@@ -451,11 +479,16 @@
     <div>STATUS: <strong id="netState">STANDBY</strong></div>
   </div>
 
-  <main class="wrap">
+  <main class="wrap" id="mainContent" tabindex="-1">
     <section id="view-info" class="view active">
       <div class="panel">
         <div class="panel-hdr"><span>INFO // WIE WE ZIJN &amp; WAT WE DOEN</span><span>BRIEF-01</span></div>
         <h1>OVER HUMANIZED INTELLIGENCE</h1>
+        <div class="orientation-grid" aria-label="Kernstappen">
+          <div class="orientation-card"><span class="orientation-kicker">01 / MELDEN</span><strong>Deel controleerbare informatie</strong><p>Beschrijf wat je zelf hebt gezien en voeg waar mogelijk openbare bronlinks toe.</p></div>
+          <div class="orientation-card"><span class="orientation-kicker">02 / VASTLEGGEN</span><strong>Ontvang een dossiernummer</strong><p>Je inzending wordt geregistreerd. Bijlagen krijgen een SHA-256-controlehash.</p></div>
+          <div class="orientation-card"><span class="orientation-kicker">03 / VOLGEN</span><strong>Bekijk je eigen meldingen</strong><p>Met een account kun je gekoppelde meldingen terugvinden via MIJN.</p></div>
+        </div>
         <p class="muted" style="margin-top:6px;">
           <strong>Humanized Intelligence</strong> is een onafhankelijk onderzoeks- en signaalplatform onder autoriteit van <strong>Humanized Intelligence</strong>.
           Wij verzamelen, structureren en controleren online meldingen over schadelijk of verdacht gedrag op sociale media.
@@ -671,6 +704,10 @@
         <p class="muted" id="intakeAuthHint" style="margin-bottom:10px;">
           Modus: <strong>Anonieme melding</strong> (geen account gekoppeld). Log in via <strong>MIJN</strong> om meldingen aan je eigen account te koppelen.
         </p>
+        <div class="intake-notice" role="note">
+          <strong>Deel alleen wat noodzakelijk is.</strong>
+          <span>Gebruik feitelijke beschrijvingen en openbare bronlinks. Upload geen wachtwoorden, inlogcodes, onnodige persoonsgegevens of intieme beelden. Bij direct gevaar: neem contact op met de hulpdiensten; deze website is geen noodmeldkamer.</span>
+        </div>
         <form id="intakeForm">
           <div class="sub-hdr" style="margin-top:0; padding-top:0; border-top:none;">1. Doel &amp; Identiteit</div>
           <div class="row-3">
@@ -846,6 +883,11 @@
         </div>
         <div class="panel">
           <div class="panel-hdr"><span>JOUW INGEZONDEN DOSSIERS</span><span id="mineCount">0</span></div>
+          <div class="mine-filters">
+            <div class="field"><label for="mineSearch">Zoek in jouw meldingen</label><input class="input" id="mineSearch" type="search" placeholder="Dossiernummer, account, platform..." autocomplete="off" /></div>
+            <div class="field"><label for="mineStatusFilter">Status</label><select id="mineStatusFilter"><option value="ALL">Alle statussen</option><option value="NIEUW">Nieuw</option><option value="ONDERZOEK">In onderzoek</option><option value="GESLOTEN">Gesloten</option></select></div>
+          </div>
+          <p class="muted" id="mineFilterCount" aria-live="polite" style="margin:0 0 8px;"></p>
           <div id="mineDossierList"></div>
         </div>
       </div>
@@ -949,8 +991,8 @@
     </section>
   </main>
 
-  <nav class="nav">
-    <button class="active" data-tab="info">INFO</button>
+  <nav class="nav" aria-label="Hoofdnavigatie">
+    <button class="active" data-tab="info" aria-current="page">INFO</button>
     <button data-tab="sitrep">SITREP</button>
     <button data-tab="intake">INTAKE</button>
     <button data-tab="mine">MIJN</button>
@@ -1347,9 +1389,14 @@
     function goTab(tab) {
       closeTip();
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".nav button").forEach(b => {
+        b.classList.remove("active");
+        b.removeAttribute("aria-current");
+      });
       document.getElementById(`view-${tab}`)?.classList.add("active");
-      document.querySelector(`.nav button[data-tab="${tab}"]`)?.classList.add("active");
+      const activeTab = document.querySelector(`.nav button[data-tab="${tab}"]`);
+      activeTab?.classList.add("active");
+      activeTab?.setAttribute("aria-current", "page");
       window.scrollTo({ top: 0, behavior: "smooth" });
       ensureBgPlayback();
       if (tab === "articles") loadPublicArticles().catch(() => {});
@@ -1622,12 +1669,27 @@
 
     function renderMyDossiers() {
       const listEl = document.getElementById("mineDossierList");
+      const search = (document.getElementById("mineSearch")?.value || "").trim().toLowerCase();
+      const status = document.getElementById("mineStatusFilter")?.value || "ALL";
       document.getElementById("mineCount").textContent = String(myDossiers.length);
+      const filtered = myDossiers.filter(d => {
+        if (status !== "ALL" && (d.status || "NIEUW") !== status) return false;
+        if (!search) return true;
+        return [d.id, d.handle, d.platform, d.category, d.prio, d.status, d.notes].join(" ").toLowerCase().includes(search);
+      });
+      const countEl = document.getElementById("mineFilterCount");
+      if (countEl) countEl.textContent = filtered.length === myDossiers.length
+        ? myDossiers.length + " melding(en)"
+        : filtered.length + " van " + myDossiers.length + " melding(en) getoond";
       if (!myDossiers.length) {
-        listEl.innerHTML = `<p class="muted">Je hebt nog geen meldingen aan dit account gekoppeld.</p>`;
+        listEl.innerHTML = '<p class="muted">Je hebt nog geen meldingen aan dit account gekoppeld.</p>';
         return;
       }
-      listEl.innerHTML = myDossiers.map(d => {
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="muted">Geen meldingen gevonden. Pas je zoekterm of statusfilter aan.</p>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(d => {
         const atts = Array.isArray(d.attachments) ? d.attachments : [];
         const pClass = d.prio === "P1" ? "p1" : d.prio === "P2" ? "p2" : "";
         return `
@@ -1656,6 +1718,9 @@
         `;
       }).join("");
     }
+
+    document.getElementById("mineSearch")?.addEventListener("input", renderMyDossiers);
+    document.getElementById("mineStatusFilter")?.addEventListener("change", renderMyDossiers);
 
     document.getElementById("mineDossierList").addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-mine-signed]");
