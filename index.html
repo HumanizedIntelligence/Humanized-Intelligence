@@ -913,6 +913,12 @@
     .hi-tiktok-meta a:hover { color:var(--signal); }
     @media (max-width:900px) { .hi-tiktok-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:420px) { .hi-tiktok-grid { gap:8px; } .hi-tiktok-meta { align-items:flex-start; flex-direction:column; font-size:.58rem; } }
+
+    .hi-store-stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.hi-store-stats span{border:1px solid var(--border);padding:7px 10px;border-radius:4px;color:var(--muted);font:700 .65rem var(--mono)}.hi-store-stats strong{color:var(--signal)}
+    .hi-store-controls{display:grid;grid-template-columns:2fr 1fr;gap:9px;margin-top:14px}.hi-store-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:14px;align-items:start;margin-top:14px}.hi-store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .hi-tool-card{min-width:0;border:1px solid var(--border);border-radius:6px;background:rgba(4,14,25,.82);padding:12px}.hi-tool-card.active{border-color:var(--signal);box-shadow:0 0 0 1px rgba(48,190,218,.15)}.hi-tool-card h3{margin:6px 0 4px;font-size:.88rem}.hi-tool-card p{margin:0;color:var(--muted);font-size:.76rem;line-height:1.45;min-height:2.2em}.hi-tool-tag{color:var(--signal);font:700 .6rem var(--mono);letter-spacing:.1em}.hi-tool-card button{margin-top:10px;width:100%}
+    .hi-store-results{margin:0 0 8px;font:700 .66rem var(--mono)}.hi-tool-workbench{position:sticky;top:12px}.hi-tool-workbench label{display:block;margin:12px 0 6px;color:var(--signal);font:700 .65rem var(--mono)}.hi-tool-workbench textarea{width:100%;min-height:155px;resize:vertical;font-family:var(--mono);font-size:.78rem}.hi-tool-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.hi-tool-output-wrap{margin-top:14px;border:1px solid var(--border);border-radius:5px;padding:10px;background:rgba(0,0,0,.2)}.hi-tool-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;min-height:100px;color:#c7eaf0;font:.76rem/1.55 var(--mono);margin:8px 0 0}.hi-tool-note{font-size:.7rem;line-height:1.5;margin-top:12px}
+    @media(max-width:900px){.hi-store-layout{grid-template-columns:1fr}.hi-tool-workbench{position:static}}@media(max-width:560px){.hi-store-grid,.hi-store-controls{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -1246,6 +1252,23 @@
       <div class="site-footer">powered by humanized intelligence</div>
     </section>
 
+    <section id="view-appstore" class="view">
+      <div class="panel"><div class="panel-hdr"><span>HI TOOL STORE // INTERNAL APP SUITE</span><span>50 LOCAL TOOLS</span></div>
+        <h1>INTELLIGENCE TOOL STORE</h1>
+        <p class="muted">Vijftig ingebouwde hulpmiddelen voor broncontrole, OSINT-voorbereiding, cybersecurity, bewijsbeheer en analyse. De tools draaien lokaal in deze browser en sturen ingevoerde gegevens niet naar externe analyseproviders.</p>
+        <div class="hi-store-stats"><span><strong id="hiToolCount">50</strong> TOOLS</span><span><strong>5</strong> CATEGORIEËN</span><span><strong>LOCAL</strong> VERWERKING</span></div>
+        <div class="hi-store-controls"><input class="input" id="hiToolSearch" type="search" placeholder="Zoek een tool..." aria-label="Zoek een tool" /><select class="input" id="hiToolCategory" aria-label="Filter op categorie"><option value="all">Alle categorieën</option><option value="OSINT">OSINT & bronnen</option><option value="CYBER">Cybersecurity</option><option value="EVIDENCE">Bewijs & dossiers</option><option value="ANALYSIS">Tekst & analyse</option><option value="UTILITY">Utilities</option></select></div>
+      </div>
+      <div class="hi-store-layout"><div><div class="hi-store-results muted" id="hiToolResults">50 tools beschikbaar</div><div class="hi-store-grid" id="hiToolGrid"></div></div>
+        <div class="panel hi-tool-workbench" id="hiToolWorkbench"><div class="panel-hdr"><span>TOOL WORKBENCH</span><span id="hiToolStatus">READY</span></div>
+          <h2 id="hiActiveToolTitle">Selecteer een tool</h2><p class="muted" id="hiActiveToolDesc">Kies links een tool om te beginnen. Invoer wordt lokaal verwerkt.</p>
+          <label for="hiToolInput">INVOER / TE ONDERZOEKEN TEKST</label><textarea id="hiToolInput" class="input" rows="8" placeholder="Selecteer eerst een tool..." spellcheck="false"></textarea>
+          <div class="hi-tool-actions"><button class="btn pri" id="hiToolRun" type="button" disabled>Uitvoeren</button><button class="btn" id="hiToolClear" type="button">Wissen</button><button class="btn" id="hiToolCopy" type="button" disabled>Kopieer resultaat</button></div>
+          <div class="hi-tool-output-wrap"><div class="panel-hdr"><span>RESULT // OUTPUT</span><span id="hiToolOutputState">WAITING</span></div><pre id="hiToolOutput" class="hi-tool-output" aria-live="polite">Resultaten verschijnen hier.</pre></div>
+          <p class="muted hi-tool-note">Deze interne tools voeren lokale analyses uit op door jou aangeleverde gegevens. Ze zijn geen live VirusTotal-, Shodan-, HIBP-, Maltego- of WHOIS-koppelingen. Daarvoor zijn afzonderlijke API-toegang, licenties en beveiligde serverfuncties nodig. Heuristieken zijn geen bewijs van schuld of veiligheid.</p>
+        </div>
+      </div>
+    </section>
     <section id="view-intake" class="view">
       <div class="panel">
         <div class="panel-hdr"><span>INTAKE // UITGEBREIDE MELDING</span><span>FORM-02B</span></div>
@@ -1791,6 +1814,7 @@
     <button data-tab="mine">MIJN</button>
     <button data-tab="articles">BLOG</button>
     <button data-tab="cases">CASES</button>
+    <button data-tab="appstore">TOOLS</button>
     <button data-tab="admin">ADMIN</button>
   </nav>
 
@@ -3175,6 +3199,127 @@
         document.getElementById("logWipeErr").textContent = err.message || "Fout bij verificatie";
       }
     });
+
+
+const HI_TOOLS=[
+["url-inspector","URL Inspector","OSINT","Parse scheme, host, port, path and query parameters."],
+["domain-extract","Domain Extractor","OSINT","Extract unique domains from text and URLs."],
+["domain-normalize","Domain Normalizer","OSINT","Normalize domain names and flag malformed entries."],
+["whois-reader","WHOIS Report Reader","OSINT","Structure pasted WHOIS data."],
+["dns-reader","DNS Record Reader","OSINT","Format pasted DNS record output."],
+["email-parser","Email Address Parser","OSINT","Check syntax and split local part and domain."],
+["email-domain","Email Domain Inspector","OSINT","Inspect email domains for common typo patterns."],
+["social-link-parser","Social Link Parser","OSINT","Identify platform and post IDs in public social URLs."],
+["ioc-extractor","IOC Extractor","OSINT","Extract candidate URLs, domains, IPv4 and emails."],
+["entity-linker","Entity Co-occurrence Mapper","OSINT","Find names that co-occur in supplied source lines."],
+["url-risk","URL Risk Heuristics","CYBER","Flag suspicious URL patterns locally; no reputation verdict."],
+["ip-validator","IP Address Validator","CYBER","Validate IPv4 and identify private ranges."],
+["cidr-calculator","CIDR Calculator","CYBER","Calculate IPv4 network, broadcast and host range."],
+["header-analyzer","Email Header Analyzer","CYBER","Inspect pasted email headers and auth results."],
+["spf-check","SPF Record Inspector","CYBER","Parse SPF mechanisms and policy problems."],
+["dmarc-check","DMARC Policy Inspector","CYBER","Parse a DMARC record and policy."],
+["jwt-reader","JWT Decoder","CYBER","Decode JWT header and payload; no signature verification."],
+["password-audit","Password Strength Estimator","CYBER","Estimate entropy locally."],
+["hash-text","Text SHA-256","CYBER","Generate SHA-256 fingerprint of text."],
+["file-hash","File SHA-256","CYBER","Select a local file and calculate SHA-256."],
+["evidence-manifest","Evidence Manifest","EVIDENCE","Create a structured evidence manifest."],
+["timeline-builder","Case Timeline Builder","EVIDENCE","Sort dated lines into a chronology."],
+["source-register","Source Register","EVIDENCE","Turn supplied sources into a review register."],
+["case-id","Case ID Generator","EVIDENCE","Generate a random local case reference."],
+["chain-custody","Chain of Custody Note","EVIDENCE","Create a chain-of-custody template."],
+["redactor","PII Redactor","EVIDENCE","Mask common email, phone and IPv4 patterns."],
+["file-name-cleaner","Evidence Filename Cleaner","EVIDENCE","Sanitize filenames and preserve extensions."],
+["confidence-matrix","Confidence Matrix","EVIDENCE","Structure an indicative evidence quality score."],
+["coordinate-check","Coordinate Validator","EVIDENCE","Validate latitude/longitude pairs."],
+["distance-calc","Coordinate Distance","EVIDENCE","Calculate distance between two coordinates."],
+["text-stats","Text Statistics","ANALYSIS","Count words, characters, lines and unique terms."],
+["keyword-frequency","Keyword Frequency","ANALYSIS","Rank frequent words in supplied text."],
+["duplicate-lines","Duplicate Line Finder","ANALYSIS","Find repeated lines and their counts."],
+["text-diff","Text Comparison","ANALYSIS","Compare text blocks separated by ---SPLIT---."],
+["json-validator","JSON Validator","ANALYSIS","Validate and pretty-print JSON."],
+["json-flattener","JSON Flattener","ANALYSIS","Flatten nested JSON into dotted key paths."],
+["csv-json","CSV to JSON","ANALYSIS","Convert simple CSV rows to JSON."],
+["log-parser","Log Line Parser","ANALYSIS","Extract timestamps, IPs and severity hints."],
+["regex-tester","Regex Tester","ANALYSIS","Test a regular expression against text."],
+["timestamp-converter","Timestamp Converter","ANALYSIS","Convert Unix timestamps and date strings."],
+["base64-encode","Base64 Encoder","UTILITY","Encode UTF-8 text to Base64."],
+["base64-decode","Base64 Decoder","UTILITY","Decode Base64 as UTF-8."],
+["url-encode","URL Component Encoder","UTILITY","Encode text for a URL component."],
+["url-decode","URL Component Decoder","UTILITY","Decode URL-encoded text."],
+["html-cleaner","HTML Text Extractor","UTILITY","Extract readable text from HTML."],
+["unicode-inspector","Unicode Inspector","UTILITY","List code points and whitespace characters."],
+["text-normalizer","Text Normalizer","UTILITY","Normalize Unicode, whitespace and line endings."],
+["phone-normalizer","Phone Number Formatter","UTILITY","Normalize phone-like strings."],
+["password-generator","Secure Token Generator","UTILITY","Generate a cryptographically random token."],
+["markdown-note","Dossier Note Formatter","UTILITY","Format raw notes as a structured Markdown note."]
+];
+const hiGrid=document.getElementById("hiToolGrid"),hiInput=document.getElementById("hiToolInput"),hiOutput=document.getElementById("hiToolOutput");let hiActive=null,hiResult="";
+const hiEsc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hiIPv4=v=>{const p=v.trim().split(".");return p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)},hiPriv=v=>{const p=v.split(".").map(Number);return p[0]===10||p[0]===127||(p[0]===192&&p[1]===168)||(p[0]===172&&p[1]>=16&&p[1]<=31)||(p[0]===169&&p[1]===254)},hiLines=t=>t.split(/\r?\n/).filter(Boolean);
+function hiRender(){const q=(document.getElementById("hiToolSearch").value||"").toLowerCase(),cat=document.getElementById("hiToolCategory").value,a=HI_TOOLS.filter(t=>(cat==="all"||t[2]===cat)&&(!q||t.join(" ").toLowerCase().includes(q)));document.getElementById("hiToolResults").textContent=a.length+" / 50 TOOLS";document.getElementById("hiToolCount").textContent=HI_TOOLS.length;hiGrid.innerHTML=a.map(t=>'<article class="hi-tool-card '+(hiActive&&hiActive[0]===t[0]?'active':'')+'"><div class="hi-tool-tag">'+hiEsc(t[2])+' // HI-'+String(HI_TOOLS.indexOf(t)+1).padStart(2,"0")+'</div><h3>'+hiEsc(t[1])+'</h3><p>'+hiEsc(t[3])+'</p><button class="btn sm" data-hi-tool="'+hiEsc(t[0])+'" type="button">Open tool</button></article>').join("")}
+function hiSelect(id){hiActive=HI_TOOLS.find(t=>t[0]===id);if(!hiActive)return;document.getElementById("hiActiveToolTitle").textContent=hiActive[1];document.getElementById("hiActiveToolDesc").textContent=hiActive[3];hiInput.value="";hiInput.placeholder="Plak invoer voor "+hiActive[1]+"...";document.getElementById("hiToolRun").disabled=false;document.getElementById("hiToolCopy").disabled=true;document.getElementById("hiToolStatus").textContent="SELECTED";document.getElementById("hiToolOutputState").textContent="WAITING";hiOutput.textContent="Klaar voor invoer.";hiResult="";hiRender();document.getElementById("hiToolWorkbench").scrollIntoView({behavior:"smooth",block:"start"})}
+async function hiExecute(){
+if(!hiActive)throw Error("Selecteer eerst een tool.");const id=hiActive[0],raw=hiInput.value,t=raw.trim(),lines=hiLines(raw),urls=[...new Set(t.match(/https?:\/\/[^\s<>"']+/gi)||[])],domains=[...new Set((t.match(/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}/gi)||[]).map(x=>x.toLowerCase()))],ips=[...new Set((t.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)||[]).filter(hiIPv4))],emails=[...new Set(t.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)||[])];let o="";
+switch(id){
+case"url-inspector":{const u=new URL(t.includes("://")?t:"https://"+t);o=JSON.stringify({href:u.href,protocol:u.protocol,hostname:u.hostname,port:u.port||"default",path:u.pathname,query:Object.fromEntries(u.searchParams),fragment:u.hash||null,credentialsPresent:!!(u.username||u.password)},null,2);break}
+case"domain-extract":o=domains.join("\n")||"Geen domeinen gevonden.";break;
+case"domain-normalize":o=lines.map(x=>{let d="";try{d=new URL(x.includes("://")?x:"https://"+x).hostname.toLowerCase()}catch{}return x+" -> "+(d||"ONGELDIG")}).join("\n");break;
+case"whois-reader":{const k=["Domain Name","Registrar","Creation Date","Updated Date","Expiry Date","Name Server","Registrant Country"];o=k.map(x=>x+": "+(lines.find(y=>y.toLowerCase().startsWith(x.toLowerCase()+":"))||"niet gevonden")).join("\n")+"\nBron: aangeleverde WHOIS-tekst.";break}
+case"dns-reader":o=lines.map(x=>x.trim().replace(/\s+/g," ")).join("\n")||"Plak DNS-recordregels.";break;
+case"email-parser":o=lines.map(e=>{const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e),a=e.split("@");return e+" -> "+(ok?"syntax geldig":"ongeldig")+(a.length===2?" | lokaal="+a[0]+" | domein="+a[1]:"")}).join("\n");break;
+case"email-domain":o=lines.map(e=>{const d=(e.split("@")[1]||"").toLowerCase();return e+" -> "+(d||"geen domein")+( /^(gmai|gmial|hotnail|outllok|yaho)\./.test(d)?" | mogelijke typefout":"")}).join("\n");break;
+case"social-link-parser":o=urls.map(v=>{const u=new URL(v),m=v.match(/\/(video|photo)\/(\d+)/);return u.hostname+" | "+(m?m[1]+" ID "+m[2]:"profiel/pagina")+" | "+v}).join("\n")||"Geen volledige http(s)-URL gevonden.";break;
+case"ioc-extractor":o=JSON.stringify({urls,domains,ipv4:ips,emails},null,2);break;
+case"entity-linker":{const m={};lines.forEach(l=>{const n=[...l.matchAll(/\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?\b/g)].map(x=>x[0]);for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++){const k=[n[i],n[j]].sort().join(" <-> ");m[k]=(m[k]||0)+1}});o=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+" | co-occurrence "+x[1]).join("\n")||"Geen naamcombinaties herkend.";break}
+case"url-risk":{const u=new URL(t.includes("://")?t:"https://"+t),f=[];if(u.protocol!=="https:")f.push("Geen HTTPS");if(u.hostname.includes("xn--"))f.push("Punycode-host");if(u.hostname.split(".").length>4)f.push("Veel subdomeinniveaus");if(u.username||u.password)f.push("Credentials in URL");if(/login|verify|secure|account|update|wallet/i.test(u.hostname+u.pathname))f.push("Verdachte lokpagina-termen");o=(f.join("\n")||"Geen eenvoudige signalen gevonden.")+"\nHeuristiek; geen reputatiescan.";break}
+case"ip-validator":o=lines.map(ip=>hiIPv4(ip)?ip+" | geldig IPv4 | "+(hiPriv(ip)?"privé/lokaal":"niet-privé"):ip+" | ongeldig IPv4").join("\n");break;
+case"cidr-calculator":{const [ip,p]=t.split("/");if(!hiIPv4(ip)||!/^\d+$/.test(p)||+p>32)throw Error("Gebruik bijvoorbeeld 192.168.1.12/24");const n=ip.split(".").reduce((a,v)=>(a*256+ +v)>>>0,0),mask=+p===0?0:(0xffffffff<<(32-+p))>>>0,net=(n&mask)>>>0,bc=(net|(~mask))>>>0,fmt=x=>[(x>>>24)&255,(x>>>16)&255,(x>>>8)&255,x&255].join(".");o=JSON.stringify({network:fmt(net),netmask:fmt(mask),broadcast:fmt(bc),firstHost:+p>=31?"n.v.t.":fmt(net+1),lastHost:+p>=31?"n.v.t.":fmt(bc-1),usableHosts:+p>=31?0:Math.pow(2,32-+p)-2},null,2);break}
+case"header-analyzer":{const get=k=>lines.find(x=>x.toLowerCase().startsWith(k.toLowerCase()+":"))||"niet aanwezig";o=["From: "+get("From"),"Reply-To: "+get("Reply-To"),"Return-Path: "+get("Return-Path"),"Received hops: "+(raw.match(/^Received:/gim)||[]).length,"Authentication-Results: "+get("Authentication-Results")].join("\n");break}
+case"spf-check":{const z=t.toLowerCase();o="Record: "+(z.startsWith("v=spf1")?"v=spf1 herkend":"ongeldig/onvolledig")+"\nMechanismen: "+(z.match(/(?:include:[^\s]+|ip4:[^\s]+|ip6:[^\s]+|redirect=[^\s]+|[~?+-]?all)/g)||[]).join(", ")+"\n"+(z.includes("+all")?"RISICO: +all staat iedereen toe":z.includes("-all")?"HardFail (-all)":z.includes("~all")?"SoftFail (~all)":"Geen all-policy herkend");break}
+case"dmarc-check":{const get=k=>t.match(new RegExp("(?:^|;)\\s*"+k+"=([^;]+)","i"))?.[1]||"niet opgegeven";o="v=DMARC1: "+/^v=dmarc1/i.test(t)+"\np: "+get("p")+"\nsp: "+get("sp")+"\nrua: "+get("rua")+"\nruf: "+get("ruf");break}
+case"jwt-reader":{const p=t.split(".");if(p.length<2)throw Error("Geen JWT-formaat.");const dec=x=>JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,"+").replace(/_/g,"/")))));o=JSON.stringify({header:dec(p[0]),payload:dec(p[1]),signaturePresent:!!p[2],warning:"Alleen gedecodeerd; handtekening niet geverifieerd."},null,2);break}
+case"password-audit":{const pool=(/[a-z]/.test(t)?26:0)+(/[A-Z]/.test(t)?26:0)+(/[0-9]/.test(t)?10:0)+(/[^a-zA-Z0-9]/.test(t)?33:0),bits=t.length*Math.log2(Math.max(pool,1));o="Lengte: "+t.length+"\nTekenpool: "+pool+"\nRuwe entropieschatting: "+bits.toFixed(1)+" bits\n"+(bits<40?"Zwak":bits<70?"Matig":bits<100?"Sterk":"Zeer sterk")+"\nPlak geen huidig wachtwoord in een website die je niet beheert.";break}
+case"hash-text":case"file-hash":{let data,prefix="";if(id==="file-hash"){const inp=document.createElement("input");inp.type="file";const file=await new Promise(r=>{inp.onchange=()=>r(inp.files?.[0]||null);inp.click()});if(!file)throw Error("Geen bestand geselecteerd.");data=await file.arrayBuffer();prefix="Bestand: "+file.name+"\nGrootte: "+file.size+" bytes\n"}else data=new TextEncoder().encode(raw);const h=await crypto.subtle.digest("SHA-256",data);o=prefix+[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");break}
+case"evidence-manifest":o=JSON.stringify({createdAt:new Date().toISOString(),items:lines.map((x,i)=>({item:i+1,description:x,source:"aanvullen",sha256:"niet berekend"})),notice:"Vul bron- en verzamelgegevens aan; manifest bewijst authenticiteit niet."},null,2);break;
+case"timeline-builder":o=lines.map((x,i)=>({x,i,d:Date.parse((x.match(/\b\d{4}-\d{2}-\d{2}(?:[T ][0-9:.+-Z]+)?\b/)||[])[0]||"")||Infinity})).sort((a,b)=>a.d-b.d||a.i-b.i).map((x,i)=>(i+1)+". "+x.x).join("\n");break;
+case"source-register":o=lines.map((x,i)=>String(i+1).padStart(2,"0")+" | "+x+" | status: te verifiëren").join("\n");break;
+case"case-id":o="HI-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).toUpperCase();break;
+case"chain-custody":o="# Chain of Custody\n\n- Item: "+(lines[0]||"[item]")+"\n- Omschrijving: "+(lines[1]||"[omschrijving]")+"\n- Ontvangen door: [naam/rol]\n- Datum/tijd UTC: "+new Date().toISOString()+"\n- Bron/overdracht: [bron]\n- SHA-256: [hash]\n- Opslaglocatie: [locatie]\n- Overdrachtslog: [tijd — van — naar — reden]\n\nBewaar origineel ongewijzigd.";break;
+case"redactor":o=raw.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,"[EMAIL]").replace(/\b(?:\+?\d[\d .()-]{7,}\d)\b/g,"[PHONE]").replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,"[IP]");break;
+case"file-name-cleaner":o=lines.map(x=>x.trim().replace(/[\\/:*?"<>|\x00-\x1F]/g,"_").replace(/\s+/g,"_").replace(/_+/g,"_")).join("\n");break;
+case"confidence-matrix":{const a=t.split(/[;,\s]+/).map(Number),[s=0,i=0,p=0,c=0]=a,score=Math.max(0,Math.min(100,s*5+i*15+p*20-c*15));o="Indicatieve score: "+score+"/100\nBronnen: "+s+" | onafhankelijke bevestigingen: "+i+" | primaire bronnen: "+p+" | tegenstrijdigheden: "+c+"\nGeen objectieve waarheidsmeter.";break}
+case"coordinate-check":o=lines.map(x=>{const p=x.split(/[;,\s]+/).map(Number),ok=p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;return x+" -> "+(ok?p[0].toFixed(6)+", "+p[1].toFixed(6):"ongeldig")}).join("\n");break;
+case"distance-calc":{const p=t.split(/[;,\s]+/).map(Number);if(p.length!==4||p.some(x=>!Number.isFinite(x))||Math.abs(p[0])>90||Math.abs(p[2])>90||Math.abs(p[1])>180||Math.abs(p[3])>180)throw Error("Geef lat1, lon1, lat2, lon2 op.");const rad=x=>x*Math.PI/180,dl=rad(p[2]-p[0]),dn=rad(p[3]-p[1]),a=Math.sin(dl/2)**2+Math.cos(rad(p[0]))*Math.cos(rad(p[2]))*Math.sin(dn/2)**2;o=(12742*Math.asin(Math.sqrt(a))).toFixed(3)+" km hemelsbreed.";break}
+case"text-stats":{const w=t.match(/\b[\p{L}\p{N}_'-]+\b/gu)||[];o=JSON.stringify({characters:raw.length,withoutWhitespace:raw.replace(/\s/g,"").length,words:w.length,lines:raw?raw.split(/\r?\n/).length:0,uniqueWords:new Set(w.map(x=>x.toLowerCase())).size},null,2);break}
+case"keyword-frequency":{const w=t.toLowerCase().match(/\b[\p{L}\p{N}_'-]{3,}\b/gu)||[],m={};w.forEach(x=>m[x]=(m[x]||0)+1);o=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,40).map(x=>x[1]+"x "+x[0]).join("\n");break}
+case"duplicate-lines":{const m={};lines.forEach(x=>m[x]=(m[x]||0)+1);o=Object.entries(m).filter(x=>x[1]>1).map(x=>x[1]+"x "+x[0]).join("\n")||"Geen dubbele regels.";break}
+case"text-diff":{const p=raw.split(/\n---SPLIT---\n/);if(p.length!==2)throw Error("Scheid teksten met ---SPLIT--- op een aparte regel.");const a=p[0].split(/\r?\n/),b=p[1].split(/\r?\n/),n=Math.max(a.length,b.length);o=Array.from({length:n},(_,i)=>a[i]===b[i]?"":"Regel "+(i+1)+"\n- "+(a[i]??"[ontbreekt]")+"\n+ "+(b[i]??"[ontbreekt]")).filter(Boolean).join("\n")||"Geen verschillen.";break}
+case"json-validator":o=JSON.stringify(JSON.parse(raw),null,2);break;
+case"json-flattener":{const j=JSON.parse(raw),z={};const walk=(v,p)=>{if(v&&typeof v==="object")Object.entries(v).forEach(([k,x])=>walk(x,p?p+"."+k:k));else z[p]=v};walk(j,"");o=JSON.stringify(z,null,2);break}
+case"csv-json":{const a=lines.map(x=>x.split(","));if(a.length<2)throw Error("CSV vereist kopregel plus datarij.");o=JSON.stringify(a.slice(1).map(r=>Object.fromEntries(a[0].map((k,i)=>[k.trim(),(r[i]||"").trim()]))),null,2);break}
+case"log-parser":o=lines.map(x=>"tijd="+((x.match(/\b\d{4}-\d\d-\d\d[T ][0-9:.+-Z]+/)||[])[0]||"?")+" | ip="+((x.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/)||[])[0]||"?")+" | severity="+((x.match(/\b(error|warn|warning|critical|fatal|info|debug)\b/i)||[])[0]||"?")+" | "+x).join("\n");break;
+case"regex-tester":{const m=raw.match(/^\/(.*)\/([gimsuy]*)\n([\s\S]*)$/);if(!m)throw Error("Gebruik /patroon/flags op regel 1, daarna tekst.");const re=new RegExp(m[1],m[2].includes("g")?m[2]:m[2]+"g");o=[...m[3].matchAll(re)].map(x=>"match "+x[0]+" @ "+x.index).join("\n")||"Geen matches.";break}
+case"timestamp-converter":{const n=Number(t),d=/^\d{9,13}$/.test(t)?new Date(n<1e12?n*1000:n):new Date(t);if(isNaN(d.getTime()))throw Error("Geen datum/timestamp herkend.");o=JSON.stringify({iso:d.toISOString(),local:d.toString(),unixSeconds:Math.floor(d.getTime()/1000),unixMilliseconds:d.getTime()},null,2);break}
+case"base64-encode":o=btoa(String.fromCharCode(...new TextEncoder().encode(raw)));break;
+case"base64-decode":o=new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));break;
+case"url-encode":o=encodeURIComponent(raw);break;
+case"url-decode":o=decodeURIComponent(raw);break;
+case"html-cleaner":o=new DOMParser().parseFromString(raw,"text/html").body.textContent.trim();break;
+case"unicode-inspector":o=[...raw].map(c=>"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")+" | "+(c.trim()?"":"[whitespace]")+" | "+JSON.stringify(c)).join("\n");break;
+case"text-normalizer":o=raw.normalize("NFC").replace(/\r\n?/g,"\n").split("\n").map(x=>x.replace(/[ \t]+/g," ").trim()).join("\n").replace(/\n{3,}/g,"\n\n").trim();break;
+case"phone-normalizer":o=lines.map(x=>{const d=x.replace(/[^\d+]/g,"");return x+" -> "+(d.startsWith("+")?d:"+"+d.replace(/^0/,"31"))}).join("\n");break;
+case"password-generator":{const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*+-_",a=crypto.getRandomValues(new Uint32Array(32));o=[...a].map(x=>c[x%c.length]).join("");break}
+case"markdown-note":o="# Onderzoeksnotitie\n\n- **Datum UTC:** "+new Date().toISOString()+"\n- **Onderwerp:** "+(lines[0]||"[onderwerp]")+"\n- **Bron:** "+(lines[1]||"[bron]")+"\n- **Status:** Te verifiëren\n\n## Waarneming\n"+(lines.slice(2).join("\n")||"[feitelijke waarneming]")+"\n\n## Beperkingen\n- Feit en interpretatie gescheiden houden.\n- Originele bron en tijdstip bewaren.";break;
+default:throw Error("Tool niet beschikbaar.");
+}
+hiResult=String(o);hiOutput.textContent=hiResult;document.getElementById("hiToolStatus").textContent="COMPLETE";document.getElementById("hiToolOutputState").textContent="DONE";document.getElementById("hiToolCopy").disabled=!hiResult;
+}
+hiGrid.addEventListener("click",e=>{const b=e.target.closest("[data-hi-tool]");if(b)hiSelect(b.dataset.hiTool)});
+document.getElementById("hiToolSearch").addEventListener("input",hiRender);document.getElementById("hiToolCategory").addEventListener("change",hiRender);
+document.getElementById("hiToolRun").addEventListener("click",async()=>{try{document.getElementById("hiToolStatus").textContent="RUNNING";await hiExecute()}catch(e){hiOutput.textContent="Fout: "+e.message;document.getElementById("hiToolStatus").textContent="ERROR";document.getElementById("hiToolOutputState").textContent="ERROR"}});
+document.getElementById("hiToolClear").addEventListener("click",()=>{hiInput.value="";hiOutput.textContent="Resultaten verschijnen hier.";hiResult="";document.getElementById("hiToolCopy").disabled=true;document.getElementById("hiToolStatus").textContent="READY";document.getElementById("hiToolOutputState").textContent="WAITING"});
+document.getElementById("hiToolCopy").addEventListener("click",()=>{if(hiResult)navigator.clipboard.writeText(hiResult).then(()=>toast("Resultaat gekopieerd")).catch(()=>toast("Kopiëren niet beschikbaar"))});
+hiRender();
 
     window.addEventListener("online", checkBackendHealth);
     window.addEventListener("offline", checkBackendHealth);
