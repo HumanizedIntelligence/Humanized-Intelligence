@@ -3450,6 +3450,7 @@
       if (totalBytes > MAX_TOTAL_BYTES) { toast("Totale uploadlimiet (75 MB) overschreden"); return; }
 
       submitBtn.disabled = true;
+      const uploadedPaths = [];
       try {
         const validated = [];
         for (const f of files) {
@@ -3463,7 +3464,6 @@
         const id = "DM-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
         const now = new Date().toISOString();
         const attachments = [];
-        const uploadedPaths = [];
 
         for (const item of validated) {
           const { file: f, sha256 } = item;
