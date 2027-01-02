@@ -16,3 +16,10 @@ For permissions, contact the repository owner through the GitHub account or orga
 
 See [LICENSE](./LICENSE) for the full proprietary notice.
 
+## Platform architecture and operations
+
+See [ARCHITECTUUR.md](./ARCHITECTUUR.md) for the system map, Supabase tables and Edge Functions, access model, data flows, security controls and launch checklist.
+
+Public website: [Humanized Intelligence](https://humanizedintelligence.github.io/Humanized-Intelligence/).
+
+**Current status:** the platform is in preparation mode. Public intake and new account registration remain disabled until the controller's legal identity and privacy requirements are completed and checked.
