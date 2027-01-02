@@ -1023,6 +1023,7 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let authSession = null;
     let isAdmin = false;
+    let isOwner = false;
     let cachedDossiers = [];
     let myDossiers = [];
     let netActive = sessionStorage.getItem(SS_NET) === "1";
@@ -1079,6 +1080,9 @@
       if (!isAdmin || !authSession?.access_token) {
         throw new Error("Server-side admin-sessie niet actief.");
       }
+      if ((action === "delete" || action === "wipe_all") && !isOwner) {
+        throw new Error("Alleen de OWNER mag dossiers verwijderen.");
+      }
       const res = await fetch(ADMIN_DOSSIERS_URL, {
         method: "POST",
         headers: fnHeaders({
@@ -1095,17 +1099,22 @@
     }
 
     async function checkAdminRole(session) {
+      isOwner = false;
       if (!session?.user?.id) return false;
-      const metaRole = String(session.user.app_metadata?.role || "").toLowerCase();
-      if (metaRole === "admin" || metaRole === "superadmin") return true;
+
+      // profiles.role is the single client-side display source.
+      // The Edge Function must independently enforce the same role server-side.
       const { data, error } = await supabase
         .from("profiles")
         .select("role")
         .eq("id", session.user.id)
         .maybeSingle();
-      if (error) return false;
-      const role = String(data?.role || "").toLowerCase();
-      return role === "admin" || role === "superadmin";
+
+      if (error || !data) return false;
+
+      const role = String(data.role || "").toLowerCase();
+      isOwner = role === "owner";
+      return isOwner || role === "admin" || role === "superadmin";
     }
 
     const hudCanvas = document.getElementById("hudCanvas");
@@ -1249,7 +1258,7 @@
       const adminBox = document.getElementById("adminBox");
       const badge = document.getElementById("authUserBadge");
       if (isAdmin && authSession?.access_token) {
-        tag.textContent = "ADMIN";
+        tag.textContent = isOwner ? "OWNER" : "ADMIN";
         tag.classList.remove("locked");
         loginBox.style.display = "none";
         adminBox.style.display = "block";
@@ -1867,7 +1876,7 @@
               <div class="field" style="margin-bottom:0;">
                 <label>Acties</label>
                 <div class="btn-row" style="margin-top:0;">
-                  <button class="btn sm crit" type="button" data-delete-id="${esc(d.id)}">Verwijder</button>
+                  ${isOwner ? `<button class="btn sm crit" type="button" data-delete-id="${esc(d.id)}">Verwijder</button>` : `<span class="muted">Verwijderen: alleen OWNER</span>`}
                 </div>
               </div>
             </div>
@@ -1952,6 +1961,10 @@
 
       const delBtn = e.target.closest("[data-delete-id]");
       if (delBtn) {
+        if (!isOwner) {
+          toast("Alleen de OWNER mag dossiers verwijderen.");
+          return;
+        }
         const id = delBtn.dataset.deleteId;
         delBtn.disabled = true;
         try {
