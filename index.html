@@ -312,6 +312,17 @@
     .dossier.p1 { border-left-color: var(--alert); }
     .dossier.p2 { border-left-color: var(--amber); }
 
+    .article-card {
+      background: rgba(14, 18, 16, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-left: 3px solid var(--signal);
+      border-radius: 4px; padding: 16px; margin-bottom: 12px;
+    }
+    .article-meta {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      font-family: var(--mono); font-size: 0.68rem; color: var(--muted); margin-bottom: 6px;
+    }
+    .article-body { white-space: pre-wrap; margin-top: 8px; font-size: 0.9rem; color: var(--text); }
+
     .att-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .att-row {
       display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
@@ -361,11 +372,11 @@
     .nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
       height: calc(var(--tab-h) + var(--safe-b));
-      padding: 6px 6px calc(6px + var(--safe-b));
+      padding: 6px 4px calc(6px + var(--safe-b));
       background: rgba(7,9,8,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border-strong);
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
     }
-    .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase; cursor: pointer; }
+    .nav button { background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; cursor: pointer; }
     .nav button.active { background: var(--olive-dim); border-color: var(--border-strong); color: var(--signal); font-weight: 700; }
 
     .toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + var(--safe-b) + 14px); transform: translateX(-50%); background: #0e1411; border: 1px solid var(--signal); color: var(--signal); font-family: var(--mono); font-size: 0.74rem; padding: 8px 14px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; z-index: 140; }
@@ -379,13 +390,13 @@
     @media print {
       body { background: #fff !important; color: #000 !important; padding-bottom: 0 !important; }
       body::after, .bg-video-wrap, .bg-video-scrim, #hudCanvas, .hdr, .strip, .nav, .toast, .modal-backdrop, .btn-row, .tip-btn, .tip-bubble { display: none !important; }
-      .panel, .dossier, .audit-chain, .att-row {
+      .panel, .dossier, .article-card, .audit-chain, .att-row {
         background: #fff !important; color: #000 !important;
         border: 1px solid #999 !important; break-inside: avoid;
       }
       .muted, .sha-text, .audit-item { color: #333 !important; }
       .audit-item strong { color: #000 !important; }
-      #view-sitrep, #view-intake, #view-info, #view-mine { display: none !important; }
+      #view-sitrep, #view-intake, #view-info, #view-mine, #view-articles { display: none !important; }
       #view-admin, #adminBox { display: block !important; }
     }
   </style>
@@ -452,6 +463,7 @@
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Direct een melding doen</button>
           <button class="btn ok" data-go="mine">Mijn Meldingen</button>
+          <button class="btn" data-go="articles">Artikelberichten</button>
           <button class="btn" data-go="sitrep">Open SITREP Hub</button>
           <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
@@ -592,9 +604,32 @@
         <div class="btn-row" style="margin-top:14px;">
           <button class="btn pri" data-go="intake">Direct een melding doen</button>
           <button class="btn ok" data-go="mine">Mijn Meldingen</button>
+          <button class="btn" data-go="articles">Artikelberichten</button>
           <button class="btn" data-go="sitrep">Open SITREP Hub</button>
         </div>
       </div>
+      <div class="site-footer">powered by humanized intelligence</div>
+    </section>
+
+    <section id="view-articles" class="view">
+      <div class="panel">
+        <div class="panel-hdr"><span>ARTIKELEN // ANALYSES &amp; BRIEFINGS</span><span>BLOG-01</span></div>
+        <h1>ARTIKELBERICHTEN</h1>
+        <p class="muted" style="margin-top:4px;">Gepubliceerde rapportages, waarschuwingen en duiding van Humanized Intelligence.</p>
+        <div class="row-2" style="margin-top:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="artSearch">Zoeken</label>
+            <input class="input" id="artSearch" placeholder="Titel, tag, DM-ID, tekst..." />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="artRefreshBtn">Actie</label>
+            <div class="btn-row" style="margin-top:0;">
+              <button class="btn sm ok" type="button" id="artRefreshBtn">Ververs</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="articlesList"></div>
       <div class="site-footer">powered by humanized intelligence</div>
     </section>
 
@@ -605,6 +640,7 @@
         <div class="btn-row">
           <button class="btn pri" data-go="intake">Nieuwe Melding</button>
           <button class="btn ok" data-go="mine">Mijn Meldingen</button>
+          <button class="btn" data-go="articles">Artikelberichten</button>
           <button class="btn" data-go="info">Info, Uploadbeleid &amp; GDPR</button>
           <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
@@ -858,6 +894,36 @@
         </div>
 
         <div class="panel">
+          <div class="panel-hdr"><span>BLOG CMS // NIEUW OF BEWERK ARTIKEL</span><span id="artEditBadge">NIEUW</span></div>
+          <form id="articleForm">
+            <input type="hidden" id="artId" />
+            <div class="row-2">
+              <div class="field"><label for="artTitle">Titel</label><input class="input" id="artTitle" required placeholder="Bijv. Patroon in nep-winacties op TikTok" /></div>
+              <div class="field"><label for="artSlug">Slug (URL-naam)</label><input class="input" id="artSlug" placeholder="automatisch uit titel als leeg" /></div>
+            </div>
+            <div class="row-3">
+              <div class="field">
+                <label for="artStatus">Status</label>
+                <select id="artStatus">
+                  <option value="CONCEPT">CONCEPT</option>
+                  <option value="GEPUBLICEERD">GEPUBLICEERD</option>
+                </select>
+              </div>
+              <div class="field"><label for="artTags">Tags (komma-gescheiden)</label><input class="input" id="artTags" placeholder="osint, scam, tiktok" /></div>
+              <div class="field"><label for="artRelatedDossier">Gekoppeld Dossier (optioneel)</label><input class="input" id="artRelatedDossier" placeholder="DM-XXXXXXXX" /></div>
+            </div>
+            <div class="field"><label for="artSummary">Korte samenvatting</label><input class="input" id="artSummary" placeholder="1-2 zinnen voor het overzicht..." /></div>
+            <div class="field"><label for="artBody">Artikeltekst</label><textarea id="artBody" required style="min-height:150px;" placeholder="Volledige tekst van het artikel..."></textarea></div>
+            <div class="btn-row">
+              <button class="btn pri" type="submit">Artikel Opslaan</button>
+              <button class="btn" type="button" id="artResetBtn">Leegmaken</button>
+            </div>
+          </form>
+          <div class="sub-hdr">Alle artikelen (inclusief concepten)</div>
+          <div id="adminArticlesList"></div>
+        </div>
+
+        <div class="panel">
           <div class="panel-hdr">
             <span class="tip-wrap">
               <span>DOSSIERS // AUDIT &amp; INTEGRITEIT</span>
@@ -898,6 +964,7 @@
     <button data-tab="sitrep">SITREP</button>
     <button data-tab="intake">INTAKE</button>
     <button data-tab="mine">MIJN</button>
+    <button data-tab="articles">BLOG</button>
     <button data-tab="admin">ADMIN</button>
   </nav>
 
@@ -1026,6 +1093,8 @@
     let isOwner = false;
     let cachedDossiers = [];
     let myDossiers = [];
+    let publicArticles = [];
+    let adminArticles = [];
     let netActive = sessionStorage.getItem(SS_NET) === "1";
     let busy = false;
 
@@ -1058,6 +1127,12 @@
       clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove("show"), 2200);
     };
     const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    const slugify = (s = "") =>
+      s.toLowerCase().trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80) || "artikel-" + Date.now().toString(36);
 
     const fnHeaders = (extra = {}) => ({
       "Content-Type": "application/json",
@@ -1102,8 +1177,6 @@
       isOwner = false;
       if (!session?.user?.id) return false;
 
-      // profiles.role is the single client-side display source.
-      // The Edge Function must independently enforce the same role server-side.
       const { data, error } = await supabase
         .from("profiles")
         .select("role")
@@ -1289,10 +1362,14 @@
       document.querySelector(`.nav button[data-tab="${tab}"]`)?.classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
       ensureBgPlayback();
+      if (tab === "articles") loadPublicArticles().catch(() => {});
       if (tab === "mine" && authSession?.user?.id) loadMyDossiers().catch(() => {});
       if (tab === "admin") {
         updateLockoutUI();
-        if (isAdmin && authSession?.access_token) loadDossiers().catch(() => {});
+        if (isAdmin && authSession?.access_token) {
+          loadDossiers().catch(() => {});
+          loadAdminArticles().catch(() => {});
+        }
       }
     }
 
@@ -1308,6 +1385,155 @@
           toast("Kopiëren mislukt");
         }
       });
+    });
+
+    // Blog / Artikelberichten (publiek)
+    async function loadPublicArticles() {
+      const { data, error } = await supabase
+        .from("articles")
+        .select("id, slug, title, summary, body, tags, related_dossier_id, published_at, created_at")
+        .eq("status", "GEPUBLICEERD")
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false });
+      if (error) return;
+      publicArticles = Array.isArray(data) ? data : [];
+      renderPublicArticles();
+    }
+
+    function renderPublicArticles() {
+      const el = document.getElementById("articlesList");
+      if (!el) return;
+      const q = (document.getElementById("artSearch")?.value || "").trim().toLowerCase();
+      const list = publicArticles.filter(a => {
+        if (!q) return true;
+        return [a.title, a.summary, a.body, a.related_dossier_id, ...(a.tags || [])]
+          .join(" ").toLowerCase().includes(q);
+      });
+      if (!list.length) {
+        el.innerHTML = `<div class="panel"><p class="muted">Nog geen gepubliceerde artikelen.</p></div>`;
+        return;
+      }
+      el.innerHTML = list.map(a => `
+        <article class="article-card">
+          <div class="article-meta">
+            <span class="tag">${esc((a.published_at || a.created_at || "").slice(0, 10))}</span>
+            ${a.related_dossier_id ? `<span class="tag warn">${esc(a.related_dossier_id)}</span>` : ""}
+            ${(a.tags || []).map(t => `<span>#${esc(t)}</span>`).join(" ")}
+          </div>
+          <h2>${esc(a.title)}</h2>
+          ${a.summary ? `<p class="muted" style="margin-top:4px;">${esc(a.summary)}</p>` : ""}
+          <div class="article-body">${esc(a.body)}</div>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("artSearch")?.addEventListener("input", renderPublicArticles);
+    document.getElementById("artRefreshBtn")?.addEventListener("click", async () => {
+      await loadPublicArticles();
+      toast("Artikelen ververst");
+    });
+
+    // Blog / Artikelberichten (admin CMS)
+    async function loadAdminArticles() {
+      if (!isAdmin) return;
+      const { data, error } = await supabase
+        .from("articles")
+        .select("*")
+        .order("updated_at", { ascending: false });
+      if (error) { toast(error.message); return; }
+      adminArticles = Array.isArray(data) ? data : [];
+      renderAdminArticles();
+    }
+
+    function renderAdminArticles() {
+      const el = document.getElementById("adminArticlesList");
+      if (!el) return;
+      if (!adminArticles.length) {
+        el.innerHTML = `<p class="muted">Geen artikelen in database.</p>`;
+        return;
+      }
+      el.innerHTML = adminArticles.map(a => `
+        <div class="dossier">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div><strong>${esc(a.title)}</strong> · <span class="tag ${a.status === "GEPUBLICEERD" ? "" : "warn"}">${esc(a.status)}</span></div>
+            <span class="muted" style="font-family:var(--mono); font-size:0.7rem;">/${esc(a.slug)}</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn sm ok" type="button" data-art-edit="${esc(a.id)}">Bewerken</button>
+            ${isOwner ? `<button class="btn sm crit" type="button" data-art-del="${esc(a.id)}">Verwijder</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("articleForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin || !authSession?.user?.id) { toast("Geen admin-sessie"); return; }
+
+      const id = document.getElementById("artId").value.trim();
+      const title = document.getElementById("artTitle").value.trim();
+      const slug = slugify(document.getElementById("artSlug").value || title);
+      const status = document.getElementById("artStatus").value;
+      const tags = document.getElementById("artTags").value
+        .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const related_dossier_id = document.getElementById("artRelatedDossier").value.trim() || null;
+      const summary = document.getElementById("artSummary").value.trim();
+      const body = document.getElementById("artBody").value.trim();
+      const now = new Date().toISOString();
+
+      const payload = {
+        title, slug, status, tags, related_dossier_id, summary, body,
+        updated_at: now,
+        published_at: status === "GEPUBLICEERD" ? now : null
+      };
+
+      const q = id
+        ? supabase.from("articles").update(payload).eq("id", id)
+        : supabase.from("articles").insert({ ...payload, author_id: authSession.user.id, created_at: now });
+
+      const { error } = await q;
+      if (error) { toast(error.message); return; }
+
+      appendActionLog(id ? "ARTICLE_UPDATE" : "ARTICLE_CREATE", `${slug} (${status})`);
+      toast("Artikel opgeslagen");
+      document.getElementById("articleForm").reset();
+      document.getElementById("artId").value = "";
+      document.getElementById("artEditBadge").textContent = "NIEUW";
+      await Promise.all([loadAdminArticles(), loadPublicArticles()]);
+    });
+
+    document.getElementById("artResetBtn")?.addEventListener("click", () => {
+      document.getElementById("articleForm").reset();
+      document.getElementById("artId").value = "";
+      document.getElementById("artEditBadge").textContent = "NIEUW";
+    });
+
+    document.getElementById("adminArticlesList")?.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-art-edit]");
+      if (editBtn) {
+        const a = adminArticles.find(x => x.id === editBtn.dataset.artEdit);
+        if (!a) return;
+        document.getElementById("artId").value = a.id;
+        document.getElementById("artTitle").value = a.title || "";
+        document.getElementById("artSlug").value = a.slug || "";
+        document.getElementById("artStatus").value = a.status || "CONCEPT";
+        document.getElementById("artTags").value = (a.tags || []).join(", ");
+        document.getElementById("artRelatedDossier").value = a.related_dossier_id || "";
+        document.getElementById("artSummary").value = a.summary || "";
+        document.getElementById("artBody").value = a.body || "";
+        document.getElementById("artEditBadge").textContent = "BEWERKEN";
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-art-del]");
+      if (delBtn) {
+        if (!isOwner) { toast("Alleen OWNER mag verwijderen"); return; }
+        const { error } = await supabase.from("articles").delete().eq("id", delBtn.dataset.artDel);
+        if (error) { toast(error.message); return; }
+        appendActionLog("ARTICLE_DELETE", delBtn.dataset.artDel, "WARN");
+        toast("Artikel verwijderd");
+        await Promise.all([loadAdminArticles(), loadPublicArticles()]);
+      }
     });
 
     // Bezoekersaccount: inloggen, registreren & Google OAuth
@@ -1375,8 +1601,10 @@
       try { await supabase.auth.signOut(); } catch {}
       authSession = null;
       isAdmin = false;
+      isOwner = false;
       cachedDossiers = [];
       myDossiers = [];
+      adminArticles = [];
       syncAdminUI();
       toast("Uitgelogd");
     });
@@ -1499,7 +1727,7 @@
         syncAdminUI();
         appendActionLog("AUTH_LOGIN", `Server-side sessie: ${data.session.user?.email || email}`);
         toast("SERVER-SIDE AUTH ACTIEF");
-        await loadDossiers();
+        await Promise.all([loadDossiers(), loadAdminArticles()]);
       } catch (err) {
         document.getElementById("loginErr").textContent = err.message || "Authenticatie-fout";
       } finally {
@@ -1513,6 +1741,7 @@
       isAdmin = session?.access_token ? await checkAdminRole(session) : false;
       if (!isAdmin) {
         cachedDossiers = [];
+        adminArticles = [];
       }
       syncAdminUI();
 
@@ -1525,7 +1754,7 @@
         }
       }
       if (isAdmin && authSession?.access_token && event === "SIGNED_IN") {
-        await loadDossiers().catch(() => {});
+        await Promise.all([loadDossiers().catch(() => {}), loadAdminArticles().catch(() => {})]);
       }
     });
 
@@ -1533,8 +1762,10 @@
       try { await supabase.auth.signOut(); } catch {}
       authSession = null;
       isAdmin = false;
+      isOwner = false;
       cachedDossiers = [];
       myDossiers = [];
+      adminArticles = [];
       appendActionLog("AUTH_LOGOUT", "Server-side sessie beëindigd");
       syncAdminUI();
       toast("UITGELOGD");
@@ -1827,7 +2058,9 @@
       });
 
       document.getElementById("dossierCount").textContent = `${filtered.length} / ${cachedDossiers.length}`;
-      if (!filtered.length) { listEl.innerHTML = `<p class="muted">Geen dossiers gevonden.</p>`; return; }
+      if (!filtered.length) {listEl.innerHTML = `<p class="muted">Geen dossiers gevonden.</p>`;
+        return;
+      }
 
       listEl.innerHTML = filtered.map(d => {
         const atts = Array.isArray(d.attachments) ? d.attachments : [];
@@ -1903,8 +2136,8 @@
     document.getElementById("admFilter").addEventListener("change", renderDossiers);
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       try {
-        await loadDossiers();
-        appendActionLog("LIST_DOSSIERS", `${cachedDossiers.length} dossiers geladen`);
+        await Promise.all([loadDossiers(), loadAdminArticles()]);
+        appendActionLog("LIST_DOSSIERS", `${cachedDossiers.length} dossiers & ${adminArticles.length} artikelen geladen`);
         toast("Register ververst");
       } catch (err) {
         appendActionLog("LIST_ERR", err.message, "ERR");
@@ -2012,12 +2245,13 @@
     }, 1000);
 
     (async () => {
+      await loadPublicArticles().catch(() => {});
       const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
       authSession = data?.session || null;
       isAdmin = authSession?.access_token ? await checkAdminRole(authSession) : false;
       syncAdminUI();
       if (authSession?.user?.id) await loadMyDossiers().catch(() => {});
-      if (isAdmin) await loadDossiers().catch(() => {});
+      if (isAdmin) await Promise.all([loadDossiers().catch(() => {}), loadAdminArticles().catch(() => {})]);
     })();
 
     initHud3D();
