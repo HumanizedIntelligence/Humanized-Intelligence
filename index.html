@@ -903,6 +903,16 @@
     @media (max-width:760px) { .home-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } .bg-video-wrap,#hudCanvas { display:none; } }
     @media (max-width:420px) { .home-shortcuts { grid-template-columns:1fr 1fr; } .home-hero .btn-row .btn { flex:1 1 100%; } }
     @media (prefers-reduced-motion:reduce) { .home-hero::after { display:none; } }
+
+    .hi-tiktok-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:14px; }
+    .hi-tiktok-card { min-width:0; overflow:hidden; border:1px solid var(--border); border-radius:8px; background:rgba(3,12,22,.78); box-shadow:inset 0 1px 0 rgba(255,255,255,.035); }
+    .hi-tiktok-frame { position:relative; width:100%; aspect-ratio:9/16; overflow:hidden; background:#02070d; }
+    .hi-tiktok-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+    .hi-tiktok-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 10px; font:700 .62rem var(--mono); letter-spacing:.06em; color:var(--signal); }
+    .hi-tiktok-meta a { color:var(--muted); text-decoration:none; white-space:nowrap; }
+    .hi-tiktok-meta a:hover { color:var(--signal); }
+    @media (max-width:900px) { .hi-tiktok-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:420px) { .hi-tiktok-grid { gap:8px; } .hi-tiktok-meta { align-items:flex-start; flex-direction:column; font-size:.58rem; } }
   </style>
 </head>
 <body>
@@ -1185,6 +1195,29 @@
         </div>
       </div>
 
+      <div class="panel hi-tiktok-wall" style="margin-top:14px;">
+        <div class="panel-hdr"><span>MEDIA WALL // TIKTOK</span><span>4 POSTS · @MLVNBOFFICIAL</span></div>
+        <h2 style="margin-bottom:6px;">RECENTE UITINGEN</h2>
+        <p class="muted">Vier geselecteerde TikTok-posts, rechtstreeks geladen vanuit TikTok. Gebruik de bediening in elke tegel om af te spelen of door de fotopost te bladeren.</p>
+        <div class="hi-tiktok-grid">
+          <article class="hi-tiktok-card">
+            <div class="hi-tiktok-frame"><iframe src="https://www.tiktok.com/player/v1/7725359039831346465?music_info=1&amp;description=1" title="TikTok-video 1 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <div class="hi-tiktok-meta"><span>VIDEO // 01</span><a href="https://www.tiktok.com/@mlvnbofficial/video/7725359039831346465" target="_blank" rel="noopener noreferrer">Open op TikTok ↗</a></div>
+          </article>
+          <article class="hi-tiktok-card">
+            <div class="hi-tiktok-frame"><iframe src="https://www.tiktok.com/player/v1/7725549375472028950?music_info=1&amp;description=1" title="TikTok-video 2 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <div class="hi-tiktok-meta"><span>VIDEO // 02</span><a href="https://www.tiktok.com/@mlvnbofficial/video/7725549375472028950" target="_blank" rel="noopener noreferrer">Open op TikTok ↗</a></div>
+          </article>
+          <article class="hi-tiktok-card">
+            <div class="hi-tiktok-frame"><iframe src="https://www.tiktok.com/player/v1/7725532250837699873?music_info=1&amp;description=1" title="TikTok-video 3 van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <div class="hi-tiktok-meta"><span>VIDEO // 03</span><a href="https://www.tiktok.com/@mlvnbofficial/video/7725532250837699873" target="_blank" rel="noopener noreferrer">Open op TikTok ↗</a></div>
+          </article>
+          <article class="hi-tiktok-card">
+            <div class="hi-tiktok-frame"><iframe src="https://www.tiktok.com/player/v1/7725226406317165857?music_info=1&amp;description=1" title="TikTok-fotopost van @mlvnbofficial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+            <div class="hi-tiktok-meta"><span>PHOTO // 04</span><a href="https://www.tiktok.com/@mlvnbofficial/photo/7725226406317165857" target="_blank" rel="noopener noreferrer">Open fotopost ↗</a></div>
+          </article>
+        </div>
+      </div>
       <div class="panel" style="margin-top:14px;">
         <div class="panel-hdr"><span>LIVE PROFILE // TIKTOK</span><span>CREATOR-01</span></div>
         <h2 style="margin-bottom:6px;">VIDEO'S VAN @MLVNBOFFICIAL</h2>
