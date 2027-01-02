@@ -2359,59 +2359,112 @@
     caseFilter?.addEventListener("change", filterCaseFiles);
 
 
-    // HI Global Search: indexes rendered website content without exposing hidden server data.
+    // HI Global Search: live Supabase queries + permission-scoped dossier search.
     const globalSearchInput = document.getElementById("globalSearchInput");
     const globalSearchScope = document.getElementById("globalSearchScope");
     const globalSearchResults = document.getElementById("globalSearchResults");
     const globalSearchCount = document.getElementById("globalSearchCount");
     const globalSearchClear = document.getElementById("globalSearchClear");
-    function runGlobalSearch() {
-      if (!globalSearchInput || !globalSearchResults) return;
-      const q = globalSearchInput.value.trim().toLocaleLowerCase("nl");
-      const scope = globalSearchScope?.value || "all";
-      globalSearchResults.replaceChildren();
-      if (q.length < 2) { globalSearchCount.textContent = "Typ minimaal 2 tekens om te zoeken."; return; }
-      const areas = [
-        {key:"cases",tab:"cases",label:"OPENBARE ZAKEN",selector:"#caseGrid .case-card"},
-        {key:"articles",tab:"articles",label:"ARTIKELEN",selector:"#view-articles article, #view-articles .article-card"},
-        {key:"tools",tab:"appstore",label:"TOOLS",selector:"#view-appstore article, #view-appstore .tool-card, #view-appstore [data-tool]"},
-        {key:"dossiers",tab:"mine",label:"DOSSIERS",selector:"#view-mine article, #view-mine .dossier-card"}
-      ];
-      let matches = [];
-      for (const area of areas) {
-        if (scope !== "all" && scope !== area.key) continue;
-        const nodes = [...document.querySelectorAll(area.selector)];
-        for (const node of nodes) {
-          const text = (node.innerText || node.textContent || "").replace(/\s+/g," ").trim();
-          if (text.toLocaleLowerCase("nl").includes(q)) matches.push({area,node,text,tab:area.tab});
-        }
-      }
-      if (!matches.length) {
-        for (const view of document.querySelectorAll(".view")) {
-          const tab = view.id.replace("view-","");
-          if (scope !== "all" && !((scope==="articles"&&tab==="articles")||(scope==="dossiers"&&["mine","admin"].includes(tab)))) continue;
-          const text=(view.innerText||"").replace(/\s+/g," ").trim();
-          if(text.toLocaleLowerCase("nl").includes(q)) matches.push({area:{label:tab.toUpperCase()},node:view,text,tab});
-        }
-      }
-      globalSearchCount.textContent = matches.length+" resultaat/resultaten gevonden in geladen website-inhoud.";
-      for (const m of matches.slice(0,60)) {
-        const card=document.createElement("div"); card.className="global-result";
-        const meta=document.createElement("div"); meta.className="global-result-meta";
-        const tag=document.createElement("span"); tag.textContent=m.area.label;
-        const go=document.createElement("button"); go.className="btn sm"; go.type="button"; go.textContent="OPEN RESULTAAT";
-        go.addEventListener("click",()=>{goTab(m.tab); if(m.node && m.node!==document.getElementById("view-"+m.tab)){m.node.scrollIntoView({behavior:"smooth",block:"center"});m.node.classList.add("search-hit");setTimeout(()=>m.node.classList.remove("search-hit"),1800);}});
-        meta.append(tag,go);
-        const heading=document.createElement("h3"); heading.textContent=(m.node.querySelector("h1,h2,h3,strong")?.textContent||m.text.slice(0,90));
-        const snippet=document.createElement("p"); const pos=m.text.toLocaleLowerCase("nl").indexOf(q); snippet.textContent=m.text.slice(Math.max(0,pos-100),Math.min(m.text.length,pos+260));
-        card.append(meta,heading,snippet); globalSearchResults.append(card);
-      }
-      if(matches.length>60){const note=document.createElement("p");note.className="muted";note.textContent="Eerste 60 resultaten getoond. Verfijn je zoekopdracht.";globalSearchResults.append(note);}
+    let globalSearchTimer = null;
+    let globalSearchRunId = 0;
+    function globalText(value) { return String(value ?? "").replace(/\\s+/g," ").trim(); }
+    function addGlobalResult(list, label, title, detail, tab, node=null) {
+      list.push({label,title:globalText(title)||label,detail:globalText(detail),tab,node});
     }
-    globalSearchInput?.addEventListener("input",runGlobalSearch);
-    globalSearchScope?.addEventListener("change",runGlobalSearch);
-    globalSearchClear?.addEventListener("click",()=>{globalSearchInput.value="";runGlobalSearch();globalSearchInput.focus();});
-
+    function paintGlobalResults(matches, q, runId) {
+      if(runId!==globalSearchRunId) return;
+      globalSearchResults.replaceChildren();
+      globalSearchCount.textContent = matches.length+" resultaat/resultaten gevonden; servergegevens zijn live opgevraagd binnen je toegangsrechten.";
+      for(const m of matches.slice(0,80)){
+        const card=document.createElement("div");card.className="global-result";
+        const meta=document.createElement("div");meta.className="global-result-meta";
+        const tag=document.createElement("span");tag.textContent=m.label;
+        const go=document.createElement("button");go.className="btn sm";go.type="button";go.textContent="OPEN RESULTAAT";
+        go.addEventListener("click",()=>{
+          goTab(m.tab);
+          if(m.node){m.node.scrollIntoView({behavior:"smooth",block:"center"});m.node.classList.add("search-hit");setTimeout(()=>m.node.classList.remove("search-hit"),1800);}
+        });
+        meta.append(tag,go);
+        const heading=document.createElement("h3");heading.textContent=m.title;
+        const snippet=document.createElement("p");snippet.textContent=m.detail.slice(0,420);
+        card.append(meta,heading,snippet);globalSearchResults.append(card);
+      }
+      if(matches.length>80){const note=document.createElement("p");note.className="muted";note.textContent="Eerste 80 resultaten getoond. Verfijn je zoekopdracht.";globalSearchResults.append(note);}
+    }
+    async function runGlobalSearch() {
+      if(!globalSearchInput||!globalSearchResults)return;
+      const runId=++globalSearchRunId;
+      const raw=globalSearchInput.value.trim();
+      const q=raw.toLocaleLowerCase("nl");
+      const scope=globalSearchScope?.value||"all";
+      globalSearchResults.replaceChildren();
+      if(q.length<2){globalSearchCount.textContent="Typ minimaal 2 tekens om te zoeken.";return;}
+      globalSearchCount.textContent="Zoeken in website en toegankelijke Supabase-gegevens…";
+      const matches=[];
+      const include=key=>scope==="all"||scope===key;
+      // Public case archive and installed tools are indexed from their actual page content.
+      if(include("cases")) for(const node of document.querySelectorAll("#caseGrid .case-card")){
+        const t=globalText(node.innerText||node.textContent);
+        if(t.toLocaleLowerCase("nl").includes(q))addGlobalResult(matches,"OPENBARE ZAAK",node.querySelector("h2")?.textContent||t,t,"cases",node);
+      }
+      if(include("tools")) for(const node of document.querySelectorAll("#view-appstore article,#view-appstore .tool-card,#view-appstore [data-tool]")){
+        const t=globalText(node.innerText||node.textContent);
+        if(t.toLocaleLowerCase("nl").includes(q))addGlobalResult(matches,"HI TOOL",node.querySelector("h2,h3,strong")?.textContent||t,t,"appstore",node);
+      }
+      // Sanitize PostgREST filter syntax. Search remains read-only and RLS-scoped.
+      const term=raw.replace(/[^\\p{L}\\p{N}@._ -]/gu," ").replace(/\\s+/g," ").trim().slice(0,80);
+      if(term.length>=2 && include("articles")){
+        try{
+          let query=supabase.from("articles").select("id,slug,title,summary,body,tags,related_dossier_id,published_at,created_at").or(
+            ["title","summary","body","slug","related_dossier_id"].map(f=>f+".ilike.%"+term+"%").join(",")
+          ).order("published_at",{ascending:false,nullsFirst:false}).limit(30);
+          if(!isAdmin)query=query.eq("status","GEPUBLICEERD");
+          const {data,error}=await query;
+          if(error)throw error;
+          for(const a of (data||[])){
+            const node=[...document.querySelectorAll("#articlesList .article-card")].find(n=>n.textContent.includes(a.title));
+            addGlobalResult(matches,"ARTIKEL",a.title,[a.summary,a.body,a.slug,(a.tags||[]).join(" "),a.related_dossier_id].filter(Boolean).join(" · "),"articles",node||null);
+          }
+        }catch(err){if(runId===globalSearchRunId)globalSearchCount.textContent="Artikelen konden niet volledig worden doorzocht: "+(err.message||"API-fout");}
+      }
+      if(term.length>=2 && include("dossiers")){
+        try{
+          let rows=[];
+          if(isAdmin && authSession?.access_token){
+            if(!Array.isArray(cachedDossiers)||!cachedDossiers.length)await loadDossiers();
+            rows=(cachedDossiers||[]).filter(d=>[
+              d.id,d.handle,d.platform,d.category,d.prio,d.status,d.notes,d.admin_notes,
+              ...(Array.isArray(d.attachments)?d.attachments.flatMap(a=>[a.name,a.sha256]):[])
+            ].filter(Boolean).join(" ").toLocaleLowerCase("nl").includes(q)).slice(0,50);
+          }else if(authSession?.user?.id){
+            const fields=["id","handle","platform","category","prio","status","notes","url","evidence_ref"];
+            const filter=fields.map(f=>f+".ilike.%"+term+"%").join(",");
+            const {data,error}=await supabase.from("dossiers")
+              .select("id,created_at,handle,platform,category,prio,url,evidence_ref,notes,status,attachments")
+              .eq("user_id",authSession.user.id).or(filter)
+              .order("created_at",{ascending:false}).limit(50);
+            if(error)throw error;
+            rows=data||[];
+          }
+          for(const d of rows){
+            const detail=[d.id,d.handle,d.platform,d.category,d.prio,d.status,d.notes,d.admin_notes,d.url,
+              ...(Array.isArray(d.attachments)?d.attachments.flatMap(a=>[a.name,a.sha256]):[])].filter(Boolean).join(" · ");
+            const node=[...document.querySelectorAll("#view-mine .dossier,#view-admin .dossier")].find(n=>n.textContent.includes(d.id));
+            addGlobalResult("DOSSIER",d.id,detail,"mine",node||null);
+          }
+        }catch(err){if(runId===globalSearchRunId)globalSearchCount.textContent="Dossiers konden niet worden doorzocht: "+(err.message||"API-fout");}
+      }
+      // Search already-loaded public articles/tools as a fallback for text rendered in widgets.
+      if(include("articles")) for(const node of document.querySelectorAll("#view-articles article,#view-articles .article-card")){
+        const t=globalText(node.innerText||node.textContent);
+        if(t.toLocaleLowerCase("nl").includes(q)&&!matches.some(m=>m.node===node))addGlobalResult(matches,"ARTIKEL",node.querySelector("h2,h3")?.textContent||t,t,"articles",node);
+      }
+      if(runId===globalSearchRunId)paintGlobalResults(matches,q,runId);
+    }
+    function scheduleGlobalSearch(){clearTimeout(globalSearchTimer);globalSearchTimer=setTimeout(()=>runGlobalSearch().catch(err=>{globalSearchCount.textContent="Zoeken mislukt: "+(err.message||"onbekende fout");}),300);}
+    globalSearchInput?.addEventListener("input",scheduleGlobalSearch);
+    globalSearchScope?.addEventListener("change",scheduleGlobalSearch);
+    globalSearchClear?.addEventListener("click",()=>{globalSearchInput.value="";globalSearchResults.replaceChildren();globalSearchCount.textContent="Typ minimaal 2 tekens om te zoeken.";globalSearchInput.focus();});
     document.querySelectorAll(".nav button[data-tab]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => goTab(b.dataset.go)));
 
