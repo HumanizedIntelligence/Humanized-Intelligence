@@ -2450,7 +2450,8 @@
         .eq("id", 1)
         .maybeSingle();
       if (error) throw new Error(error.message);
-      siteConfig = data || null;
+      if (!data) throw new Error("De publieke siteconfiguratie ontbreekt.");
+      siteConfig = data;
       siteConfigLoaded = true;
       netActive = Boolean(siteConfig?.net_active);
       syncStatusBanner();
@@ -2606,6 +2607,11 @@
         setKpis(null);
       }
       syncUserUI();
+      const constructionBtn = document.getElementById("toggleConstructionBtn");
+      if (constructionBtn) {
+        constructionBtn.style.display = isOwner ? "inline-flex" : "none";
+        constructionBtn.textContent = !siteConfigLoaded ? "Modus laden…" : (siteConfig?.under_construction ? "Voorbereidingsmodus: AAN" : "Voorbereidingsmodus: UIT");
+      }
       syncStatusBanner();
     }
 
@@ -3981,6 +3987,7 @@ hiRender();
     }, 1000);
     setInterval(() => {
       checkBackendHealth();
+      if (!document.hidden) loadSiteConfig().catch(() => {});
       if (isAdmin && authSession?.access_token && !document.hidden) {
         loadDossiers().catch(err => {
           const state = document.getElementById("kpiDataState");
