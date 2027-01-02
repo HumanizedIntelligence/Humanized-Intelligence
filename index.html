@@ -830,6 +830,17 @@
       #view-info > .panel:first-child::after { box-shadow: none; }
     }
 
+  
+    /* Live dossier meters: values are populated only from the authenticated admin API. */
+    .ops-kpi-grid { margin: 0 0 14px; }
+    .ops-kpi-grid .stat { min-width: 0; }
+    .ops-meter-list { display: grid; gap: 12px; padding: 13px; border: 1px solid var(--border); background: rgba(3, 10, 19, .48); border-radius: 4px; }
+    .ops-meter-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font: 700 .68rem var(--mono); letter-spacing: .07em; color: var(--muted); }
+    .ops-meter-head strong { color: var(--signal); font-variant-numeric: tabular-nums; }
+    .ops-meter-track { height: 9px; overflow: hidden; border: 1px solid var(--border-strong); background: rgba(4, 12, 20, .9); border-radius: 2px; }
+    .ops-meter-track span { display: block; width: 0%; height: 100%; background: linear-gradient(90deg, #167f9d, var(--signal)); box-shadow: 0 0 12px rgba(93,229,242,.3); transition: width .45s ease; }
+    @media (max-width: 560px) { .ops-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ops-kpi-grid .stat { padding: 10px; } .ops-kpi-grid .stat .num { font-size: 1.15rem; } }
+
   </style>
 </head>
 <body>
@@ -878,7 +889,7 @@
   <div class="strip">
     <div>AUTH: <strong>HUMANIZED INTELLIGENCE</strong></div>
     <div>NET:/ <strong>@mlvnbofficial</strong></div>
-    <div>STATUS: <strong id="netState">STANDBY</strong></div>
+    <div>OPS-FLAG: <strong id="netState">STANDBY</strong></div>
   </div>
 
   <main class="wrap">
@@ -1309,13 +1320,31 @@
         <div class="panel">
           <div class="panel-hdr"><span>ADMIN // LIVE REGISTER</span><span id="authUserBadge">LVL-ADMIN</span></div>
           <div class="btn-row" style="margin-top:0;">
-            <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel Netstatus</button>
+            <button class="btn sm ok" id="toggleNetBtn" type="button">Wissel operatorstatus</button>
             <button class="btn sm ok" id="refreshBtn" type="button">Ververs</button>
             <button class="btn sm" id="printBtn" type="button">Print / PDF</button>
             <button class="btn sm" id="exportLogBtn" type="button">Exporteer Log (JSON)</button>
             <button class="btn sm" id="logoutBtn" type="button">Uitloggen</button>
           </div>
         </div>
+
+        <section class="panel" id="opsDashboard" aria-labelledby="opsDashboardTitle">
+          <div class="panel-hdr"><span id="opsDashboardTitle">LIVE DOSSIER-METERS // ADMIN DATA</span><span id="kpiUpdated">WACHT OP DATA</span></div>
+          <p class="muted" style="margin:-3px 0 12px;">Rechtstreeks berekend uit het beveiligde dossierregister. Geen gesimuleerde waarden.</p>
+          <div class="grid-4 ops-kpi-grid">
+            <div class="stat"><div class="num" id="kpiTotal">—</div><div class="lbl">Totaal dossiers</div></div>
+            <div class="stat"><div class="num" id="kpiP1">—</div><div class="lbl">P1 kritisch</div></div>
+            <div class="stat"><div class="num" id="kpiActive">—</div><div class="lbl">Open / actief</div></div>
+            <div class="stat"><div class="num" id="kpiClosed">—</div><div class="lbl">Afgesloten</div></div>
+          </div>
+          <div class="ops-meter-list">
+            <div class="ops-meter"><div class="ops-meter-head"><span>PRIORITEIT P1</span><strong id="kpiP1Pct">—</strong></div><div class="ops-meter-track"><span id="kpiP1Bar"></span></div></div>
+            <div class="ops-meter"><div class="ops-meter-head"><span>ACTIEVE DOSSIERS</span><strong id="kpiActivePct">—</strong></div><div class="ops-meter-track"><span id="kpiActiveBar"></span></div></div>
+            <div class="ops-meter"><div class="ops-meter-head"><span>AFGEROND</span><strong id="kpiClosedPct">—</strong></div><div class="ops-meter-track"><span id="kpiClosedBar"></span></div></div>
+          </div>
+          <p class="muted" id="kpiDataState" role="status" aria-live="polite" style="margin-top:10px;">Nog geen gegevens geladen.</p>
+          <p class="muted" style="margin-top:5px;">OPS-FLAG is een handmatige statusmarkering, geen meting van internet- of serverbeschikbaarheid.</p>
+        </section>
 
         <div class="panel">
           <div class="panel-hdr"><span>BLOG CMS // NIEUW OF BEWERK ARTIKEL</span><span id="artEditBadge">NIEUW</span></div>
@@ -1693,17 +1722,48 @@
     }
 
     function setKpis(list = null) {
-      if (!isAdmin || !Array.isArray(list)) {
-        document.getElementById("kpiTotal").textContent = "LOCK";
-        document.getElementById("kpiP1").textContent = "LOCK";
-        document.getElementById("kpiActive").textContent = "LOCK";
-        document.getElementById("kpiClosed").textContent = "LOCK";
+      const totalEl = document.getElementById("kpiTotal");
+      if (!Array.isArray(list)) {
+        ["kpiTotal", "kpiP1", "kpiActive", "kpiClosed", "kpiP1Pct", "kpiActivePct", "kpiClosedPct"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = isAdmin ? "—" : "LOCK";
+        });
+        ["kpiP1Bar", "kpiActiveBar", "kpiClosedBar"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.width = "0%";
+        });
+        const state = document.getElementById("kpiDataState");
+        if (state) state.textContent = isAdmin ? "Wacht op dossiergegevens…" : "Meters zijn alleen zichtbaar na beheerdersauthenticatie.";
         return;
       }
-      document.getElementById("kpiTotal").textContent = String(list.length);
-      document.getElementById("kpiP1").textContent = String(list.filter(d => d.prio === "P1").length);
-      document.getElementById("kpiActive").textContent = String(list.filter(d => d.status !== "GESLOTEN").length);
-      document.getElementById("kpiClosed").textContent = String(list.filter(d => d.status === "GESLOTEN").length);
+      const total = list.length;
+      const p1 = list.filter(d => d.prio === "P1").length;
+      const active = list.filter(d => d.status !== "GESLOTEN").length;
+      const closed = list.filter(d => d.status === "GESLOTEN").length;
+      const pct = n => total ? Math.round((n / total) * 100) : 0;
+      const values = { kpiTotal: total, kpiP1: p1, kpiActive: active, kpiClosed: closed };
+      Object.entries(values).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(value);
+      });
+      [["P1", p1], ["Active", active], ["Closed", closed]].forEach(([key, value]) => {
+        const percentage = pct(value);
+        const label = document.getElementById("kpi" + key + "Pct");
+        const bar = document.getElementById("kpi" + key + "Bar");
+        if (label) label.textContent = percentage + "%";
+        if (bar) {
+          bar.style.width = percentage + "%";
+          bar.setAttribute("role", "progressbar");
+          bar.setAttribute("aria-valuemin", "0");
+          bar.setAttribute("aria-valuemax", "100");
+          bar.setAttribute("aria-valuenow", String(percentage));
+          bar.setAttribute("aria-label", key + " aandeel dossiers");
+        }
+      });
+      const updated = document.getElementById("kpiUpdated");
+      if (updated) updated.textContent = "BIJGEWERKT " + new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const state = document.getElementById("kpiDataState");
+      if (state) state.textContent = total ? "Databron: beveiligd dossierregister · " + total + " dossiers verwerkt." : "Databron bereikbaar · nog geen dossiers geregistreerd.";
     }
 
     function getLockUntil() { return Number(sessionStorage.getItem(SS_LOCK_UNTIL) || "0"); }
