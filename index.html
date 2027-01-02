@@ -3460,9 +3460,10 @@
         }
 
         const userId = authSession?.user?.id || null;
-        const id = "DM-" + Math.random().toString(36).slice(2, 10).toUpperCase();
+        const id = "DM-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
         const now = new Date().toISOString();
         const attachments = [];
+        const uploadedPaths = [];
 
         for (const item of validated) {
           const { file: f, sha256 } = item;
@@ -3475,6 +3476,7 @@
             contentType: f.type || "application/octet-stream"
           });
           if (upErr) throw new Error(`Upload mislukt (${f.name}): ${upErr.message}`);
+          uploadedPaths.push(path);
 
           const scan = await runMalwareScanHook(path, f, sha256);
           if (!scan.accepted) {
@@ -3533,6 +3535,8 @@
 
         const { error: insErr } = await supabase.from("dossiers").insert(dossier);
         if (insErr) throw new Error(insErr.message);
+        // The dossier row now owns these uploaded objects; do not roll them back. 
+        uploadedPaths.length = 0;
 
         const hashLines = attachments.map(a => `  - ${a.name} [${a.scan_status} / ${a.scan_engine || "n/a"}]: ${a.sha256}`).join("\n");
         const receipt = document.getElementById("receiptBox");
@@ -3554,6 +3558,9 @@
         if (userId) await loadMyDossiers().catch(() => {});
         if (isAdmin && authSession?.access_token) await loadDossiers();
       } catch (err) {
+        if (uploadedPaths.length) {
+          await supabase.storage.from("evidence").remove(uploadedPaths).catch(() => {});
+        }
         toast(err.message || "Fout bij opslaan");
       } finally {
         submitBtn.disabled = false;
@@ -3611,7 +3618,8 @@
                 ${atts.map(a => `
                   <div class="att-row">
                     <strong>${esc(a.name || "bestand")}</strong>
-                    <span class="tag">${esc(a.scan_status || "LOCAL_ONLY")}</span>
+                    <span class="tag warn" title="SHA-256-controle is geen antiviruscontrole; handmatige controle vereist.">${esc(a.scan_status || "PENDING_AV")}</span>
+                    <span class="muted" style="font-size:.68rem;">${esc(a.scan_engine || "Antiviruscontrole niet uitgevoerd; handmatige controle vereist")}</span>
                     <span class="sha-text">SHA-256: ${esc(a.sha256 || "n/a")}</span>
                     ${a.path ? `
                       <span class="tip-wrap">
