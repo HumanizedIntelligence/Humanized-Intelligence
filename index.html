@@ -1092,7 +1092,7 @@
   <script>
     (function () {
       var accepted = false;
-      try { accepted = localStorage.getItem("hi_access_consent_v1") === "accepted"; } catch (e) {}
+      try { accepted = localStorage.getItem("hi_access_consent_v2") === "accepted"; } catch (e) {}
       if (!accepted) document.documentElement.classList.add("hi-consent-required");
     })();
   </script>
@@ -1121,7 +1121,7 @@
         <button id="hiConsentDecline" type="button">Niet akkoord</button>
       </div>
       <p id="hiConsentDeclined" role="status">Zonder akkoord wordt geen toegang tot de website verleend. Je kunt dit venster sluiten of later terugkomen.</p>
-      <p class="hi-consent-note">Bij akkoord registreert Humanized Intelligence je IP-adres zoals waargenomen door de server, het tijdstip (UTC), browserinformatie en de versie van deze verklaring. Deze gegevens worden maximaal 24 maanden bewaard en daarna verwijderd. De registratie dient uitsluitend als bewijs van de akkoordhandeling en is niet openbaar. Deze klik is een elektronische akkoordhandeling, geen gekwalificeerde elektronische handtekening en verifieert niet je wettelijke identiteit. Raadpleeg de privacyverklaring voor meer informatie over je rechten en de verwerking.</p>
+      <p class="hi-consent-note">Bij akkoord registreert Humanized Intelligence je IP-adres zoals waargenomen door de server, het tijdstip (UTC), browserinformatie en de versie van deze verklaring. Deze gegevens worden maximaal 24 maanden bewaard en daarna verwijderd. De registratie dient als bewijs van de akkoordhandeling en is niet openbaar. Deze klik is een elektronische akkoordhandeling, geen gekwalificeerde elektronische handtekening en verifieert niet je wettelijke identiteit. Lees de <a href="https://humanizedintelligence.github.io/Humanized-Intelligence/privacy/" target="_blank" rel="noopener noreferrer">privacyverklaring</a> voor meer informatie.</p>
     </div>
   </section>
 
@@ -3920,7 +3920,7 @@ hiRender();
       var decline = document.getElementById("hiConsentDecline");
       var declined = document.getElementById("hiConsentDeclined");
       var accepted = false;
-      try { accepted = localStorage.getItem("hi_access_consent_v1") === "accepted"; } catch (e) {}
+      try { accepted = localStorage.getItem("hi_access_consent_v2") === "accepted"; } catch (e) {}
       if (accepted) {
         document.documentElement.classList.remove("hi-consent-required");
         gate.remove();
@@ -3941,7 +3941,7 @@ hiRender();
           });
           var result = await response.json();
           if (!response.ok || !result.ok) throw new Error(result.error || "De registratie is niet gelukt.");
-          try { localStorage.setItem("hi_access_consent_v1", "accepted"); } catch (e) {}
+          try { localStorage.setItem("hi_access_consent_v2", "accepted"); } catch (e) {}
           document.documentElement.classList.remove("hi-consent-required");
           gate.remove();
           alert("Akkoord geregistreerd.\nRegistratienummer: " + result.receipt +
