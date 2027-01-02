@@ -1001,9 +1001,130 @@
     @media(max-width:680px){.global-search-row,.case-intel-grid{grid-template-columns:1fr}}
 
 .search-hit{outline:2px solid var(--signal,#48c6e5);outline-offset:3px;transition:outline .2s}
-</style>
+
+  /* Verplichte voorafgaande akkoordverklaring */
+  body.hi-consent-pending > :not(#hiConsentGate) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  #hiConsentGate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000000;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: radial-gradient(circle at 50% 0%, rgba(35,55,40,.35), rgba(4,7,5,.98) 68%), #050706;
+    color: #e3eae4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body.hi-consent-pending #hiConsentGate { display: flex; }
+  #hiConsentGate .hi-consent-card {
+    width: min(100%, 700px);
+    max-height: calc(100dvh - 44px);
+    overflow-y: auto;
+    padding: clamp(20px, 4vw, 36px);
+    border: 1px solid rgba(110,148,114,.48);
+    border-left: 3px solid #6f8f72;
+    border-radius: 6px;
+    background: rgba(12,17,14,.98);
+    box-shadow: 0 24px 80px rgba(0,0,0,.65);
+  }
+  #hiConsentGate .hi-consent-kicker {
+    color: #4ade80;
+    font: 700 .7rem/1.5 Consolas, monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  #hiConsentGate h1 {
+    margin: 10px 0 12px;
+    color: #e3eae4;
+    font: 800 clamp(1.25rem,4vw,1.8rem)/1.25 Consolas, monospace;
+    letter-spacing: .02em;
+  }
+  #hiConsentGate p, #hiConsentGate li {
+    color: #b7c4ba;
+    font-size: .94rem;
+    line-height: 1.65;
+  }
+  #hiConsentGate ul { margin: 12px 0 18px 20px; }
+  #hiConsentGate a { color: #86c98e; text-decoration: underline; text-underline-offset: 3px; }
+  #hiConsentGate .hi-consent-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin: 20px 0 14px;
+    padding: 14px;
+    border: 1px solid rgba(154,174,158,.24);
+    border-radius: 4px;
+    background: rgba(20,26,23,.72);
+    color: #e3eae4;
+    font-size: .9rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  #hiConsentGate input[type="checkbox"] { margin-top: 4px; accent-color: #4ade80; flex: 0 0 auto; width: 18px; height: 18px; }
+  #hiConsentGate .hi-consent-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  #hiConsentGate button {
+    min-height: 44px; padding: 11px 16px; border: 1px solid rgba(110,148,114,.55);
+    border-radius: 3px; background: #18231b; color: #e3eae4;
+    font: 700 .76rem Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+  }
+  #hiConsentGate button.primary { background: #6f8f72; color: #071009; border-color: #6f8f72; }
+  #hiConsentGate button:disabled { opacity: .4; cursor: not-allowed; }
+  #hiConsentGate .hi-consent-note { margin-top: 16px; color: #829287; font-size: .77rem; }
+  #hiConsentGate #hiConsentDeclined { display: none; margin-top: 14px; color: #f0b4a9; }
+  @media (max-width: 520px) {
+    #hiConsentGate { padding: 12px; }
+    #hiConsentGate .hi-consent-card { max-height: calc(100dvh - 24px); padding: 20px 16px; }
+    #hiConsentGate .hi-consent-actions button { width: 100%; }
+  }
+
+  html.hi-consent-required body > :not(#hiConsentGate) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  </style>
+
+  <script>
+    (function () {
+      var accepted = false;
+      try { accepted = localStorage.getItem("hi_access_consent_v1") === "accepted"; } catch (e) {}
+      if (!accepted) document.documentElement.classList.add("hi-consent-required");
+    })();
+  </script>
+
 </head>
 <body>
+
+  <section id="hiConsentGate" role="dialog" aria-modal="true" aria-labelledby="hiConsentTitle" aria-describedby="hiConsentDescription">
+    <div class="hi-consent-card">
+      <div class="hi-consent-kicker">Humanized Intelligence · Toegang</div>
+      <h1 id="hiConsentTitle">Voorafgaande akkoordverklaring</h1>
+      <p id="hiConsentDescription">Voordat je Humanized Intelligence bezoekt, vragen wij je kennis te nemen van de voorwaarden voor het gebruik van deze website en de intellectuele eigendomsrechten op de oorspronkelijke onderdelen ervan.</p>
+      <ul>
+        <li>De oorspronkelijke teksten, onderzoeksstructuren, vormgeving, software en andere beschermde projectmaterialen mogen niet zonder toestemming worden gekopieerd, aangepast, verspreid of commercieel hergebruikt.</li>
+        <li>Toegang tot de website betekent niet dat je een licentie of eigendomsrecht op deze materialen verkrijgt.</li>
+        <li>Materialen van derden blijven onder hun eigen licenties en voorwaarden vallen. Wettelijke uitzonderingen en rechten die niet mogen worden uitgesloten, blijven onverlet.</li>
+        <li>Gebruik de website rechtmatig en respecteer privacy, vertrouwelijkheid en toepasselijke wetgeving.</li>
+      </ul>
+      <p>Lees de volledige <a href="https://humanizedintelligence.github.io/Humanized-Intelligence/intellectueel-eigendom/" target="_blank" rel="noopener noreferrer">intellectueel-eigendomsverklaring</a> voordat je akkoord gaat.</p>
+      <label class="hi-consent-check" for="hiConsentCheckbox">
+        <input id="hiConsentCheckbox" type="checkbox">
+        <span>Ik heb de bovenstaande verklaring en de volledige intellectueel-eigendomsverklaring gelezen of kunnen lezen. Ik begrijp de voorwaarden en stem ermee in deze bij mijn gebruik van de website te respecteren.</span>
+      </label>
+      <div class="hi-consent-actions">
+        <button id="hiConsentAccept" class="primary" type="button" disabled>Ik heb gelezen en ga akkoord</button>
+        <button id="hiConsentDecline" type="button">Niet akkoord</button>
+      </div>
+      <p id="hiConsentDeclined" role="status">Zonder akkoord wordt geen toegang tot de website verleend. Je kunt dit venster sluiten of later terugkomen.</p>
+      <p class="hi-consent-note">Je keuze wordt lokaal in deze browser onthouden. Deze klik is een elektronische akkoordhandeling en geen gekwalificeerde elektronische handtekening. Er wordt via dit scherm geen identiteit geverifieerd of centraal ondertekend bewijs opgeslagen.</p>
+    </div>
+  </section>
+
   <div class="bg-video-wrap" aria-hidden="true">
     <video id="bgVideo" loop muted playsinline preload="none" disablepictureinpicture poster="./favicon.png">
       <source data-src="./briefing.mp4" type="video/mp4" />
@@ -3789,6 +3910,37 @@ hiRender();
 <section aria-labelledby="research-expansion" style="max-width:1100px;margin:36px auto;padding:24px;border:1px solid rgba(110,148,114,.38);border-radius:16px;background:#101912"><h2 id="research-expansion">Uitgebreide kennisbank – veiligheid, cybercrime en online misbruik</h2><p>Verdiepende dossiers over cybercrime, grooming, loverboyproblematiek, stalking, sextortion, online fraude, digitale bewijsvoering, OSINT en vermissingen.</p><ul style="columns:2;gap:28px"><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/cold-cases/uitgebreid/">Cold cases en onopgeloste zaken – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/desinformatie-informatieanalyse/uitgebreid/">Desinformatie en informatieanalyse – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/digitaal-bewijs-incidentanalyse/uitgebreid/">Digitaal bewijs en incidentanalyse – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/digitale-veiligheid/uitgebreid/">Cybercrime en digitale veiligheid – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/identiteit-privacy-reputatie/uitgebreid/">Identiteit, privacy en reputatie – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/online-fraude/uitgebreid/">Online fraude en financieel misbruik – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/online-gedrag-veiligheid/uitgebreid/">Online gedrag, grooming en relationele veiligheid – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/osint-onderzoek/uitgebreid/">OSINT en open-bronnenonderzoek – alle onderwerpen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/vermissingen/uitgebreid/">Vermiste personen en publieke signalen – alle onderwerpen</a></li></ul></section>
 
 <section aria-labelledby="specialist-dossiers" class="panel" style="max-width:1100px;margin:36px auto;padding:24px;border:1px solid #29382e;border-radius:14px;background:#101912"><p class="brand">SPECIALIST DOSSIERS</p><h2 id="specialist-dossiers">Verdiepende kennisbanken: online misbruik, cybercrime en bescherming</h2><p>Gerichte dossiers over grooming, loverboyproblematiek, sextortion, stalking, afpersing, online fraude, cybercrime, mensenhandel en slachtofferondersteuning.</p><ul style="columns:2;gap:28px"><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/grooming/">Grooming en online kinderlokking – alle verdiepingen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/loverboys/">Loverboyproblematiek en uitbuiting – alle verdiepingen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/sextortion/">Sextortion en online beeldmisbruik – alle verdiepingen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/stalking/">Stalking en belaging – alle verdiepingen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/afpersing/">Afpersing, bedreiging en intimidatie – alle verdiepingen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/online-fraude-verdieping/">Online fraude en oplichting – alle verdiepingen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/cybercrime/">Cybercrime en digitale incidenten – alle verdiepingen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/mensenhandel/">Mensenhandel en arbeidsuitbuiting – alle verdiepingen</a></li><li style="margin:8px 0"><a href="https://humanizedintelligence.github.io/Humanized-Intelligence/thema-dossiers/slachtofferhulp/">Slachtofferondersteuning en digitale weerbaarheid – alle verdiepingen</a></li></ul></section>
+
+
+  <script>
+    (function () {
+      var gate = document.getElementById("hiConsentGate");
+      var checkbox = document.getElementById("hiConsentCheckbox");
+      var accept = document.getElementById("hiConsentAccept");
+      var decline = document.getElementById("hiConsentDecline");
+      var declined = document.getElementById("hiConsentDeclined");
+      var accepted = false;
+      try { accepted = localStorage.getItem("hi_access_consent_v1") === "accepted"; } catch (e) {}
+      if (accepted) {
+        document.documentElement.classList.remove("hi-consent-required");
+        gate.remove();
+        return;
+      }
+      checkbox.addEventListener("change", function () { accept.disabled = !checkbox.checked; });
+      accept.addEventListener("click", function () {
+        if (!checkbox.checked) return;
+        try { localStorage.setItem("hi_access_consent_v1", "accepted"); }
+        catch (e) {
+          declined.textContent = "Je browser kan de keuze niet opslaan. Schakel lokale opslag in om verder te gaan.";
+          declined.style.display = "block";
+          return;
+        }
+        document.documentElement.classList.remove("hi-consent-required");
+        gate.remove();
+      });
+      decline.addEventListener("click", function () { declined.style.display = "block"; });
+    })();
+  </script>
 
 </body>
 </html>
