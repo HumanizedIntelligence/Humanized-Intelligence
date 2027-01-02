@@ -434,7 +434,7 @@
     <button class="hdr-left" type="button" data-go="info" aria-label="Ga naar info">
       <span class="beacon" id="beaconDot"></span>
       <span class="brand-stack">
-        <span class="callsign">HUMANIZED INTELLIGENCE<span>DEPARTMENT</span> ONLINE PROTECTION UNIT</span>
+        <span class="callsign">HUMANIZED INTELLIGENCE<span> DEPARTMENT</span>
         <span class="authority-sub">ONLINE PROTECTION UNIT</span>
       </span>
     </button>
@@ -464,7 +464,7 @@
           <button class="btn pri" data-go="intake">Direct een melding doen</button>
           <button class="btn ok" data-go="mine">Mijn Meldingen</button>
           <button class="btn" data-go="articles">Artikelberichten</button>
-          <button class="btn" data-go="sitrep">Open SITREP Hub</button>
+          <button class="btn" data-go="sitrep">Open Social Hub</button>
           <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
       </div>
@@ -499,6 +499,7 @@
             <li><strong>Fraude &amp; scams:</strong> oplichting, nep-winacties, phishinglinks of verdachte geldstromen.</li>
             <li><strong>Intimidatie &amp; dreiging:</strong> herhaald lastigvallen, afpersing of serieuze online bedreigingen.</li>
             <li><strong>Desinformatie &amp; coördinatie:</strong> bewust misleidende campagnes of gecoördineerde netwerken van accounts.</li>
+            <li><strong>Desinformatie &amp; (kinder)misbruik:</strong> grooming (minderjarigen), loverboy praktijken, aanranding, misbruik.</li>
           </ul>
         </div>
       </div>
@@ -588,24 +589,22 @@
 
         <h3>Opslag, beveiliging, accounts &amp; bewaartermijnen</h3>
         <ul class="info-list">
-          <li><strong>Infrastructuur:</strong> dossiers worden opgeslagen in Supabase Postgres en bijlagen in een private Storage-bucket (<code>evidence</code>), uitsluitend toegankelijk via server-side authenticatie (Supabase Auth JWT), beheerde Edge Functions en tijdelijke <strong>Signed URLs</strong>.</li>
+          <li><strong>Infrastructuur:</strong> dossiers worden (intern) beveiligd opgeslagen en bijlagen in een private Storage. (<code>evidence</code>), uitsluitend toegankelijk via server-side authenticatie.</li>
           <li><strong>Bezoekersaccounts (optioneel):</strong> als je een account aanmaakt en ingelogd meldt, wordt je <code>user_id</code> aan het dossier en de bijlagenmap gekoppeld zodat je eigen meldingen kunt inzien. Dergelijke meldingen zijn niet strikt anoniem.</li>
           <li><strong>Bewaartermijn:</strong> dossiers en bijlagen worden niet langer bewaard dan noodzakelijk voor onderzoek, verificatie of verantwoording, waarna ze worden verwijderd of geanonimiseerd.</li>
-          <li><strong>Geen openbare publicatie van privégegevens:</strong> woonadressen, telefoonnummers, burgerservicenummers of identiteitsbewijzen worden niet gevraagd en horen niet in een melding.</li>
         </ul>
 
         <h3>Jouw rechten onder de GDPR / AVG</h3>
         <ul class="info-list">
           <li>Je hebt recht op <strong>inzage</strong>, <strong>rectificatie</strong>, <strong>verwijdering</strong> (voor zover dit geen lopend onderzoek of wettelijke plicht belemmert), <strong>beperking van verwerking</strong> en <strong>bezwaar</strong>.</li>
           <li>Omdat meldingen anoniem kunnen worden ingediend, vermeld bij een verzoek altijd het relevante <strong>DM-ID</strong> en voldoende context om het dossier te kunnen terugvinden zonder onevenredige blootstelling van derden.</li>
-          <li>Je hebt daarnaast het recht een klacht in te dienen bij de <strong>Autoriteit Persoonsgegevens</strong> (of jouw nationale toezichthouder).</li>
         </ul>
 
         <div class="btn-row" style="margin-top:14px;">
           <button class="btn pri" data-go="intake">Direct een melding doen</button>
           <button class="btn ok" data-go="mine">Mijn Meldingen</button>
           <button class="btn" data-go="articles">Artikelberichten</button>
-          <button class="btn" data-go="sitrep">Open SITREP Hub</button>
+          <button class="btn" data-go="sitrep">Open Social Hub</button>
         </div>
       </div>
       <div class="site-footer">powered by humanized intelligence</div>
@@ -644,13 +643,6 @@
           <button class="btn" data-go="info">Info, Uploadbeleid &amp; GDPR</button>
           <button class="btn crit" data-go="admin">Admin Login</button>
         </div>
-      </div>
-
-      <div class="grid-4">
-        <div class="stat"><div class="num" id="kpiTotal">LOCK</div><div class="lbl">Totaal Dossiers</div></div>
-        <div class="stat"><div class="num" id="kpiP1">LOCK</div><div class="lbl">Prioriteit P1</div></div>
-        <div class="stat"><div class="num" id="kpiActive">LOCK</div><div class="lbl">In Behandeling</div></div>
-        <div class="stat"><div class="num" id="kpiClosed">LOCK</div><div class="lbl">Afgesloten</div></div>
       </div>
 
       <div class="grid-2">
@@ -823,7 +815,6 @@
         <div class="panel-hdr"><span>MIJN MELDINGEN // BEZOEKERSACCOUNT</span><span>USER-AUTH</span></div>
         <p class="muted" style="margin-bottom:12px;">
           Log snel in met Google, of maak een account aan / log in met e-mail om meldingen te koppelen aan je account en alleen jouw eigen dossiers terug te zien.
-          Interne beheernotities en het volledige auditlog blijven verborgen.
         </p>
         <form id="userAuthForm" class="auth-box">
           <div class="field">
@@ -865,7 +856,7 @@
     <section id="view-admin" class="view">
       <div id="loginBox" class="panel crit" style="text-align:center;">
         <div class="panel-hdr" style="justify-content:center;"><span>SERVER-SIDE AUTH // BEHEERDERSLOGIN</span><span>JWT-AUTH</span></div>
-        <p class="muted" style="margin-bottom:12px;">Log in met je beheerdersaccount (server-side sessie via Supabase Auth). Geen PIN op de client.</p>
+        <p class="muted" style="margin-bottom:12px;">Log in</p>
         <form id="authLoginForm" class="auth-box">
           <div class="field">
             <label for="authEmailInput">Beheerders-e-mail</label>
@@ -1019,7 +1010,7 @@
       },
       osint: {
         title: "OSINT (Open-source onderzoek)",
-        text: "Onderzoek op basis van openbaar beschikbare informatie zoals publieke profielen, links en video's — dus geen hacks of besloten systemen."
+        text: "Onderzoek op basis van openbaar beschikbare informatie zoals publieke profielen, links en video's."
       },
       prio: {
         title: "Prioriteit P1 / P2 / P3",
