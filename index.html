@@ -2442,7 +2442,11 @@
       if (netEl) netEl.textContent = netActive ? "ACTIVE" : "STANDBY";
       if (beacon) beacon.classList.toggle("alert", netActive);
       if (notice) notice.classList.toggle("show", Boolean(siteConfig?.under_construction));
-      if (constructionBtn) constructionBtn.textContent = !siteConfigLoaded ? "Modus laden…" : (siteConfig?.under_construction ? "Voorbereidingsmodus: AAN" : "Voorbereidingsmodus: UIT");
+      if (constructionBtn) {
+        constructionBtn.textContent = !siteConfigLoaded ? "Modus laden…" : (siteConfig?.under_construction ? "Voorbereidingsmodus: AAN · vergrendeld" : "Voorbereidingsmodus: UIT");
+        constructionBtn.disabled = !siteConfigLoaded || Boolean(siteConfig?.under_construction);
+        constructionBtn.title = siteConfig?.under_construction ? "Uitschakelen kan pas nadat juridische identiteit, contactgegevens en privacyvoorwaarden volledig zijn afgerond." : "Schakel de voorbereidingsmodus in.";
+      }
     }
 
     async function loadSiteConfig() {
@@ -2613,7 +2617,9 @@
       const constructionBtn = document.getElementById("toggleConstructionBtn");
       if (constructionBtn) {
         constructionBtn.style.display = isOwner ? "inline-flex" : "none";
-        constructionBtn.textContent = !siteConfigLoaded ? "Modus laden…" : (siteConfig?.under_construction ? "Voorbereidingsmodus: AAN" : "Voorbereidingsmodus: UIT");
+        constructionBtn.textContent = !siteConfigLoaded ? "Modus laden…" : (siteConfig?.under_construction ? "Voorbereidingsmodus: AAN · vergrendeld" : "Voorbereidingsmodus: UIT");
+        constructionBtn.disabled = !siteConfigLoaded || Boolean(siteConfig?.under_construction);
+        constructionBtn.title = siteConfig?.under_construction ? "Uitschakelen kan pas nadat juridische identiteit, contactgegevens en privacyvoorwaarden volledig zijn afgerond." : "Schakel de voorbereidingsmodus in.";
       }
       syncStatusBanner();
     }
