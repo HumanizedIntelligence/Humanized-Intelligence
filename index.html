@@ -2446,6 +2446,7 @@
     }
 
     async function loadSiteConfig() {
+      siteConfigLoaded = false;
       const { data, error } = await supabase
         .from("site_config")
         .select("net_active, under_construction, updated_at")
@@ -3092,6 +3093,7 @@
       const password = document.getElementById("userPasswordInput").value;
       const msgEl = document.getElementById("userAuthMsg");
       msgEl.textContent = "";
+      try { await loadSiteConfig(); } catch { msgEl.textContent = "Site-instellingen niet bereikbaar; registratie blijft gesloten."; return; }
       if (!siteConfigLoaded || siteConfig?.under_construction) {
         msgEl.textContent = "Nieuwe accountregistratie is tijdelijk gesloten zolang de website in voorbereidingsmodus staat.";
         return;
@@ -3123,6 +3125,7 @@
     document.getElementById("googleLoginBtn").addEventListener("click", async () => {
       const msgEl = document.getElementById("userAuthMsg");
       msgEl.textContent = "";
+      try { await loadSiteConfig(); } catch { msgEl.textContent = "Site-instellingen niet bereikbaar; Google-aanmelding blijft gesloten."; return; }
       if (!siteConfigLoaded || siteConfig?.under_construction) {
         msgEl.textContent = "Google-accountkoppeling is tijdelijk gesloten zolang de website in voorbereidingsmodus staat.";
         return;
@@ -3527,8 +3530,8 @@
     document.getElementById("intakeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const submitBtn = e.target.querySelector('button[type="submit"]');
-      if (!siteConfigLoaded) { toast("Site-instellingen nog niet geladen. Probeer het opnieuw."); return; }
-      if (siteConfig?.under_construction) { toast("Intake is gesloten zolang de website in voorbereidingsmodus staat."); return; }
+      try { await loadSiteConfig(); } catch { toast("Site-instellingen niet bereikbaar; intake blijft gesloten."); return; }
+      if (!siteConfigLoaded || siteConfig?.under_construction) { toast("Intake is gesloten zolang de website in voorbereidingsmodus staat."); return; }
       const files = [...(fFiles.files || [])];
       const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
 
