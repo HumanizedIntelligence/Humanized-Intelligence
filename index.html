@@ -886,12 +886,29 @@
     .ops-meter-track span { display: block; width: 0%; height: 100%; background: linear-gradient(90deg, #167f9d, var(--signal)); box-shadow: 0 0 12px rgba(93,229,242,.3); transition: width .45s ease; }
     @media (max-width: 560px) { .ops-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ops-kpi-grid .stat { padding: 10px; } .ops-kpi-grid .stat .num { font-size: 1.15rem; } }
 
+  
+    /* HOME EXPERIENCE, RESPONSIVE SHORTCUTS & LOW-COST RENDERING */
+    .home-hero { position:relative; overflow:hidden; background:radial-gradient(ellipse at 88% 18%,rgba(49,190,218,.16),transparent 38%),linear-gradient(125deg,rgba(7,25,42,.97),rgba(5,13,24,.94)); border-color:rgba(93,229,242,.3); padding:clamp(18px,3vw,30px); }
+    .home-hero::after { content:""; position:absolute; width:210px; height:210px; right:-70px; top:-90px; border:1px solid rgba(93,229,242,.22); border-radius:50%; box-shadow:0 0 0 22px rgba(93,229,242,.035),0 0 0 48px rgba(93,229,242,.025); pointer-events:none; }
+    .home-hero h2 { font-size:clamp(1.15rem,3vw,1.8rem); max-width:760px; line-height:1.28; margin:9px 0; }
+    .home-hero p { max-width:720px; font-size:.94rem; }
+    .hero-kicker { color:var(--signal); font:700 .68rem var(--mono); letter-spacing:.14em; }
+    .home-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:17px; }
+    .shortcut { text-align:left; min-width:0; padding:11px; border:1px solid var(--border); border-radius:4px; background:rgba(2,10,19,.58); cursor:pointer; }
+    .shortcut strong,.shortcut span { display:block; }
+    .shortcut strong { color:var(--signal); font:700 .68rem var(--mono); letter-spacing:.08em; }
+    .shortcut span { color:var(--muted); font-size:.76rem; margin-top:4px; }
+    .shortcut:hover { border-color:var(--signal); background:rgba(30,110,135,.16); }
+    .case-card,.article-card { content-visibility:auto; contain-intrinsic-size:320px; }
+    @media (max-width:760px) { .home-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } .bg-video-wrap,#hudCanvas { display:none; } }
+    @media (max-width:420px) { .home-shortcuts { grid-template-columns:1fr 1fr; } .home-hero .btn-row .btn { flex:1 1 100%; } }
+    @media (prefers-reduced-motion:reduce) { .home-hero::after { display:none; } }
   </style>
 </head>
 <body>
   <div class="bg-video-wrap" aria-hidden="true">
-    <video id="bgVideo" autoplay loop muted playsinline preload="auto" disablepictureinpicture>
-      <source src="./briefing.mp4" type="video/mp4" />
+    <video id="bgVideo" loop muted playsinline preload="none" disablepictureinpicture poster="./favicon.png">
+      <source data-src="./briefing.mp4" type="video/mp4" />
     </video>
   </div>
   <div class="bg-video-scrim" aria-hidden="true"></div>
@@ -955,6 +972,23 @@
           <button class="btn" data-go="articles">Artikelberichten</button>
           <button class="btn" data-go="sitrep">Open Social Hub</button>
           <button class="btn crit" data-go="admin">Admin Login</button>
+        </div>
+      </div>
+
+      <div class="panel home-hero">
+        <div class="hero-kicker">OPEN SOURCE INTELLIGENCE · ONDERZOEK · DIGITALE VEILIGHEID</div>
+        <h2>VAN ONLINE SIGNAAL NAAR CONTROLEERBAAR DOSSIER.</h2>
+        <p class="muted">Meldingen, openbare bronnen en digitale aanwijzingen zorgvuldig vastleggen, ordenen en beoordelen. Met aandacht voor context, privacy en het onderscheid tussen feiten en vermoedens.</p>
+        <div class="btn-row">
+          <button class="btn pri" data-go="intake">Melding starten</button>
+          <button class="btn ok" data-go="cases">Bekijk openbare zaken</button>
+          <button class="btn" data-go="articles">Lees analyses</button>
+        </div>
+        <div class="home-shortcuts">
+          <button class="shortcut" data-go="sitrep"><strong>SOCIAL HUB</strong><span>Openbare signalen &amp; overzicht</span></button>
+          <button class="shortcut" data-go="cases"><strong>COLD CASES</strong><span>Historische openbare dossiers</span></button>
+          <button class="shortcut" data-go="cases"><strong>VERMISSINGEN</strong><span>Publieke informatie &amp; bronnen</span></button>
+          <button class="shortcut" data-go="mine"><strong>MIJN DOSSIERS</strong><span>Volg eigen meldingen</span></button>
         </div>
       </div>
 
@@ -1465,7 +1499,7 @@
 <div class="panel-hdr"><span>CASE FILES // OPENBAAR DOSSIERARCHIEF</span><span>BRONNEN · 2022–2026</span></div>
 <h1>35 ZAKEN</h1>
 <p class="muted" style="margin-top:8px;">Een uitgebreid archief met vijf gedocumenteerde casussen per onderzoekscategorie, inclusief cold cases en vermissingen. Iedere zaak verwijst naar openbare berichtgeving, officiële politie- of rechtspraakpublicaties, of erkende factchecks. De dossiers tonen de onderzoeksvraag, relevante openbare feiten en de manier waarop Humanized Intelligence vergelijkbare zaken zou structureren.</p>
-<div class="case-warning"><strong>TRANSPARANTIE OVER HERKOMST</strong><br>Dit zijn zaken die Humanized Intelligence zelf heeft uitgevoerd. Een aanhouding is geen veroordeling; een verdenking is geen bewezen schuld. De status per dossier volgt de oorspronkelijke bron.</div>
+<div class="case-warning"><strong>TRANSPARANTIE OVER HERKOMST</strong><br>Dit zijn openbare, extern gedocumenteerde praktijkvoorbeelden. Ze zijn niet door Humanized Intelligence uitgevoerd en worden niet gepresenteerd als eigen opgeloste zaken. De bronnen en zaakstatus zijn leidend: een aanhouding is geen veroordeling en een verdenking is geen bewezen schuld.</div>
 <div class="grid-4" style="margin-top:14px;">
 <div class="stat"><div class="num">35</div><div class="lbl">Openbare praktijkzaken</div></div><div class="stat"><div class="num">07</div><div class="lbl">Onderzoekscategorieën</div></div><div class="stat"><div class="num">05</div><div class="lbl">Zaken per categorie</div></div><div class="stat"><div class="num">35</div><div class="lbl">Bronverwijzingen</div></div>
 </div></div>
@@ -1838,19 +1872,27 @@
     });
 
     const bgVideo = document.getElementById("bgVideo");
+    let bgVideoRequested = false;
+    const allowAmbientVideo = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !window.matchMedia("(max-width: 760px)").matches && navigator.connection?.saveData !== true;
     const ensureBgPlayback = () => {
-      if (!bgVideo) return;
-      bgVideo.muted = true;
-      bgVideo.loop = true;
-      bgVideo.play().catch(() => {});
-    };
-    if (bgVideo && VIDEO_SRC) {
+      if (!bgVideo || !allowAmbientVideo()) return;
       const sourceEl = bgVideo.querySelector("source");
-      if (sourceEl) sourceEl.src = VIDEO_SRC;
-      bgVideo.load();
-      bgVideo.addEventListener("canplay", ensureBgPlayback, { once: true });
+      if (!bgVideoRequested && sourceEl) {
+        sourceEl.src = sourceEl.dataset.src || VIDEO_SRC;
+        bgVideoRequested = true;
+        bgVideo.load();
+      }
+      if (!document.hidden && bgVideoRequested) bgVideo.play().catch(() => {});
+    };
+    if (bgVideo && allowAmbientVideo()) {
+      window.addEventListener("load", () => {
+        if ("requestIdleCallback" in window) requestIdleCallback(ensureBgPlayback, { timeout: 2500 });
+        else setTimeout(ensureBgPlayback, 1200);
+      }, { once: true });
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) ensureBgPlayback();
+        if (document.hidden) bgVideo.pause();
+        else ensureBgPlayback();
       });
     }
 
@@ -3102,8 +3144,10 @@
       if (isAdmin) await Promise.all([loadDossiers().catch(() => {}), loadAdminArticles().catch(() => {})]);
     })();
 
-    initHud3D();
-    ensureBgPlayback();
+    if (allowAmbientVideo()) {
+      if ("requestIdleCallback" in window) requestIdleCallback(() => initHud3D(), { timeout: 3000 });
+      else setTimeout(() => initHud3D(), 1800);
+    }
   </script>
 </body>
 </html>
