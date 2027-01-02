@@ -831,6 +831,11 @@
     }
 
   
+    .strip { flex-wrap: wrap; row-gap: 5px; }
+    #backendState[data-state="online"], #browserState[data-state="online"] { color: var(--signal); }
+    #backendState[data-state="offline"], #browserState[data-state="offline"] { color: var(--alert); }
+    #backendState[data-state="checking"], #browserState[data-state="checking"] { color: var(--amber); }
+    @media (max-width: 640px) { .strip { justify-content: center; gap: 5px 12px; font-size: .62rem; } }
     /* Live dossier meters: values are populated only from the authenticated admin API. */
     .ops-kpi-grid { margin: 0 0 14px; }
     .ops-kpi-grid .stat { min-width: 0; }
@@ -890,6 +895,8 @@
     <div>AUTH: <strong>HUMANIZED INTELLIGENCE</strong></div>
     <div>NET:/ <strong>@mlvnbofficial</strong></div>
     <div>OPS-FLAG: <strong id="netState">STANDBY</strong></div>
+    <div>SUPABASE API: <strong id="backendState" aria-live="polite">CHECKING</strong></div>
+    <div>NETWERK: <strong id="browserState">CHECKING</strong></div>
   </div>
 
   <main class="wrap">
@@ -1343,6 +1350,8 @@
             <div class="ops-meter"><div class="ops-meter-head"><span>AFGEROND</span><strong id="kpiClosedPct">—</strong></div><div class="ops-meter-track"><span id="kpiClosedBar"></span></div></div>
           </div>
           <p class="muted" id="kpiDataState" role="status" aria-live="polite" style="margin-top:10px;">Nog geen gegevens geladen.</p>
+          <p class="muted" id="backendCheckedAt" style="margin-top:5px;">API-controle wordt gestart…</p>
+          <p class="muted" style="margin-top:5px;">Automatische admin-registerverversing: elke 60 seconden zolang dit tabblad actief is.</p>
           <p class="muted" style="margin-top:5px;">OPS-FLAG is een handmatige statusmarkering, geen meting van internet- of serverbeschikbaarheid.</p>
         </section>
 
@@ -1719,6 +1728,41 @@
       const beacon = document.getElementById("beaconDot");
       if (netEl) netEl.textContent = netActive ? "ACTIVE" : "STANDBY";
       if (beacon) beacon.classList.toggle("alert", netActive);
+    }
+
+    let backendHealthBusy = false;
+    async function checkBackendHealth() {
+      const backendEl = document.getElementById("backendState");
+      const browserEl = document.getElementById("browserState");
+      if (browserEl) {
+        const online = navigator.onLine;
+        browserEl.textContent = online ? "ONLINE" : "OFFLINE";
+        browserEl.dataset.state = online ? "online" : "offline";
+      }
+      if (!backendEl || backendHealthBusy) return;
+      if (!navigator.onLine) {
+        backendEl.textContent = "OFFLINE";
+        backendEl.dataset.state = "offline";
+        return;
+      }
+      backendHealthBusy = true;
+      backendEl.textContent = "CHECKING";
+      backendEl.dataset.state = "checking";
+      try {
+        const { error } = await supabase.from("articles").select("id").limit(1);
+        if (error) throw error;
+        backendEl.textContent = "ONLINE";
+        backendEl.dataset.state = "online";
+        const checked = document.getElementById("backendCheckedAt");
+        if (checked) checked.textContent = "API-controle: " + new Date().toLocaleTimeString("nl-NL");
+      } catch {
+        backendEl.textContent = "UNAVAILABLE";
+        backendEl.dataset.state = "offline";
+        const checked = document.getElementById("backendCheckedAt");
+        if (checked) checked.textContent = "API-controle mislukt: " + new Date().toLocaleTimeString("nl-NL");
+      } finally {
+        backendHealthBusy = false;
+      }
     }
 
     function setKpis(list = null) {
@@ -2738,12 +2782,24 @@
       }
     });
 
+    window.addEventListener("online", checkBackendHealth);
+    window.addEventListener("offline", checkBackendHealth);
     setInterval(() => {
       document.getElementById("utcClock").textContent = new Date().toISOString().slice(11, 19) + " UTC";
       updateLockoutUI();
     }, 1000);
+    setInterval(() => {
+      checkBackendHealth();
+      if (isAdmin && authSession?.access_token && !document.hidden) {
+        loadDossiers().catch(err => {
+          const state = document.getElementById("kpiDataState");
+          if (state) state.textContent = "Admin-register niet bijgewerkt: " + (err.message || "API-fout");
+        });
+      }
+    }, 60000);
 
     (async () => {
+      checkBackendHealth();
       await loadPublicArticles().catch(() => {});
       const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
       authSession = data?.session || null;
