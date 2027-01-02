@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070908" />
+  <meta name="description" content="Humanized Intelligence — onafhankelijk onderzoeks- en signaalplatform voor het zorgvuldig vastleggen en beoordelen van online meldingen." />
+  <meta name="color-scheme" content="dark" />
   <title>HUMANIZED INTELLIGENCE // HQ</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <style>
@@ -264,6 +266,14 @@
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     @media (max-width: 780px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2, .row-3, .step-grid { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .filter-grid { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 8px; margin: 10px 0 12px; }
+    .filter-grid .field { margin: 0; }
+    .empty-state { padding: 18px 12px; border: 1px dashed var(--border-strong); border-radius: 4px; text-align: center; color: var(--muted); }
+    .tag.status-new { color: var(--signal); border-color: rgba(74,222,128,.4); background: var(--signal-dim); }
+    .tag.status-review { color: #fde047; border-color: rgba(234,179,8,.45); background: var(--amber-dim); }
+    .tag.status-closed { color: var(--muted); border-color: var(--border); background: rgba(138,155,142,.08); }
+    @media (max-width: 560px) { .filter-grid { grid-template-columns: 1fr; } }
 
     .stat { background: rgba(14, 18, 16, 0.78); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 4px; padding: 13px; }
     .stat .num { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; }
@@ -846,7 +856,11 @@
         </div>
         <div class="panel">
           <div class="panel-hdr"><span>JOUW INGEZONDEN DOSSIERS</span><span id="mineCount">0</span></div>
-          <div id="mineDossierList"></div>
+          <div class="filter-grid" role="search" aria-label="Zoek en filter je meldingen">
+            <div class="field"><label for="mineSearch">Zoeken in je meldingen</label><input class="input" id="mineSearch" type="search" placeholder="Dossiernummer, platform of onderwerp..." autocomplete="off" /></div>
+            <div class="field"><label for="mineFilter">Filter op status</label><select id="mineFilter"><option value="ALLE">Alle statussen</option><option value="NIEUW">Nieuw</option><option value="ONDERZOEK">In onderzoek</option><option value="GESLOTEN">Gesloten</option></select></div>
+          </div>
+          <div id="mineDossierList" aria-live="polite"></div>
         </div>
       </div>
       <div class="site-footer">powered by humanized intelligence</div>
@@ -1622,18 +1636,30 @@
 
     function renderMyDossiers() {
       const listEl = document.getElementById("mineDossierList");
-      document.getElementById("mineCount").textContent = String(myDossiers.length);
+      const query = (document.getElementById("mineSearch")?.value || "").trim().toLowerCase();
+      const status = document.getElementById("mineFilter")?.value || "ALLE";
+      const filtered = myDossiers.filter(d => {
+        if (status !== "ALLE" && (d.status || "NIEUW") !== status) return false;
+        if (!query) return true;
+        return [d.id, d.handle, d.platform, d.category, d.prio, d.status, d.notes, d.url]
+          .filter(Boolean).join(" ").toLowerCase().includes(query);
+      });
+      document.getElementById("mineCount").textContent = `${filtered.length} / ${myDossiers.length}`;
       if (!myDossiers.length) {
-        listEl.innerHTML = `<p class="muted">Je hebt nog geen meldingen aan dit account gekoppeld.</p>`;
+        listEl.innerHTML = `<div class="empty-state">Je hebt nog geen meldingen aan dit account gekoppeld.</div>`;
         return;
       }
-      listEl.innerHTML = myDossiers.map(d => {
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">Geen meldingen gevonden. Pas je zoekterm of statusfilter aan.</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(d => {
         const atts = Array.isArray(d.attachments) ? d.attachments : [];
         const pClass = d.prio === "P1" ? "p1" : d.prio === "P2" ? "p2" : "";
         return `
           <div class="dossier ${pClass}">
             <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
-              <div><strong>${esc(d.id)}</strong> · <span class="tag">${esc(d.prio || "P2")}</span> · <span class="tag warn">${esc(d.status || "NIEUW")}</span></div>
+              <div><strong>${esc(d.id)}</strong> · <span class="tag">${esc(d.prio || "P2")}</span> · <span class="tag ${d.status === "GESLOTEN" ? "status-closed" : d.status === "ONDERZOEK" ? "status-review" : "status-new"}">${esc(d.status || "NIEUW")}</span></div>
               <span class="muted" style="font-family:var(--mono); font-size:0.7rem;">${esc(d.created_at || "")}</span>
             </div>
             <div style="margin-top:6px; font-family:var(--mono); font-size:0.78rem;">
@@ -1656,6 +1682,9 @@
         `;
       }).join("");
     }
+
+    document.getElementById("mineSearch").addEventListener("input", renderMyDossiers);
+    document.getElementById("mineFilter").addEventListener("change", renderMyDossiers);
 
     document.getElementById("mineDossierList").addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-mine-signed]");
