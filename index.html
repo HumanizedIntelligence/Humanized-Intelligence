@@ -1376,7 +1376,7 @@
       document.querySelector(`.nav button[data-tab="${tab}"]`)?.classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
       ensureBgPlayback();
-      if (tab === "radar") renderRadar();
+      if (tab === "radar") {\n        if (isAdmin && authSession?.access_token) loadDossiers().then(renderRadar).catch(() => renderRadar());\n        else renderRadar();\n      }
       if (tab === "articles") loadPublicArticles().catch(() => {});
       if (tab === "mine" && authSession?.user?.id) loadMyDossiers().catch(() => {});
       if (tab === "admin") {
